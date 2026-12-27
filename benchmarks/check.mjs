@@ -10,6 +10,8 @@ const labels = readRows(dir + 'labels.jsonl')
 const predictions = readRows(dir + 'predictions.jsonl')
 const published = JSON.parse(readFileSync(dir + 'summary.json', 'utf8'))
 const provenance = JSON.parse(readFileSync(dir + 'provenance.json', 'utf8'))
+assert.equal(digest(readFileSync(dir + 'labels.jsonl')), published.labelsSha256)
+assert.equal(digest(readFileSync(dir + 'predictions.jsonl')), published.predictionsSha256)
 const synthesized = corpus().map(label)
 assert.deepEqual(synthesized, labels.filter(row => row.origin === 'synthetic'))
 assert.equal(labels.length, 1555)
@@ -41,7 +43,10 @@ for (const [i, plan] of labels.entries()) {
     }
   }
   const budget = plan.policy.max_download_growth_bytes
-  const delta = delivery.reference.candidate.max - delivery.reference.baseline.max
-  assert.equal(delivery.budget, budget === 'delta' ? delta : budget === 'delta-1' ? delta - 1 : budget ?? null)
+  if (typeof budget === 'string') {
+    const delta = delivery.reference.candidate.max - delivery.reference.baseline.max
+    assert(['delta', 'delta-1'].includes(budget))
+    assert.equal(delivery.budget, budget === 'delta' ? delta : delta - 1)
+  } else assert.equal(delivery.budget, budget ?? null)
 }
 console.log('Verified published predictions and references', result.predictionsSha256, result.all)

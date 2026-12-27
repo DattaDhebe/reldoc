@@ -88,3 +88,32 @@ test('a report claiming success without device evidence fails the evidence gate'
   p[0].issues = row.issues
   assert(!score(plans, p).gates.evidence)
 })
+
+test('a supplied device cannot be silently skipped or replaced by an archive result', () => {
+  const { id, baseline, candidate, policy, device } = plans[0]
+  for (const status of ['archive_only', 'unsupported']) {
+    const observation = { status, abi: device.supportedAbis[0] }
+    const report = {
+      schema_version: 1, status: 'pass', exit_code: 0, deny_warnings: false,
+      comparison: {
+        errors: [], libraries: [], findings: [],
+        devices: [{
+          profile: 'profile', sdk_version: device.sdkVersion, supported_abis: device.supportedAbis,
+          baseline: observation, candidate: observation, budget: 'not_configured', max_download_growth_bytes: null
+        }]
+      }
+    }
+    const row = observe({ id, device, baseline, candidate, policy, hashes: {} },
+      { status: 0, stderr: '', stdout: JSON.stringify(report) })
+    assert(row.issues.includes('candidate support mismatch'))
+  }
+})
+
+test('an incorrect exit cannot clear mandatory detection by listing every path', () => {
+  const p = predicted()
+  p.find(x => x.id === 'localsend-app').exit = 0
+  const s = score(plans, p)
+  assert.equal(s.all.findings.recall, 1)
+  assert.equal(s.all.mandatory.cases - s.all.mandatory.detectedCases, 1)
+  assert(!s.gates.mandatory)
+})

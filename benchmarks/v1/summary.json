@@ -1,0 +1,1234 @@
+{
+  "schema": 1,
+  "labelsSha256": "25ce0978d7acd9db5bda2eb2319f4184f40b7222506f47b054b2b78fad1773ba",
+  "predictionsSha256": "37a6696a357281871a56f01d366251f647d29adc96c2a0abad72df0cfe6cd773",
+  "all": {
+    "cases": 1555,
+    "matrix": [
+      [
+        601,
+        0,
+        0
+      ],
+      [
+        0,
+        805,
+        0
+      ],
+      [
+        0,
+        0,
+        149
+      ]
+    ],
+    "decision": {
+      "decidable": 1406,
+      "classified": 1406,
+      "coverage": 1,
+      "tp": 805,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "tn": 601,
+      "accuracy": 1
+    },
+    "findings": {
+      "tp": 1593,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "mandatory": {
+      "cases": 798,
+      "detectedCases": 798,
+      "initial": 326,
+      "final": 829,
+      "expected": 1155,
+      "detected": 1155
+    },
+    "incomplete": {
+      "expected": 149,
+      "recognized": 149,
+      "passed": 0
+    },
+    "invalidEvidence": 0,
+    "correctExits": 1555,
+    "exact": 1555
+  },
+  "regressions": {
+    "cases": 1056,
+    "matrix": [
+      [
+        441,
+        0,
+        0
+      ],
+      [
+        0,
+        615,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "decision": {
+      "decidable": 1056,
+      "classified": 1056,
+      "coverage": 1,
+      "tp": 615,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "tn": 441,
+      "accuracy": 1
+    },
+    "findings": {
+      "tp": 1295,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "mandatory": {
+      "cases": 566,
+      "detectedCases": 566,
+      "initial": 320,
+      "final": 577,
+      "expected": 897,
+      "detected": 897
+    },
+    "incomplete": {
+      "expected": 0,
+      "recognized": 0,
+      "passed": 0
+    },
+    "invalidEvidence": 0,
+    "correctExits": 1056,
+    "exact": 1056
+  },
+  "group": {
+    "apk": {
+      "cases": 1476,
+      "matrix": [
+        [
+          580,
+          0,
+          0
+        ],
+        [
+          0,
+          790,
+          0
+        ],
+        [
+          0,
+          0,
+          106
+        ]
+      ],
+      "decision": {
+        "decidable": 1370,
+        "classified": 1370,
+        "coverage": 1,
+        "tp": 790,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 580,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 1552,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 766,
+        "detectedCases": 766,
+        "initial": 316,
+        "final": 800,
+        "expected": 1116,
+        "detected": 1116
+      },
+      "incomplete": {
+        "expected": 106,
+        "recognized": 106,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 1476,
+      "exact": 1476
+    },
+    "delivery": {
+      "cases": 19,
+      "matrix": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "decision": {
+        "decidable": 18,
+        "classified": 18,
+        "coverage": 1,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 12,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 5,
+        "detectedCases": 5,
+        "initial": 1,
+        "final": 5,
+        "expected": 6,
+        "detected": 6
+      },
+      "incomplete": {
+        "expected": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 19,
+      "exact": 19
+    },
+    "modules": {
+      "cases": 60,
+      "matrix": [
+        [
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          42
+        ]
+      ],
+      "decision": {
+        "decidable": 18,
+        "classified": 18,
+        "coverage": 1,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 9,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 33,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 27,
+        "detectedCases": 27,
+        "initial": 9,
+        "final": 24,
+        "expected": 33,
+        "detected": 33
+      },
+      "incomplete": {
+        "expected": 42,
+        "recognized": 42,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 60,
+      "exact": 60
+    }
+  },
+  "origin": {
+    "mutated-real": {
+      "cases": 3,
+      "matrix": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 3,
+        "classified": 3,
+        "coverage": 1,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 0,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 3,
+        "detectedCases": 3,
+        "initial": 0,
+        "final": 4,
+        "expected": 4,
+        "detected": 4
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 3,
+      "exact": 3
+    },
+    "real": {
+      "cases": 16,
+      "matrix": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "decision": {
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 12,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 2,
+        "detectedCases": 2,
+        "initial": 1,
+        "final": 1,
+        "expected": 2,
+        "detected": 2
+      },
+      "incomplete": {
+        "expected": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 16,
+      "exact": 16
+    },
+    "synthetic": {
+      "cases": 1536,
+      "matrix": [
+        [
+          589,
+          0,
+          0
+        ],
+        [
+          0,
+          799,
+          0
+        ],
+        [
+          0,
+          0,
+          148
+        ]
+      ],
+      "decision": {
+        "decidable": 1388,
+        "classified": 1388,
+        "coverage": 1,
+        "tp": 799,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 589,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 1585,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 793,
+        "detectedCases": 793,
+        "initial": 325,
+        "final": 824,
+        "expected": 1149,
+        "detected": 1149
+      },
+      "incomplete": {
+        "expected": 148,
+        "recognized": 148,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 1536,
+      "exact": 1536
+    }
+  },
+  "family": {
+    "aab-growth": {
+      "cases": 6,
+      "matrix": [
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 6,
+        "classified": 6,
+        "coverage": 1,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 4,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "initial": 0,
+        "final": 0,
+        "expected": 0,
+        "detected": 0
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 6,
+      "exact": 6
+    },
+    "aab-native": {
+      "cases": 4,
+      "matrix": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 4,
+        "classified": 4,
+        "coverage": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 3,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 1,
+        "detectedCases": 1,
+        "initial": 0,
+        "final": 1,
+        "expected": 1,
+        "detected": 1
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 4,
+      "exact": 4
+    },
+    "aab-verify": {
+      "cases": 4,
+      "matrix": [
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 4,
+        "classified": 4,
+        "coverage": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 4,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 1,
+        "detectedCases": 1,
+        "initial": 1,
+        "final": 0,
+        "expected": 1,
+        "detected": 1
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 4,
+      "exact": 4
+    },
+    "architecture": {
+      "cases": 72,
+      "matrix": [
+        [
+          32,
+          0,
+          0
+        ],
+        [
+          0,
+          40,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 72,
+        "classified": 72,
+        "coverage": 1,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 32,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 24,
+        "detectedCases": 24,
+        "initial": 0,
+        "final": 24,
+        "expected": 24,
+        "detected": 24
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 72,
+      "exact": 72
+    },
+    "budget": {
+      "cases": 96,
+      "matrix": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          96
+        ]
+      ],
+      "decision": {
+        "decidable": 0,
+        "classified": 0,
+        "coverage": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 0,
+        "accuracy": null
+      },
+      "findings": {
+        "tp": 56,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 40,
+        "detectedCases": 40,
+        "initial": 0,
+        "final": 48,
+        "expected": 48,
+        "detected": 48
+      },
+      "incomplete": {
+        "expected": 96,
+        "recognized": 96,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 96,
+      "exact": 96
+    },
+    "coverage": {
+      "cases": 80,
+      "matrix": [
+        [
+          32,
+          0,
+          0
+        ],
+        [
+          0,
+          48,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 80,
+        "classified": 80,
+        "coverage": 1,
+        "tp": 48,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 32,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 148,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 48,
+        "detectedCases": 48,
+        "initial": 60,
+        "final": 16,
+        "expected": 76,
+        "detected": 76
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 80,
+      "exact": 80
+    },
+    "flutter": {
+      "cases": 260,
+      "matrix": [
+        [
+          145,
+          0,
+          0
+        ],
+        [
+          0,
+          115,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 260,
+        "classified": 260,
+        "coverage": 1,
+        "tp": 115,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 145,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 132,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 115,
+        "detectedCases": 115,
+        "initial": 0,
+        "final": 132,
+        "expected": 132,
+        "detected": 132
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 260,
+      "exact": 260
+    },
+    "incomplete": {
+      "cases": 1,
+      "matrix": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "decision": {
+        "decidable": 0,
+        "classified": 0,
+        "coverage": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 0,
+        "accuracy": null
+      },
+      "findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "initial": 0,
+        "final": 0,
+        "expected": 0,
+        "detected": 0
+      },
+      "incomplete": {
+        "expected": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 1,
+      "exact": 1
+    },
+    "invalid": {
+      "cases": 10,
+      "matrix": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10
+        ]
+      ],
+      "decision": {
+        "decidable": 0,
+        "classified": 0,
+        "coverage": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 0,
+        "accuracy": null
+      },
+      "findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "initial": 0,
+        "final": 0,
+        "expected": 0,
+        "detected": 0
+      },
+      "incomplete": {
+        "expected": 10,
+        "recognized": 10,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 10,
+      "exact": 10
+    },
+    "module-scope": {
+      "cases": 60,
+      "matrix": [
+        [
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          42
+        ]
+      ],
+      "decision": {
+        "decidable": 18,
+        "classified": 18,
+        "coverage": 1,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 9,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 33,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 27,
+        "detectedCases": 27,
+        "initial": 9,
+        "final": 24,
+        "expected": 33,
+        "detected": 33
+      },
+      "incomplete": {
+        "expected": 42,
+        "recognized": 42,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 60,
+      "exact": 60
+    },
+    "preference": {
+      "cases": 256,
+      "matrix": [
+        [
+          144,
+          0,
+          0
+        ],
+        [
+          0,
+          112,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 256,
+        "classified": 256,
+        "coverage": 1,
+        "tp": 112,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 144,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 128,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 112,
+        "detectedCases": 112,
+        "initial": 0,
+        "final": 128,
+        "expected": 128,
+        "detected": 128
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 256,
+      "exact": 256
+    },
+    "repair": {
+      "cases": 224,
+      "matrix": [
+        [
+          28,
+          0,
+          0
+        ],
+        [
+          0,
+          196,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 224,
+        "classified": 224,
+        "coverage": 1,
+        "tp": 196,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 28,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 720,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 216,
+        "detectedCases": 216,
+        "initial": 256,
+        "final": 224,
+        "expected": 480,
+        "detected": 480
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 224,
+      "exact": 224
+    },
+    "scopes": {
+      "cases": 320,
+      "matrix": [
+        [
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          192,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 320,
+        "classified": 320,
+        "coverage": 1,
+        "tp": 192,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 128,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 224,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 160,
+        "detectedCases": 160,
+        "initial": 0,
+        "final": 160,
+        "expected": 160,
+        "detected": 160
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 320,
+      "exact": 320
+    },
+    "sdk": {
+      "cases": 162,
+      "matrix": [
+        [
+          72,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "decidable": 162,
+        "classified": 162,
+        "coverage": 1,
+        "tp": 90,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 72,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 108,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 54,
+        "detectedCases": 54,
+        "initial": 0,
+        "final": 72,
+        "expected": 72,
+        "detected": 72
+      },
+      "incomplete": {
+        "expected": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "invalidEvidence": 0,
+      "correctExits": 162,
+      "exact": 162
+    }
+  },
+  "mismatches": [],
+  "gates": {
+    "independentDecisions": true,
+    "realAndSynthetic": true,
+    "decision": true,
+    "regressions": true,
+    "findings": true,
+    "mandatory": true,
+    "incomplete": true,
+    "coverage": true,
+    "evidence": true
+  },
+  "passed": true
+}

@@ -48,6 +48,8 @@ La opción `--locale` elige el idioma de los mensajes. Los idiomas y las arquite
 
 Los identificadores, los nombres de los campos JSON, las unidades en bytes y los códigos de salida son estables. La ayuda de la línea de comandos, los estados técnicos y algunos diagnósticos están en inglés. Consulta la [política](policy.md), los [ejemplos de MCP](mcp.md) y la [guía de incidencias](troubleshooting.md).
 
+Si se desconoce la entrega de una biblioteca solicitada, incluso si es opcional, el análisis queda incompleto y devuelve 2. La pérdida confirmada de una biblioteca opcional genera una advertencia. Consulta los [resultados y límites de la evaluación](benchmark.md).
+
 ## Añadir un idioma
 
 1. Copia [el catálogo inglés](../locales/en.json) a un archivo UTF-8 en `locales`. Usa el código del idioma en el nombre del archivo.

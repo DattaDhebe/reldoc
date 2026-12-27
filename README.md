@@ -4,7 +4,7 @@
 
 RelDoc is a local Rust CLI and [MCP server](docs/mcp.md) for Android and Flutter release reviews. Compare a known-good APK or AAB with a candidate, check native libraries and download budgets, then verify a rebuilt fix. The same analysis powers the terminal, JSON, Markdown and all eight MCP tools.
 
-[Inicio rápido en español](docs/es.md) · [Real Android walkthrough](docs/android.md) · [Verification results](docs/verification.md) · [MIT](LICENSE)
+[Inicio rápido en español](docs/es.md) · [Real Android walkthrough](docs/android.md) · [Release benchmark](docs/benchmark.md) · [Verification results](docs/verification.md) · [MIT](LICENSE)
 
 ## What a review tells you
 
@@ -86,6 +86,8 @@ exit "$status"
 Inspect the [policy defaults, warning handling and verification states](docs/policy.md), [archive limits](docs/archive.md) and [versioned schemas](schemas/v1). Exact archive bytes, compressed entry changes and estimated device downloads answer different questions. A download budget compares the two upper bounds. Equality passes.
 
 ## Verify or contribute
+
+The [v1 benchmark](docs/benchmark.md) measured 100% precision and recall on 1,406 decidable cases. All 798 mandatory missing-library cases were detected, and all 149 incomplete or invalid cases returned exit 2. Most cases use synthetic inputs. Real-build checks cover the sample Android app and one public Flutter release. With Node.js 24, run `node benchmarks/check.mjs` to audit the published evidence or follow the [reproduction instructions](docs/benchmark.md#reproduce-the-measurement) for a fresh run.
 
 From a provisioned checkout run `node scripts/verify.mjs`. The [verification guide](docs/verification.md) covers prerequisites, optional external fixtures, clean builds and the acceptance evidence. [CI](.github/workflows/ci.yml) defines Windows, Linux and macOS checks plus a separate Linux Android job. See [troubleshooting](docs/troubleshooting.md), [translation guidance](docs/es.md#añadir-un-idioma), [third-party notices](THIRD_PARTY.md) and the [MVP specification](docs/MVP.md).
 
