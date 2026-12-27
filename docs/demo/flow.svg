@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 711 350" width="711" height="350" role="img" aria-labelledby="title">
+  <title id="title">From build artifacts to a device check</title>
+  <defs>
+    <path id="spark" d="M0 -28C4 -7 7 -4 25 0C7 4 4 7 0 28C-4 7 -7 4 -25 0C-7 -4 -4 -7 0 -28Z"/>
+    <path id="page" d="M12 0H110L158 48V190Q158 202 146 202H12Q0 202 0 190V12Q0 0 12 0Z"/>
+    <path id="fold" d="M110 0V37Q110 48 121 48H158Z"/>
+    <style>text{font-family:Arial,'Liberation Sans',sans-serif;font-weight:bold;fill:#32112e}</style>
+  </defs>
+
+  <g fill="#32112e">
+    <use href="#spark" transform="translate(24 230) scale(.59)"/>
+    <use href="#spark" transform="translate(220 40) scale(.66)"/>
+    <use href="#spark" transform="translate(688 138) scale(.69)"/>
+  </g>
+  <g fill="#ea4380">
+    <use href="#spark" transform="translate(190 30) scale(.31)"/>
+    <use href="#spark" transform="translate(428 279) scale(.8)"/>
+    <use href="#spark" transform="translate(389 254) scale(.42)"/>
+  </g>
+  <g fill="none" stroke="#32112e" stroke-width="5.5" stroke-linecap="round">
+    <path stroke-dasharray="11 15" d="M341 175C366 238 427 158 402 132C369 95 348 188 460 124"/>
+    <path d="M433 114L465 121L451 152" stroke-linejoin="round"/>
+  </g>
+  <g stroke="#32112e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(37 111) rotate(-17)">
+      <use href="#page" x="3" y="8" fill="#32112e"/>
+      <use href="#page" fill="#fffdf4"/>
+      <use href="#fold" fill="#ffa7c5"/>
+      <text x="11" y="83" stroke="none" font-size="41" letter-spacing="-1.6" textLength="82" lengthAdjust="spacingAndGlyphs">APK</text>
+      <path d="M19 111H115M19 128H85M19 145H63" stroke-width="6"/>
+      <circle cx="25" cy="177" r="5" fill="#32112e" stroke="none"/>
+      <circle cx="43" cy="177" r="5" fill="#32112e" stroke="none"/>
+      <circle cx="61" cy="177" r="5" fill="#32112e" stroke="none"/>
+    </g>
+    <g transform="translate(170 78) rotate(10)">
+      <use href="#page" x="6" y="8" fill="#32112e"/>
+      <use href="#page" fill="#ff76a9"/>
+      <use href="#fold" fill="#fffdf4"/>
+      <g fill="#32112e" stroke="none">
+        <path d="M19 31L44 18L69 31L44 44ZM19 37L41 49V73L19 61ZM47 49L69 37V61L47 73Z"/>
+        <path d="M20 153h5v25h-5zM30 153h2v25h-2zM36 153h7v25h-7zM47 153h4v25h-4zM55 153h3v25h-3zM63 153h9v25h-9zM76 153h2v25h-2zM83 153h6v25h-6zM93 153h3v25h-3zM100 153h4v25h-4zM109 153h8v25h-8zM121 153h2v25h-2zM128 153h8v25h-8z"/>
+      </g>
+      <text x="16" y="133" stroke="none" font-size="58" letter-spacing="-3">AAB</text>
+    </g>
+  </g>
+  <g transform="translate(513 35) rotate(12)" stroke="#32112e" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="6" width="151" height="260" rx="26" fill="#32112e" stroke-width="6"/>
+    <rect width="151" height="260" rx="26" fill="#d5fb63" stroke-width="6"/>
+    <rect x="10" y="10" width="131" height="240" rx="17" fill="#fffdf4" stroke-width="4"/>
+    <path d="M57 23H94M55 236H96" stroke-width="7"/>
+    <path d="M-4 60V83M-4 99V122M153 77V109" stroke-width="5"/>
+    <g transform="translate(76 115)" stroke-width="4.5">
+      <path d="M-43 -19L0 -42L43 -19V28L0 51L-43 28Z" fill="#ff78a9"/>
+      <path d="M-43 -19L0 4L43 -19L0 -42Z" fill="#ffbdd5"/>
+      <path d="M0 4V51M-21 -30L22 -7V10" fill="none"/>
+    </g>
+    <path d="M37 190H113M54 204H96" stroke-width="5"/>
+  </g>
+  <g transform="translate(621 241) rotate(-10)" stroke="#32112e">
+    <circle cx="3" cy="6" r="54" fill="#32112e" stroke-width="5"/>
+    <circle r="54" fill="#d5fb63" stroke-width="5"/>
+    <path d="M-24 0L-7 17L26 -18" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

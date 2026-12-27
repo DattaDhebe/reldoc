@@ -2,7 +2,9 @@
 
 **RelDoc compares two Android builds and verifies the fix in a third.** Use the local Rust CLI or an MCP client to find missing native libraries and check download sizes for each device profile.
 
-[**Install RelDoc**](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Release benchmark](docs/benchmark.md) · [Español](docs/es.md)
+[**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
+
+[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Release benchmark](docs/benchmark.md) · [Español](docs/es.md)
 
 ## What a review tells you
 

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffbf6">
+  <meta name="description" content="Try RelDoc in your browser. Find a missing Android library, verify the rebuilt app bundle and experiment with download limits using recorded sample results.">
+  <title>RelDoc · Interactive Android release demo</title>
+  <link rel="icon" href="demo/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="demo/dm-bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="demo/style.css">
+  <script type="module" src="demo/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M6 8v10h4m-3-3 3 3-3 3M18 16V6h-4m3-3-3 3 3 3"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 11.5 11 14l5-5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v17h18M8 16V9m5 7V4m5 12v-5" /></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3m4 4h3m-3 6h3M9 19v3m6-3v3M2 9h3m-3 6h3M9 9h6v6H9z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .9a11.3 11.3 0 0 0-3.58 22c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.51-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.13.08 1.73 1.17 1.73 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.72-1.51-2.5-.29-5.14-1.26-5.14-5.59 0-1.23.44-2.24 1.16-3.03-.12-.29-.5-1.44.11-3 0 0 .95-.3 3.12 1.16a10.85 10.85 0 0 1 5.68 0c2.16-1.46 3.11-1.16 3.11-1.16.62 1.56.23 2.71.12 3 .72.79 1.16 1.8 1.16 3.03 0 4.34-2.64 5.3-5.16 5.58.41.35.77 1.04.77 2.1v3.09c0 .3.2.65.78.54A11.3 11.3 0 0 0 12 .9Z"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a href="./" class="brand"><img width="142" height="33" src="demo/wordmark.svg" alt="RelDoc"></a>
+      <span class="demo-label" data-es="Demo interactiva">Interactive demo</span>
+      <button id="language" aria-label="Español" lang="es"><svg><use href="#globe"/></svg><span>ES</span></button>
+      <a class="docs" href="https://github.com/DattaDhebe/reldoc/blob/main/docs/android.md"><svg><use href="#book"/></svg><span data-es="Guía">Docs</span></a>
+      <a class="github" href="https://github.com/DattaDhebe/reldoc"><svg><use href="#github"/></svg>GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 id="headline">Would you <em>ship</em> this build?</h1>
+        <p data-es="Prueba RelDoc con resultados de compilaciones Android reales. Sin instalar ni subir archivos.">Try RelDoc with results from real Android builds. No installs or uploads.</p>
+      </div>
+      <img class="art" width="711" height="350" src="demo/flow.svg" alt="">
+    </div>
+    <noscript>Enable JavaScript to try this demo, or <a href="https://github.com/DattaDhebe/reldoc#what-a-review-tells-you">read the illustrated walkthrough</a>.</noscript>
+    <div id="workspace" hidden>
+      <div class="modes" role="group" aria-label="Demo" id="modes">
+        <button data-mode="compare"><svg><use href="#branch"/></svg><span data-es="Comparar">Compare<span class="long"> builds</span></span></button>
+        <button data-mode="verify"><svg><use href="#shield"/></svg><span data-es="Verificar">Verify<span class="long"> fix</span></span></button>
+        <button data-mode="size"><svg><use href="#chart"/></svg><span data-es="Límite"><span class="long">Size </span><span class="budgetWord">budget</span></span></button>
+        <button id="reset"><svg><use href="#resetIcon"/></svg><span class="long" data-es="Reiniciar">Reset</span></button>
+      </div>
+      <div class="review">
+        <section class="devices" aria-labelledby="devicesHeading">
+          <div class="summary">
+            <h2 id="devicesHeading" data-es="Perfiles de dispositivo">Device profiles</h2>
+            <span id="score"></span>
+          </div>
+          <div id="columns" aria-hidden="true"></div>
+          <div id="rows"></div>
+          <div id="hint" data-es="Selecciona un perfil para ver los detalles.">Select a profile to inspect its results.</div>
+        </section>
+        <section class="inspector" id="inspector" aria-labelledby="finding">
+          <div class="verdict"><span id="badge"></span><code id="exit"></code></div>
+          <div id="detail" aria-live="polite" aria-atomic="true"></div>
+          <div id="budget" hidden>
+            <div class="input-line">
+              <label for="exact" data-es="Límite de aumento">Growth limit</label>
+              <span><input id="exact" type="number" min="0" max="100000" step="1" inputmode="numeric" required aria-describedby="invalid"> B</span>
+            </div>
+            <div id="invalid" hidden data-es="Usa un número entero entre 0 y 100 000 bytes.">Use a whole number from 0 to 100,000 bytes.</div>
+            <input id="range" type="range" min="0" max="100000" step="1" aria-label="Growth limit in bytes">
+            <div class="range-labels"><span>0 B</span><span id="max"></span></div>
+          </div>
+          <button id="action"><span></span><svg><use href="#next"/></svg></button>
+        </section>
+      </div>
+      <div class="tools">
+        <button id="show" aria-expanded="false" aria-controls="instructions"><svg><use href="#terminal"/></svg><span data-es="Comando CLI">CLI command</span><svg class="caret"><use href="#chevron"/></svg></button>
+        <button id="export"><svg><use href="#download"/></svg><span data-es="Descargar JSON">Download JSON</span></button>
+      </div>
+      <section id="instructions" hidden>
+        <h2 data-es="Reproduce la prueba en tu equipo">Reproduce this check locally</h2>
+        <p><a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/android.md" data-es="Compila los ejemplos de Android">Build the Android samples</a><span data-es=" y ejecuta este comando desde la raíz del repositorio.">, then run this command from the repository root.</span></p>
+        <div id="policyBlock" hidden>
+          <p><span data-es="Primero guarda este archivo como ">First save this as </span><code>budget.json</code>.</p>
+          <div class="snippet"><pre id="policy"></pre><button data-copy="policy"><svg><use href="#copy"/></svg><span data-es="Copiar">Copy</span></button></div>
+        </div>
+        <div class="snippet"><pre id="command"></pre><button data-copy="command"><svg><use href="#copy"/></svg><span data-es="Copiar">Copy</span></button></div>
+        <span role="status" id="copyNotice"></span>
+      </section>
+    </div>
+    <p id="fallback"><a href="https://github.com/DattaDhebe/reldoc#what-a-review-tells-you">See the illustrated release review on GitHub ↗</a></p>
+    <footer>
+      <p><span data-es="Esta demo usa ">This demo replays </span><a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/evidence/windows-2026-12-27.txt" data-es="resultados registrados">recorded results</a><span data-es=" y calcula el límite en tu navegador. Para analizar tus propios archivos, usa la CLI."> and calculates the budget in your browser. Use the CLI to check your own builds.</span></p>
+      <a href="https://github.com/DattaDhebe/reldoc#install-from-source" class="install"><span data-es="Instalar RelDoc">Install RelDoc</span><svg><use href="#external"/></svg></a>
+    </footer>
+  </main>
+</body>
+</html>
