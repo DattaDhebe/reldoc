@@ -28,6 +28,9 @@ const meta = JSON.parse(run('cargo', ['metadata', '--locked', '--no-deps', '--fo
 const bin = resolve(meta.target_directory, 'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
 console.log('SHA-256', createHash('sha256').update(readFileSync(bin)).digest('hex'))
 run(process.execPath, ['scripts/samples.mjs', bin, '--check'])
+env.RELDOC_TEST_BIN = bin
+run(process.execPath, ['scripts/first-use.mjs'])
+run(process.execPath, ['--test', 'scripts/ci-example.test.mjs'])
 const tmp = mkdtempSync(join(tmpdir(), 'reldoc-'))
 try {
   const dir = join(tmp, '試験 builds', 'نسخة ٢')
@@ -47,6 +50,7 @@ try {
   console.log('Offline demo passed. Expected exit codes 0, 1, 0.')
   if (!offline) {
     assert.ok(env.RELDOC_BUNDLETOOL, 'Set RELDOC_BUNDLETOOL per docs/android.md')
+    run('cargo', ['test', '--locked', '--test', 'doctor', '--', '--ignored', '--nocapture'])
     run('cargo', ['test', '--locked', '--test', 'android', '--', '--ignored', '--nocapture'])
     env.RELDOC_SAMPLE_DIR = join(tmp, 'sample')
     run(env.RELDOC_JAVA || 'java', ['-cp', env.RELDOC_BUNDLETOOL, 'examples/android/Build.java'])

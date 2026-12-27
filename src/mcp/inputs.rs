@@ -2,8 +2,9 @@
 //! each requested file from its open handle so later path changes can't redirect a
 //! reader. No project path is ever used as a write destination.
 use std::{
+    cell::LazyCell,
     fs::{self, File},
-    io::{Read, Write},
+    io::{ErrorKind, Read, Write},
     path::{Component, Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
 };
@@ -12,7 +13,7 @@ use anyhow::{Context, Result, ensure};
 use cap_std::fs::Dir;
 use tempfile::{Builder, TempDir};
 
-use crate::Request;
+use crate::{Policy, Request};
 
 use super::Arguments;
 
@@ -49,15 +50,15 @@ impl<'a> Inputs<'a> {
     pub(super) fn snapshot(&self, args: &Arguments) -> Result<Request> {
         let build = |name: &str, path: &str| self.file(name, path, &["apk", "aab"], MAX_BUILD);
         let config = |name: &str, path: &str| self.file(name, path, &["json"], MAX_CONFIG);
+        let policy = args
+            .policy
+            .as_deref()
+            .map(|p| config("policy", p))
+            .transpose()?;
         Ok(Request {
             baseline: build("baseline", &args.baseline)?,
             candidate: build("candidate", &args.candidate)?,
             fix: args.fix.as_deref().map(|p| build("fix", p)).transpose()?,
-            policy: args
-                .policy
-                .as_deref()
-                .map(|p| config("policy", p))
-                .transpose()?,
             ownership: args
                 .ownership
                 .as_deref()
@@ -66,8 +67,9 @@ impl<'a> Inputs<'a> {
             devices: args
                 .devices
                 .as_deref()
-                .map(|p| self.devices(p))
+                .map(|p| self.devices(p, policy.as_deref()))
                 .transpose()?,
+            policy,
             locale: args.locale.clone(),
             flutter: args.flutter,
             deny_warnings: args.deny_warnings,
@@ -90,15 +92,58 @@ impl<'a> Inputs<'a> {
             .with_context(|| format!("Check {field} path, type, permissions and size under --root"))
     }
 
-    fn devices(&self, input: &str) -> Result<PathBuf> {
+    fn devices(&self, input: &str, policy: Option<&Path>) -> Result<PathBuf> {
         let path = relative(input)?;
         let dir = self.temp.path().join("devices");
         let message = "Use a device JSON file or directory under --root without links";
-        if !self.metadata(&path).context(message)?.is_dir() {
-            return self.file("devices", input, &["json"], MAX_DEVICE);
-        }
         fs::create_dir(&dir).context("Cannot prepare devices directory")?;
-        let entries = self.root.read_dir(&path).context(message)?;
+        // Only a named requirement can turn an unavailable input into a
+        // structured coverage gap. Keep links, unsafe paths, resource limits
+        // and partial snapshots as invocation errors.
+        let required = LazyCell::new(|| {
+            Policy::load(policy, false)
+                .map(|p| p.required_profiles)
+                .unwrap_or_default()
+        });
+        let unavailable = |e: &anyhow::Error| {
+            e.downcast_ref::<std::io::Error>().is_some_and(|e| {
+                matches!(e.kind(), ErrorKind::NotFound | ErrorKind::PermissionDenied)
+                    // Windows sharing and lock violations may have no portable kind.
+                    || cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33))
+            })
+        };
+        let copy = |p: &Path| -> Result<()> {
+            if let Err(error) = self.copy(p, &dir, MAX_DEVICE) {
+                let stem = p.file_stem().and_then(|s| s.to_str()).context(message)?;
+                let output = dir.join(p.file_name().context(message)?);
+                if !unavailable(&error)
+                    || !required.iter().any(|name| name == stem)
+                    || output.try_exists().context(message)?
+                {
+                    return Err(error).context(message);
+                }
+            }
+            Ok(())
+        };
+        let metadata = match self.metadata(&path) {
+            Err(e) if unavailable(&e) && !required.is_empty() => return Ok(dir),
+            result => result.context(message)?,
+        };
+        if !metadata.is_dir() {
+            ensure!(
+                path.extension()
+                    .is_some_and(|s| s.eq_ignore_ascii_case("json")),
+                message
+            );
+            copy(&path)?;
+            return Ok(dir);
+        }
+        let entries = match self.root.read_dir(&path) {
+            Err(e) if e.kind() == ErrorKind::PermissionDenied && !required.is_empty() => {
+                return Ok(dir);
+            }
+            result => result.context(message)?,
+        };
         let mut profiles = 0;
         for (index, entry) in entries.enumerate() {
             ensure!(
@@ -118,10 +163,8 @@ impl<'a> Inputs<'a> {
                 "At most {MAX_PROFILES} device profiles are allowed"
             );
             let name = relative(name.to_str().context("Device filenames must be UTF-8")?)?;
-            self.copy(&path.join(name), &dir, MAX_DEVICE)
-                .context(message)?;
+            copy(&path.join(name))?;
         }
-        ensure!(profiles > 0, "No device JSON files under this directory");
         Ok(dir)
     }
 
@@ -224,4 +267,40 @@ fn relative(input: &str) -> Result<PathBuf> {
         "{INVALID}"
     );
     Ok(result)
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn a_locked_required_device_does_not_hide_a_readable_peer() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let profiles = tmp.path().join("devices");
+    fs::create_dir(&profiles).unwrap();
+    for name in ["phone.json", "tablet.json"] {
+        fs::write(
+            profiles.join(name),
+            include_bytes!("../../examples/devices/armv7-es.json"),
+        )
+        .unwrap();
+    }
+    let policy = tmp.path().join("policy.json");
+    fs::write(
+        &policy,
+        r#"{"schema_version":1,"required_profiles":["tablet"]}"#,
+    )
+    .unwrap();
+    let _locked = File::options()
+        .read(true)
+        .share_mode(0)
+        .open(profiles.join("tablet.json"))
+        .unwrap();
+    let root = Dir::open_ambient_dir(tmp.path(), cap_std::ambient_authority()).unwrap();
+    let cancel = AtomicBool::new(false);
+    let inputs = Inputs::new(&root, &cancel).unwrap();
+    let snapshot = inputs.devices("devices", Some(&policy)).unwrap();
+    assert!(snapshot.join("phone.json").is_file());
+    assert!(!snapshot.join("tablet.json").exists());
+    let strict = Inputs::new(&root, &cancel).unwrap();
+    assert!(strict.devices("devices", None).is_err());
 }

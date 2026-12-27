@@ -15,6 +15,11 @@
     "next_step": "Revisa el SDK mínimo y los filtros de arquitecturas nativas.",
     "test": "Instala la actualización en este perfil y comprueba el arranque en frío y los datos guardados."
   },
+  "PROFILE_UNSUPPORTED": {
+    "message": "Ninguna de las dos versiones admite este perfil obligatorio",
+    "next_step": "Revisa el SDK mínimo e incluye bibliotecas nativas para una ABI compatible con el dispositivo.",
+    "test": "Instala la versión corregida en este perfil y comprueba el arranque en frío y las funciones nativas."
+  },
   "DOWNLOAD_GROWTH": {
     "message": "El aumento de la descarga supera el límite",
     "next_step": "Revisa los mayores cambios de tamaño, elimina datos innecesarios y vuelve a medir.",
@@ -22,6 +27,7 @@
   },
   "EVIDENCE_MISSING": {
     "message": "Faltan pruebas necesarias",
+    "profile_step": "Indica un archivo JSON de dispositivo legible con --devices. El nombre antes de la extensión .json debe coincidir exactamente, incluidas las mayúsculas y minúsculas.",
     "next_step": "Comprueba la configuración de las herramientas locales, las condiciones de entrega y el perfil.",
     "test": "Repite la comprobación con pruebas completas de entrega para este perfil."
   }

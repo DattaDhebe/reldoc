@@ -19,7 +19,7 @@ function emit (path, content) {
 }
 try {
   if (!check) for (const folder of ['schemas/v1', 'examples/output']) mkdirSync(folder, { recursive: true })
-  for (const name of ['policy', 'device', 'ownership', 'inspect', 'report', 'mcp']) {
+  for (const name of ['policy', 'device', 'ownership', 'inspect', 'report', 'mcp', 'doctor']) {
     emit('schemas/v1/' + name + '.json', run(['schema', name]))
   }
   run(['demo', '--out', '.'])

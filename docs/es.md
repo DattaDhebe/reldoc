@@ -20,6 +20,26 @@ Consulta los [gráficos y resultados](../README.md#benchmarks) y la [comparació
 
 Instala [Rust con rustup](https://rustup.rs/) y las herramientas de compilación de tu sistema. Desde la raíz del repositorio ejecuta `cargo install --locked --path .`. Comprueba que `reldoc --version` funciona. Para desinstalarlo usa `cargo uninstall reldoc`.
 
+### Configura una comprobación repetible en v0.2
+
+En una carpeta nueva, ejecuta las líneas por separado en PowerShell o en una terminal POSIX. Los APK de esta prueba son **simulados**. Los códigos esperados son **0, 0, 0, 1, 0**. Continúa después del fallo intencional de `compare`.
+
+```sh
+reldoc init --out config --locale es
+reldoc doctor --mode apk --locale es --format json
+reldoc demo --out demo
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --locale es --format json
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --locale es --format json
+```
+
+Busca `NATIVE_MISSING` en `armv7-es` y la ruta `lib/armeabi-v7a/libvoice.so`. La corrección debe figurar como `resolved` en `verification.changes`. Para leer texto, quita `--format json`. `init` solo escribe en una carpeta nueva o vacía y conserva los archivos existentes.
+
+Revisa los cuatro perfiles y sustituye `libvoice.so` en `config/android.json` por tus bibliotecas. Para una versión de producción de Flutter, usa `config/flutter.json` con `libflutter.so` y `libapp.so`. En `required_profiles` indica los nombres exactos de los archivos sin `.json`. Si ambas versiones excluyen un perfil obligatorio, `PROFILE_UNSUPPORTED` bloquea la entrega con código 1. Si se pierde la compatibilidad, solo aparece `SUPPORT_LOST` para esa pérdida. Si falta el perfil o su evidencia, el código 2 conserva los fallos confirmados. Omitir la lista mantiene el comportamiento anterior.
+
+`doctor` solo comprueba los requisitos. Para APK independientes no hace falta Java. Para seleccionar APK de un AAB, [instala Java 17 y bundletool](android.md) y ejecuta `reldoc doctor --mode aab-device --locale es`. Corrige los errores antes de comparar. Usa la misma configuración en local y en [GitHub Actions](../examples/ci/README.md#comprobar-una-versión-en-github-actions). [Pruebas de v0.2](v0.2.md) · [Seguridad y firma de prueba](../SECURITY.md#informar-de-un-problema-de-seguridad)
+
+## Demostración sin perfiles
+
 La demostración genera APK **simulados** en un directorio nuevo. El primer informe debe indicar un fallo en ARMv7. La verificación debe terminar con éxito. Puedes consultar un [informe de ejemplo](../examples/output/verify-es.md).
 
 ### Terminal POSIX

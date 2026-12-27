@@ -2,7 +2,9 @@
 pub mod archive;
 pub mod delivery;
 pub mod demo;
+pub mod doctor;
 mod engine;
+pub mod init;
 mod input;
 pub mod mcp;
 mod messages;

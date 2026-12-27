@@ -78,7 +78,12 @@ impl<'a> Summary<'a> {
             simulated: report.baseline.simulated
                 || report.candidate.simulated
                 || report.fix.as_ref().is_some_and(|id| id.simulated),
-            device_profiles_requested: comparison.devices.iter().any(|d| d.sdk_version.is_some()),
+            // Missing required profiles have no spec. Synthetic archive rows
+            // always have exactly one ABI and never have an SDK.
+            device_profiles_requested: comparison
+                .devices
+                .iter()
+                .any(|d| d.sdk_version.is_some() || d.supported_abis.is_empty()),
             archive_delta: comparison.sizes.archive_delta,
             profile_count: comparison.devices.len(),
             library_count: comparison.libraries.len(),

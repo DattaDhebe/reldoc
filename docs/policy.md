@@ -23,27 +23,44 @@ This example requires matched device delivery estimates. For a standalone APK or
 | Option | Default | Behavior |
 | --- | --- | --- |
 | `schema_version` | Required in a policy file | Must equal the integer 1 |
+| `required_profiles` | Empty list | Require support for up to 64 distinct device names, matched exactly by filename stem |
 | `libraries` | Empty list | Up to 128 explicit rules. Each needs a module, a single .so filename and a boolean `required` |
 | `abis` | All selected ABIs | Up to 16 distinct ABI names per rule. Omitted and empty mean all. Rules for the same module and file must have disjoint scopes |
 | `flutter` | false | Require both `libflutter.so` and `libapp.so` in base for every applicable ABI. `--flutter` also enables this release preset |
 | `max_download_growth_bytes` | null | Optional integer from zero through 9,223,372,036,854,775,807 bytes per supported device. Zero disallows growth |
 | `deny_warnings` | false | This or `--deny-warnings` makes a warning fail the run |
 
-Unknown fields, invalid names, overlapping rules and conflicting Flutter overrides are errors. Names use ASCII letters, digits, dots, underscores, plus signs or hyphens, at most 128 bytes. Use `base` for standalone APKs. Use separate rules without the Flutter preset for custom engine placement or ABI exceptions. A debug Flutter build may intentionally lack release AOT code. A Java-only app needs no native policy. Omitting the policy still checks comparability, support and sizes.
+Unknown fields, invalid names, overlapping rules and conflicting Flutter overrides are errors. Module and library names use ASCII letters, digits, dots, underscores, plus signs or hyphens, at most 128 bytes. Use `base` for standalone APKs. Use separate rules without the Flutter preset for custom engine placement or ABI exceptions. A debug Flutter build may intentionally lack release AOT code. A Java-only app needs no native policy. Omitting the policy still checks comparability, support and sizes.
+
+## Require device support
+
+RelDoc v0.2 reads existing v1 policies unchanged. Upgrade the CLI and MCP server **before** enabling the optional field. Older analyzers reject unknown fields. To require two devices, add the following setting to a v1 policy, preserving any library and budget rules. This minimal example works on its own.
+
+```json
+{
+  "schema_version": 1,
+  "required_profiles": ["armv7-es", "arm64-ar"]
+}
+```
+
+Supply `--devices examples/devices` on both `compare` and `verify`, or set `devices` on the MCP call. Keep the profile files with the policy in source control. Each name is the case-sensitive filename without the final `.json`. Use 1–256 UTF-8 bytes, no blank names, path separators, colons, control characters, directional formatting marks, `.` or `..`. Match the spelling exactly, including Unicode. Other supplied devices still get the regular regression checks.
+
+Missing, unreadable or malformed required profiles produce a named `EVIDENCE_MISSING` finding and exit 2. Correct the JSON, permissions or filename and repeat the same comparison. Omitting `--devices` cannot satisfy a required name, even if it matches an archive ABI. Valid peers can still produce confirmed blockers. Invalid policies, unsafe MCP paths or resource limit violations can stop analysis before a report exists.
 
 ## Profiles and findings
 
 Use `--devices` with one UTF-8 JSON file or a directory of up to 64 JSON files. A filename stem identifies a profile. Keep these files in their own directory. Use each [example](../examples/devices) as a template. Supply 1–16 ordered `supportedAbis`, 1–64 ordered `supportedLocales` using BCP 47 tags, positive integer `screenDensity` up to 10,000 and `sdkVersion` up to 1,000. RelDoc preserves subtag spelling and order, checks basic syntax and does not consult a language registry. A profile expresses a team support target. The sample profiles make no claims about market coverage.
 
-Without profiles, the engine checks the archive per ABI and labels synthetic rows `archive_only`. An archive without native code or named ABIs uses the label `any`. No download estimate is produced. For an APK with profiles, RelDoc checks minimum SDK and ABI compatibility against the standalone file. For an AAB with profiles, the [delivery procedure](android.md) must succeed. The engine checks the first compatible ABI in device preference order. It records supported, unsupported and unknown results separately. A profile already unsupported by both builds does not fail the run. Check coverage before treating a pass as relevant to your users.
+Without profiles, the engine checks the archive per ABI and labels synthetic rows `archive_only`. An archive without native code or named ABIs uses the label `any`. No download estimate is produced. For an APK with profiles, RelDoc checks minimum SDK and ABI compatibility against the standalone file. For an AAB with profiles, the [delivery procedure](android.md) must succeed. The engine checks the first compatible ABI in device preference order. It records supported, unsupported and unknown results separately. When both builds exclude a device, the unsupported row is visible and only fails the check if the profile is required.
 
 | Stable rule | Result |
 | --- | --- |
 | `SUPPORT_LOST` | A previously supported profile fails SDK or architecture constraints. No missing-file finding is inferred for that unsupported profile |
+| `PROFILE_UNSUPPORTED` | Both builds exclude a required profile. Inspect the SDK or ABI reason. A newly lost device gets only `SUPPORT_LOST` for that loss |
 | `NATIVE_MISSING` | A required path is absent from the applicable archive or selected set. Even a pre-existing absence violates the requirement |
 | `NATIVE_OPTIONAL` | A formerly present optional file is gone. This emits a warning |
 | `DOWNLOAD_GROWTH` | The new maximum estimated download minus the baseline maximum is strictly greater than the budget. Equality passes |
-| `EVIDENCE_MISSING` | Requested selection, size or module evidence is incomplete. Conditional and on-demand delivery stays unknown |
+| `EVIDENCE_MISSING` | A mandatory profile or requested selection, size or module evidence is incomplete. Conditional and on-demand delivery stays unknown |
 
 An optional rule still requests a check. A confirmed optional removal produces a warning. Unknown delivery of that library makes the comparison incomplete, even with warnings allowed. Modules outside the requested rules do not need a delivery verdict. Only install-time native libraries constrain which ABI the initial install can use.
 
@@ -65,6 +82,6 @@ Both comparisons must have complete evidence. A rebuild that selects a different
 
 ## Machine contracts
 
-The [versioned schemas](../schemas/v1) are generated from Rust types. Use `reldoc schema policy`, `device`, `ownership`, `inspect` or `report` to read one. `reldoc schema mcp` lists the same eight input and output schemas as MCP discovery. Semantic checks such as overlapping ABI scopes also run in the engine. Configurations and ownership maps are limited to 1 MiB each, device profiles to 64 KiB each. Use UTF-8 JSON, including on Windows. RelDoc accepts a UTF-8 BOM.
+The [versioned schemas](../schemas/v1) are generated from Rust types. Use `reldoc schema policy`, `device`, `ownership`, `inspect`, `doctor` or `report` to read one. `reldoc schema mcp` lists the same eight input and output schemas as MCP discovery. Semantic checks such as overlapping ABI scopes also run in the engine. Configurations and ownership maps are limited to 1 MiB each, device profiles to 64 KiB each. Use UTF-8 JSON, including on Windows. RelDoc accepts a UTF-8 BOM.
 
 The [ownership guide](ownership.md) covers Gradle attribution and Flutter package evidence. The [archive guide](archive.md) explains category accounting, supported Android manifest fields and ZIP bounds.

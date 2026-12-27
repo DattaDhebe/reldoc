@@ -1,4 +1,32 @@
-# RelDoc | Codex goal
+# RelDoc | Codex goals
+
+## Next release · From a first run to a repeatable release check
+
+**Outcome for developers** — Set up a project once, catch a missing library before release and confirm the fix with the same checks on a laptop and in CI.
+
+Use this prompt in the RelDoc checkout. The [roadmap](docs/ROADMAP.md) defines the proposed milestones and their acceptance tests. The original MVP prompt is preserved below.
+
+```text
+/goal Deliver RelDoc v0.2 so an Android or Flutter developer can configure a project, diagnose missing prerequisites and run the same reliable release check locally and in GitHub Actions. Implement and verify only the v0.2 milestone in docs/ROADMAP.md. Treat later milestones as future work.
+
+Read README.md, docs/ROADMAP.md, docs/MVP.md, docs/policy.md, docs/verification.md and docs/benchmark.md. Inspect the current branch, incoming changes and existing tests first. Preserve user work, the MIT license, the bilingual demo and challenge, all eight MCP tools, v1 consumers and acceptance cases A–L. Extend the existing Rust engine. Reuse working features and tests.
+
+Deliver the v0.2 acceptance cases in small, tested increments. Build safe project initialization, a read-only setup diagnostic, opt-in required device coverage, a copyable CI workflow with an actionable summary and documentation for the intentionally public signing fixture. Keep analysis offline and read-only. Never run an inspected app or its build scripts. Preserve known blockers when evidence is incomplete. Keep exit codes 0 for pass, 1 for confirmed failure and 2 for incomplete or invalid analysis.
+
+Verify a clean checkout using real CLI and MCP processes, real bundletool selection, a real Flutter release and the documented cross-platform tests. Keep frozen labels and historical results intact. Require at least 99% precision and recall on supported blockers, 100% mandatory missing-library detection, complete coverage of decidable cases and zero incomplete passes. Report actual results, scope and limitations separately for real and synthetic inputs.
+
+Work autonomously through implementation, tests and corrections. Finish independent work when a dependency is unavailable. Distinguish passed, failed and unrun checks. Update documentation and examples in English and Spanish. Return a concise acceptance table with changed files, commands, outputs, remaining risks and a runnable first-use example. Keep changes local unless I separately authorize publication. Do not dismiss security alerts, rewrite shared history or change account settings.
+```
+
+## Subsequent releases
+
+Choose one later milestone in the [roadmap](docs/ROADMAP.md) once its prerequisites are met. Replace `<version>` before pasting.
+
+```text
+/goal Implement and verify RelDoc <version> from docs/ROADMAP.md. Read the selected milestone, its prerequisites, the shared release criteria and docs/MVP.md first. Check what already exists and preserve completed work. Deliver the selected user outcome end to end, test both successful and failing cases, and publish the measured evidence in the local documentation. Keep existing automation and the MIT license intact. Identify remaining limitations and unrun checks. Stop at the selected milestone. External publication requires separate authorization.
+```
+
+## Original MVP goal · Historical reference
 
 Open [DattaDhebe/reldoc](https://github.com/DattaDhebe/reldoc) in Codex. If you need a local checkout, run the following in a terminal.
 
@@ -7,7 +35,7 @@ git clone https://github.com/DattaDhebe/reldoc.git
 cd reldoc
 ```
 
-## Copy into Codex
+### Original implementation prompt
 
 Paste the entire block as one message in the repository context. The [MVP specification](https://github.com/DattaDhebe/reldoc/blob/main/docs/MVP.md) is already in the repository.
 

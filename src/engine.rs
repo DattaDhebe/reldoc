@@ -222,16 +222,24 @@ impl Plan {
                     "A download budget needs two bundles, --devices and local bundletool".into(),
                 );
             }
-            if b.status == "unsupported" && (supported(a) || former.is_some_and(supported)) {
-                let before = if supported(a) { a } else { former.unwrap() };
-                result.findings.push(scope.finding(
-                    "SUPPORT_LOST",
-                    "base",
-                    "",
-                    &before.status,
-                    &b.status,
-                    b.reason.clone().unwrap_or_default(),
-                ));
+            if b.status == "unsupported" {
+                let before = if supported(a) { a } else { former.unwrap_or(a) };
+                let lost = supported(before);
+                let required = self.real && self.policy.required_profiles.contains(&device.name);
+                if lost || (required && a.status == "unsupported") {
+                    result.findings.push(scope.finding(
+                        if lost {
+                            "SUPPORT_LOST"
+                        } else {
+                            "PROFILE_UNSUPPORTED"
+                        },
+                        "base",
+                        "",
+                        if lost { &before.status } else { &a.status },
+                        &b.status,
+                        b.reason.clone().unwrap_or_default(),
+                    ));
+                }
             }
             if verdict == "fail" {
                 result.findings.push(scope.finding(
@@ -263,7 +271,61 @@ impl Plan {
                 budget: verdict.into(),
             });
         }
+        for name in &self.policy.required_profiles {
+            // An archive-only ABI row cannot establish device coverage, even
+            // when its synthetic label happens to match the required name.
+            if !self.real || !self.devices.iter().any(|device| device.name == *name) {
+                self.missing_profile(name, &mut result);
+            }
+        }
         result
+    }
+
+    fn missing_profile(&self, name: &str, result: &mut Comparison) {
+        let evidence = "No valid device JSON for this required profile. Check --devices and the exact filename stem";
+        let scope = Scope {
+            profile: name,
+            abi: "",
+            locale: self.locale,
+        };
+        let mut finding = scope.finding(
+            "EVIDENCE_MISSING",
+            "base",
+            "",
+            "unknown",
+            "unknown",
+            evidence.into(),
+        );
+        if let Some(step) = &messages::lookup(self.locale, &finding.id).profile_step {
+            finding.next_step.clone_from(step);
+        }
+        result.errors.push(format!("{name}: {evidence}"));
+        result.findings.push(finding);
+        if self.real {
+            let unknown = Observation {
+                status: "unknown".into(),
+                abi: None,
+                modules: vec![],
+                unknown_modules: vec![],
+                splits: vec![],
+                download: None,
+                tool_version: None,
+                reason: Some(evidence.into()),
+            };
+            let limit = self.policy.max_download_growth_bytes;
+            result.devices.push(DeviceResult {
+                profile: name.into(),
+                sdk_version: None,
+                screen_density: None,
+                supported_abis: vec![],
+                supported_locales: vec![],
+                budget: budget(&unknown, &unknown, limit).1.into(),
+                max_download_growth_bytes: limit,
+                download_delta: None,
+                baseline: unknown.clone(),
+                candidate: unknown,
+            });
+        }
     }
 
     fn check_libraries(&self, scope: &Scope, from: &Build, to: &Build, result: &mut Comparison) {
@@ -658,7 +720,7 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
     }
     let real = req.devices.is_some();
     let devices = match &req.devices {
-        Some(p) => input::devices(p)?,
+        Some(p) => input::devices(p, &policy.required_profiles)?,
         None => profiles(&artifacts, &policy)?,
     };
     let mut plan = Plan {
@@ -671,7 +733,7 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
         selections: vec![],
         failure: None,
     };
-    if real && id.kind == "aab" {
+    if real && !plan.devices.is_empty() && id.kind == "aab" {
         let hashes = artifacts
             .iter()
             .map(|a| a.identity.sha256.clone())
@@ -848,5 +910,59 @@ mod tests {
             result.errors.clear();
             assert!(incomplete(&result), "{case}");
         }
+    }
+
+    #[test]
+    fn required_device_with_failed_selection_preserves_another_devices_missing_file() {
+        let (mut plan, bundles) = plan();
+        plan.policy.required_profiles = vec!["phone".into(), "tablet".into()];
+        plan.policy.libraries.push(Requirement {
+            module: "base".into(),
+            name: "libcore.so".into(),
+            required: true,
+            abis: vec![],
+        });
+        plan.devices.push(Device {
+            name: "tablet".into(),
+            ..plan.devices[0].clone()
+        });
+        for selections in &mut plan.selections {
+            selections.push(selections[0].clone());
+        }
+        plan.selections[1][0].files.get_mut("base").unwrap().clear();
+        plan.selections[1][1].splits.clear();
+        plan.selections[1][1].error = Some("extract-apks failed".into());
+        let result = plan.compare(&bundles, 1, None);
+        assert!(incomplete(&result));
+        assert_eq!(result.findings.len(), 2);
+        let missing = &result.findings[0];
+        assert_eq!(missing.id, "NATIVE_MISSING");
+        assert_eq!(missing.profile, "phone");
+        assert_eq!(missing.path, "lib/arm64-v8a/libcore.so");
+        let gap = &result.findings[1];
+        assert_eq!(gap.id, "EVIDENCE_MISSING");
+        assert_eq!(gap.profile, "tablet");
+        assert_eq!(gap.candidate, "unknown");
+        assert!(gap.evidence.contains("extract-apks"));
+    }
+
+    #[test]
+    fn required_unsupported_profile_needs_confirmed_rebuild_support() {
+        let (mut plan, mut bundles) = plan();
+        plan.policy.required_profiles = vec!["phone".into()];
+        plan.devices[0].sdk_version = 23;
+        let original = plan.compare(&bundles, 1, None);
+        assert_eq!(original.findings.len(), 1);
+        assert_eq!(original.findings[0].id, "PROFILE_UNSUPPORTED");
+        assert!(!incomplete(&original));
+        let classify_fix = |plan: &Plan, bundles: &[Artifact]| {
+            let fix = plan.compare(bundles, 1, Some(&original));
+            classify(&original, &fix)[0].state.clone()
+        };
+        assert_eq!(classify_fix(&plan, &bundles), "persistent");
+        bundles[1].identity.min_sdk = 23;
+        assert_eq!(classify_fix(&plan, &bundles), "resolved");
+        plan.selections[1].clear();
+        assert_eq!(classify_fix(&plan, &bundles), "unverified");
     }
 }

@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "Check": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "next_step": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "message",
+        "next_step"
+      ],
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "ok",
+        "error",
+        "skipped"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        2
+      ],
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "locale": {
+      "enum": [
+        "en",
+        "es"
+      ],
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "apk",
+        "aab-device"
+      ],
+      "type": "string"
+    },
+    "ready": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "mode",
+    "locale",
+    "ready",
+    "exit_code",
+    "checks"
+  ],
+  "title": "Diagnostic",
+  "type": "object"
+}

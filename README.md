@@ -22,6 +22,8 @@
 
 **Try it on your machine.** After installation the [five-minute demo](#five-minute-offline-demo) reproduces the ARMv7 failure and verifies its fix without an Android SDK, Java or a phone.
 
+**New in v0.2** — [Set up a repeatable check](#set-up-a-release-check). Name the devices your team promises to support. RelDoc can now block a candidate even when the previous build already excluded a required device. A missing profile produces an incomplete check and keeps any confirmed failures visible. [Verification evidence](docs/v0.2.md) · [Security and public test signing](SECURITY.md)
+
 ## What a review tells you
 
 ### Which device lost a library?
@@ -98,6 +100,24 @@ For a portable copy, run `node scripts/package.mjs` from a clean Git checkout wi
 
 </details>
 
+## Set up a release check
+
+After [installing from source](#install-from-source), use a fresh working directory. Run each line separately in PowerShell or a POSIX shell. This first run uses **simulated APKs**. Expect exit codes **0, 0, 0, 1, 0**. Continue after the intentional failure.
+
+```sh
+reldoc init --out config --locale en
+reldoc doctor --mode apk --locale en --format json
+reldoc demo --out demo
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --locale en --format json
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --locale en --format json
+```
+
+Look for `NATIVE_MISSING` on `armv7-es` at `lib/armeabi-v7a/libvoice.so`, then `resolved` in `verification.changes`. Remove `--format json` for text. `init` requires a new or empty directory and refuses to overwrite your edits.
+
+Before using your own builds, review all four device files, the [required profile names](docs/policy.md#require-device-support) and the library rules. Replace the example `libvoice.so` in `config/android.json` or use `config/flutter.json` for a Flutter release with `libflutter.so` and `libapp.so`. Keep the same configuration for comparison, verification and [CI](examples/ci).
+
+`doctor` only checks setup. Standalone APKs need no Java. For genuine bundle selection, [provision Java and bundletool](docs/android.md) and run `reldoc doctor --mode aab-device` first. Correct any reported issue and repeat before comparing AABs.
+
 ## Five-minute offline demo
 
 After [installation](#install-from-source), choose a new output directory. The demo creates **simulated APKs** with inert payloads. It runs without Java, a phone, an account or a network connection.
@@ -146,6 +166,8 @@ Create the [demo files](#five-minute-offline-demo), then [configure Codex or VS 
 The server waits for stdio requests, reads files under the configured root and returns reports in memory. Keep the root narrow. A connected client may share app metadata, file names, sizes and findings with its AI provider.
 
 ## Use in CI
+
+The [copyable GitHub Actions workflow](examples/ci) checks prebuilt APKs and writes the affected profiles, evidence, original exit code and a verification command to the job summary. Codes `1` and `2` both stop the job.
 
 After provisioning the [Android tools](docs/android.md), a POSIX step can preserve the report and forward the original status.
 

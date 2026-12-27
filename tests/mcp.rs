@@ -17,6 +17,9 @@ use sha2::{Digest, Sha256};
 const BIN: &str = env!("CARGO_BIN_EXE_reldoc");
 const TIMEOUT: Duration = Duration::from_secs(20);
 
+#[path = "mcp/coverage.rs"]
+mod coverage;
+
 struct Client {
     child: Child,
     messages: Receiver<String>,
@@ -26,7 +29,11 @@ struct Client {
 
 impl Client {
     fn connect(root: &Path) -> Self {
-        let mut child = Command::new(BIN)
+        Self::start(root, Command::new(BIN))
+    }
+
+    fn start(root: &Path, mut command: Command) -> Self {
+        let mut child = command
             .args(["mcp", "--root"])
             .arg(root)
             .stdin(Stdio::piped())
@@ -530,6 +537,7 @@ fn j_l_real_bundletool_over_stdio() {
     }
     fs::copy("examples/android/policy.json", root.join("policy.json")).unwrap();
     fs::copy("examples/devices/armv7-es.json", root.join("armv7-es.json")).unwrap();
+    coverage::required_aab(root);
     let output = Command::new(BIN)
         .arg("compare")
         .arg(root.join("good.aab"))

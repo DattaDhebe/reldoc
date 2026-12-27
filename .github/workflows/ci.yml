@@ -65,6 +65,8 @@ jobs:
           curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$RELDOC_BUNDLETOOL"
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RELDOC_BUNDLETOOL" | sha256sum -c -
           "$RELDOC_JAVA" -version
+      - name: Check provisioned Android tools and scratch directory
+        run: cargo test --locked --offline --test doctor -- --ignored --nocapture
       - name: Build real bundles twice and verify device delivery
         run: cargo test --locked --offline --test android -- --ignored --nocapture
       - name: Compare genuine device splits through MCP and CLI

@@ -20,6 +20,9 @@ use std::{
 
 pub const VERSION: &str = "1.18.3";
 pub const JAR_SHA256: &str = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29";
+const FIXTURE: &[u8] = include_bytes!("../examples/android/public-test-only.p12");
+const FIXTURE_SHA256: &str = "72fff4516363e141dcea5101b0de0571f4e1032b83abd9fb4e8ca8a73bde7ce4";
+const JAVA_HELP: &str = "Java unavailable. Set RELDOC_JAVA to the JDK 17 java executable";
 const MAX_SPLITS: usize = 512;
 const MAX_OUTPUT: u64 = 64 * 1024;
 const MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
@@ -48,12 +51,12 @@ pub struct Selection {
 
 struct Session<'a> {
     work: tempfile::TempDir,
-    java: PathBuf,
+    java: Option<PathBuf>,
     cancel: &'a AtomicBool,
     deadline: Instant,
 }
 
-fn private_dir() -> Result<tempfile::TempDir> {
+fn private_dir(parent: Option<&Path>) -> Result<tempfile::TempDir> {
     let mut builder = tempfile::Builder::new();
     builder.prefix("reldoc-");
     #[cfg(unix)]
@@ -61,9 +64,11 @@ fn private_dir() -> Result<tempfile::TempDir> {
         use std::os::unix::fs::PermissionsExt;
         builder.permissions(fs::Permissions::from_mode(0o700));
     }
-    builder
-        .tempdir()
-        .context("Cannot create a private work directory")
+    match parent {
+        Some(path) => builder.tempdir_in(std::path::absolute(path)?),
+        None => builder.tempdir(),
+    }
+    .context("Cannot create a private work directory")
 }
 
 fn resolve_java(config: Option<&Path>) -> Result<PathBuf> {
@@ -82,11 +87,35 @@ fn resolve_java(config: Option<&Path>) -> Result<PathBuf> {
                 candidate
             })
             .find(|p| p.is_file())
-            .unwrap_or_default()
+            .context(JAVA_HELP)?
     };
-    resolved
-        .canonicalize()
-        .context("Java unavailable. Set RELDOC_JAVA to the JDK 17 java executable")
+    ensure!(resolved.is_file(), JAVA_HELP);
+    resolved.canonicalize().context(JAVA_HELP)
+}
+
+// The same public test fixture keeps signature sizes comparable across builds
+// and MCP pages. A changed copy must never reach bundletool.
+fn verify_fixture(bytes: &[u8]) -> Result<()> {
+    ensure!(
+        format!("{:x}", Sha256::digest(bytes)) == FIXTURE_SHA256,
+        "Unexpected public signing fixture digest. Reinstall RelDoc from a trusted source"
+    );
+    Ok(())
+}
+
+fn stage_fixture(dir: &Path, bytes: &[u8]) -> Result<()> {
+    verify_fixture(bytes)?;
+    fs::write(dir.join("temporary.p12"), bytes)
+        .context("Cannot stage the public RelDoc signing fixture")
+}
+
+fn is_java_17(output: &str) -> bool {
+    let mut words = output.lines().next().unwrap_or_default().split_whitespace();
+    matches!(words.next(), Some("openjdk" | "java"))
+        && words.next().is_some_and(|v| {
+            let mut parts = v.split('.');
+            parts.next() == Some("17") && parts.all(|p| p.parse::<u32>().is_ok())
+        })
 }
 
 impl Session<'_> {
@@ -102,6 +131,7 @@ impl Session<'_> {
     // Hash the exact bytes given to Java. A renamed or changed artifact must
     // never inherit evidence from a previously validated archive.
     fn stage(&self, source: &Path, dest: &str, limit: u64, expected: &str) -> Result<()> {
+        ensure!(source.is_file());
         let mut input = File::open(source)?;
         ensure!(input.metadata()?.is_file() && input.metadata()?.len() <= limit);
         let mut output = File::create(self.work.path().join(dest))?;
@@ -181,8 +211,8 @@ impl Session<'_> {
         Ok(result)
     }
 
-    fn bundletool(&self, args: &[&str]) -> Result<String> {
-        let mut cmd = Command::new(&self.java);
+    fn java_command(&self) -> Result<Command> {
+        let mut cmd = Command::new(self.java.as_deref().context(JAVA_HELP)?);
         cmd.args([
             "-Xmx768m",
             "-XX:MaxDirectMemorySize=256m",
@@ -196,31 +226,76 @@ impl Session<'_> {
             "-Duser.home=.",
             "-Djava.io.tmpdir=.",
         ]);
+        Ok(cmd)
+    }
+
+    fn check_java(&self) -> Result<()> {
+        let mut cmd = self.java_command()?;
+        cmd.arg("--version");
+        ensure!(is_java_17(&self.run(cmd)?), JAVA_HELP);
+        Ok(())
+    }
+
+    fn bundletool(&self, args: &[&str]) -> Result<String> {
+        let mut cmd = self.java_command()?;
         cmd.args(["-jar", "bundletool.jar"]).args(args);
         self.run(cmd)
     }
 
-    fn prepare(&self, tools: &Tools) -> Result<()> {
+    fn stage_jar(&self, tools: &Tools) -> Result<()> {
         let jar = tools
             .bundletool
             .as_deref()
             .context("Set RELDOC_BUNDLETOOL to bundletool-all-1.18.3.jar")?;
         self.stage(jar, "bundletool.jar", 64 * 1024 * 1024, JAR_SHA256)
-            .context(
-                "Cannot verify bundletool. Configure the official bundletool-all-1.18.3.jar",
-            )?;
+            .context("Cannot verify bundletool. Configure the official bundletool-all-1.18.3.jar")
+    }
+
+    fn check_bundletool(&self) -> Result<()> {
         let version = self
             .bundletool(&["version"])
             .context("Cannot start bundletool. Check the JDK 17 java executable")?;
         ensure!(version.trim() == VERSION, "Use bundletool 1.18.3");
-        // Public, test-only material. New keys would add signing noise to
-        // compressed sizes on each run, including requests for later MCP pages.
-        fs::write(
-            self.work.path().join("temporary.p12"),
-            include_bytes!("../examples/android/public-test-only.p12"),
-        )
-        .context("Cannot stage the public RelDoc signing fixture")?;
         Ok(())
+    }
+
+    // Only called after stage_jar verifies the pin. Check the host tool
+    // bundletool will use, including execution on the chosen scratch volume.
+    fn check_aapt2(&self) -> Result<()> {
+        let member = match env::consts::OS {
+            "windows" => "windows/aapt2.exe",
+            "macos" => "macos/aapt2",
+            "linux" => "linux/aapt2",
+            _ => anyhow::bail!("Unsupported AAPT2 host"),
+        };
+        let mut jar = zip::ZipArchive::new(File::open(self.work.path().join("bundletool.jar"))?)?;
+        let mut entry = jar.by_name(member)?;
+        let size = entry.size();
+        ensure!(size > 0 && size <= 32 * 1024 * 1024);
+        let exe = self
+            .work
+            .path()
+            .join(format!("aapt2{}", env::consts::EXE_SUFFIX));
+        let mut dest = File::create_new(&exe)?;
+        ensure!(std::io::copy(&mut entry.by_ref().take(size + 1), &mut dest)? == size);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            dest.set_permissions(fs::Permissions::from_mode(0o700))?;
+        }
+        drop(dest);
+        let mut cmd = Command::new(exe);
+        cmd.arg("version");
+        // AAPT2 can write its version to stderr. A successful exit proves
+        // the pinned host binary can run on this volume.
+        self.run(cmd)?;
+        Ok(())
+    }
+
+    fn prepare(&self, tools: &Tools) -> Result<()> {
+        self.stage_jar(tools)?;
+        self.check_bundletool()?;
+        stage_fixture(self.work.path(), FIXTURE)
     }
 
     fn build(&self, path: &Path, sha256: &str) -> Result<(), &'static str> {
@@ -326,6 +401,77 @@ impl Session<'_> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Probe {
+    Ok,
+    Missing,
+    Error,
+    Skipped,
+}
+
+impl Probe {
+    fn result(ok: bool) -> Self {
+        if ok { Self::Ok } else { Self::Error }
+    }
+}
+
+pub(crate) struct Setup {
+    pub temp_dir: Probe,
+    pub java: Probe,
+    pub jar: Probe,
+    pub version: Probe,
+    pub aapt2: Probe,
+    pub fixture: Probe,
+}
+
+/// Probe all independent prerequisites even if one fails. Never expose raw
+/// subprocess output, configured paths or OS error details to the renderer.
+pub(crate) fn probe_setup(tools: &Tools, parent: Option<&Path>) -> Setup {
+    let java = resolve_java(tools.java.as_deref()).ok();
+    let mut setup = Setup {
+        temp_dir: Probe::Error,
+        java: if java.is_some() {
+            Probe::Skipped
+        } else {
+            Probe::Missing
+        },
+        jar: if tools.bundletool.as_deref().is_some_and(Path::is_file) {
+            Probe::Skipped
+        } else {
+            Probe::Missing
+        },
+        version: Probe::Skipped,
+        aapt2: Probe::Skipped,
+        fixture: Probe::result(verify_fixture(FIXTURE).is_ok()),
+    };
+    let Ok(work) = private_dir(parent) else {
+        return setup;
+    };
+    if fs::write(work.path().join("probe"), b"reldoc").is_err() {
+        return setup;
+    }
+    let session = Session {
+        work,
+        java,
+        cancel: &AtomicBool::new(false),
+        deadline: Instant::now() + Duration::from_secs(60),
+    };
+    if session.java.is_some() {
+        setup.java = Probe::result(session.check_java().is_ok());
+    }
+    if setup.jar != Probe::Missing {
+        setup.jar = Probe::result(session.stage_jar(tools).is_ok());
+    }
+    if setup.jar == Probe::Ok {
+        if setup.java == Probe::Ok {
+            setup.version = Probe::result(session.check_bundletool().is_ok());
+        }
+        setup.aapt2 = Probe::result(session.check_aapt2().is_ok());
+    }
+    setup.temp_dir = Probe::result(session.work.close().is_ok());
+    setup
+}
+
 /// The pinned tool emits one MIN,MAX CSV row for an undimensioned request.
 fn parse_range(output: &str) -> Result<Range> {
     let mut lines = output
@@ -378,8 +524,8 @@ pub(crate) fn select_eligible(
         "Too many inputs or missing digests"
     );
     let session = Session {
-        work: private_dir()?,
-        java: resolve_java(tools.java.as_deref())?,
+        work: private_dir(None)?,
+        java: Some(resolve_java(tools.java.as_deref())?),
         cancel,
         deadline: Instant::now() + Duration::from_secs(600),
     };
@@ -428,6 +574,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn signing_fixture_must_match_before_staging() {
+        let work = private_dir(None).unwrap();
+        let path = work.path().join("temporary.p12");
+        let mut altered = FIXTURE.to_vec();
+        altered[0] ^= 1;
+        let err = stage_fixture(work.path(), &altered).unwrap_err();
+        assert!(err.to_string().contains("fixture digest"));
+        assert!(!path.exists());
+        stage_fixture(work.path(), FIXTURE).unwrap();
+        assert_eq!(fs::read(path).unwrap(), FIXTURE);
+    }
+
+    #[test]
+    fn java_version_is_checked_independently_of_bundletool() {
+        assert!(is_java_17("openjdk 17.0.21.1 2026-11-17\r\nRuntime"));
+        assert!(is_java_17("java 17 2021-09-14 LTS"));
+        for invalid in [
+            "",
+            "java 1.8.0",
+            "java 21",
+            "openjdk 170",
+            "java 17.x",
+            "other 17",
+        ] {
+            assert!(!is_java_17(invalid));
+        }
+    }
+
+    #[test]
     fn cancels_running_children_and_rejects_excess_output() {
         // Re-enter only this test in the child. No Java or shell required.
         match env::var("RELDOC_TEST_CHILD").as_deref() {
@@ -444,13 +619,13 @@ mod tests {
         }
         let cancel = AtomicBool::new(false);
         let session = Session {
-            work: private_dir().unwrap(),
-            java: env::current_exe().unwrap(),
+            work: private_dir(None).unwrap(),
+            java: Some(env::current_exe().unwrap()),
             cancel: &cancel,
             deadline: Instant::now() + Duration::from_secs(30),
         };
         let child = |mode: &str| {
-            let mut command = Command::new(&session.java);
+            let mut command = Command::new(session.java.as_ref().unwrap());
             command
                 .args([
                     "--nocapture",

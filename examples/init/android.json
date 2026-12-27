@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_profiles": ["armv7-es"],
+  "libraries": [
+    { "module": "base", "name": "libvoice.so", "required": true }
+  ]
+}

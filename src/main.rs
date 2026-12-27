@@ -11,6 +11,27 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Write Android and Flutter example policies and device profiles to an empty directory.
+    Init {
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value = "en")]
+        locale: String,
+    },
+    /// Check local prerequisites without inspecting an app or issuing a release verdict.
+    Doctor {
+        #[arg(long, value_enum)]
+        mode: Mode,
+        /// Check temporary storage in this directory (AAB device mode only).
+        #[arg(long)]
+        temp_dir: Option<PathBuf>,
+        #[arg(long, default_value = "en")]
+        locale: String,
+        #[arg(long, value_enum, default_value = "text")]
+        format: DiagnosticFormat,
+        #[command(flatten)]
+        tools: Config,
+    },
     /// Generate simulated, deterministic APK fixtures in a new or empty directory.
     Demo {
         #[arg(long)]
@@ -61,6 +82,16 @@ impl From<Config> for Tools {
     }
 }
 #[derive(Clone, Copy, ValueEnum)]
+enum Mode {
+    Apk,
+    AabDevice,
+}
+#[derive(Clone, Copy, ValueEnum)]
+enum DiagnosticFormat {
+    Text,
+    Json,
+}
+#[derive(Clone, Copy, ValueEnum)]
 enum Format {
     Text,
     Json,
@@ -68,6 +99,7 @@ enum Format {
 }
 #[derive(Clone, Copy, ValueEnum)]
 enum Schema {
+    Doctor,
     Policy,
     Device,
     Report,
@@ -123,6 +155,28 @@ impl Compare {
 }
 fn run() -> Result<u8> {
     match Cli::parse().command {
+        Command::Init { out, locale } => println!("{}", rd::init::create(&out, &locale)?),
+        Command::Doctor {
+            mode,
+            temp_dir,
+            locale,
+            format,
+            tools,
+        } => {
+            let diagnostic = rd::doctor::check(
+                &tools.into(),
+                matches!(mode, Mode::AabDevice),
+                temp_dir.as_deref(),
+                &locale,
+            );
+            match format {
+                DiagnosticFormat::Text => print!("{}", diagnostic.text()),
+                DiagnosticFormat::Json => {
+                    println!("{}", serde_json::to_string_pretty(&diagnostic)?)
+                }
+            }
+            return Ok(diagnostic.exit_code);
+        }
         Command::Demo { out } => {
             rd::demo::create(&out)
                 .context("Cannot create demo. Choose a new or empty writable directory")?;
@@ -152,6 +206,7 @@ fn run() -> Result<u8> {
         Command::Schema { name } => {
             use schemars::schema_for;
             let schema = match name {
+                Schema::Doctor => serde_json::to_value(schema_for!(rd::doctor::Diagnostic))?,
                 Schema::Policy => serde_json::to_value(schema_for!(rd::Policy))?,
                 Schema::Device => serde_json::to_value(schema_for!(rd::Device))?,
                 Schema::Report => serde_json::to_value(schema_for!(rd::Report))?,

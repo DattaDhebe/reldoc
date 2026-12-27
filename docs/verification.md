@@ -13,7 +13,7 @@ Use the root of a clean local checkout. The [workflow](../.github/workflows/ci.y
 node scripts/verify.mjs
 ```
 
-The script runs the following steps in order, stops on failure and checks the expected demo exit codes. The first test pass intentionally defers the four tests with external prerequisites. The later commands run them explicitly. To repeat just the portable checks on a provisioned machine, use `node scripts/verify.mjs --offline`. This explicitly omits the real Android suite.
+The script runs the following steps in order, stops on failure and checks the expected demo exit codes. The first test pass intentionally defers the five tests with external prerequisites. The later commands run them explicitly. To repeat just the portable checks on a provisioned machine, use `node scripts/verify.mjs --offline`. This explicitly omits the real Android suite.
 
 ```sh
 cargo fmt --all -- --check
@@ -22,9 +22,10 @@ cargo test --locked --workspace --all-features
 cargo build --locked --release
 ```
 
-The release CLI regenerates all six schema documents and the example reports in memory and checks them against the tracked files. The demo runs in a fresh directory with spaces, Japanese and Arabic characters. The external tests can also be run separately.
+The release CLI regenerates all seven schema documents and the example reports in memory and checks them against the tracked files. The demo runs in a fresh directory with spaces, Japanese and Arabic characters. The script also runs `node scripts/first-use.mjs` and `node --test scripts/ci-example.test.mjs` against the resulting binary. See the [v0.2 verification record](v0.2.md) for M–Q. The external tests can also be run separately.
 
 ```sh
+cargo test --locked --test doctor -- --ignored --nocapture
 cargo test --locked --test android -- --ignored --nocapture
 cargo test --locked --test mcp j_l_real_bundletool_over_stdio -- --ignored --nocapture
 cargo test --locked --test flutter -- --ignored --nocapture

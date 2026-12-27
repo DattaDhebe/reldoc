@@ -6,6 +6,7 @@ pub(crate) struct Message {
     pub next_step: String,
     pub test: String,
     pub playback: Option<String>,
+    pub profile_step: Option<String>,
 }
 type Catalog = BTreeMap<String, Message>;
 static EN: LazyLock<Catalog> = LazyLock::new(|| {

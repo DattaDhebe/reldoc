@@ -31,6 +31,17 @@ pub struct Policy {
     #[serde(default)]
     #[schemars(length(max = 128))]
     pub libraries: Vec<Requirement>,
+    /// Case-sensitive device JSON filename stems that the release must support.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(
+        length(max = 64),
+        extend("uniqueItems" = true, "default" = []),
+        inner(
+            length(min = 1, max = 256),
+            regex(pattern = r"^(?!\.{1,2}$)(?!\s*$)[^/\\:\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]+$")
+        )
+    )]
+    pub required_profiles: Vec<String>,
     #[serde(default)]
     pub max_download_growth_bytes: Option<u64>,
     #[serde(default)]
@@ -120,10 +131,30 @@ fn language(tag: &str) -> bool {
         && primary.bytes().all(|b| b.is_ascii_alphabetic())
         && parts.all(|v| (1..=8).contains(&v.len()) && v.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
-pub(crate) fn devices(path: &Path) -> Result<Vec<Device>> {
+fn device(path: &Path) -> Result<Device> {
+    let d: Device = json(path, 65536).context(
+        "Invalid device JSON. Supply supportedAbis, supportedLocales, screenDensity and sdkVersion (64 KiB maximum)",
+    )?;
+    ensure!(
+        valid_abis(&d.supported_abis)
+            && !d.supported_abis.is_empty()
+            && (1..=64).contains(&d.supported_locales.len())
+            && d.supported_locales.iter().all(|s| language(s))
+            && (1..=10000).contains(&d.screen_density)
+            && (1..=1000).contains(&d.sdk_version),
+        "Invalid device values. Check ordered ABI and BCP 47 lists, SDK and density"
+    );
+    Ok(d)
+}
+
+pub(crate) fn devices(path: &Path, required: &[String]) -> Result<Vec<Device>> {
     let mut paths = Vec::new();
     if path.is_dir() {
-        for entry in fs::read_dir(path).context("Cannot read device directory")? {
+        let entries = match fs::read_dir(path) {
+            Err(_) if !required.is_empty() => return Ok(Vec::new()),
+            result => result.context("Cannot read device directory")?,
+        };
+        for entry in entries {
             let p = entry.context("Cannot read device profile")?.path();
             if p.extension()
                 .is_some_and(|s| s.eq_ignore_ascii_case("json"))
@@ -133,34 +164,32 @@ pub(crate) fn devices(path: &Path) -> Result<Vec<Device>> {
             }
         }
         paths.sort();
-    } else {
+    } else if required.is_empty() || path.exists() {
         paths.push(path.to_owned())
     }
-    ensure!(!paths.is_empty(), "No JSON device profiles found");
+    ensure!(
+        !paths.is_empty() || !required.is_empty(),
+        "No JSON device profiles found"
+    );
     let mut names = BTreeSet::new();
     let mut profiles = Vec::new();
     for p in paths {
-        let mut d: Device = json(&p, 65536).context(
-            "Invalid device JSON. Supply supportedAbis, supportedLocales, screenDensity and sdkVersion (64 KiB maximum)",
-        )?;
-        d.name = p
+        let name = p
             .file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or_default()
             .to_owned();
         ensure!(
-            displayable(&d.name) && names.insert(d.name.clone()),
+            displayable(&name) && names.insert(name.clone()),
             "Invalid or duplicate device profile name"
         );
-        ensure!(
-            valid_abis(&d.supported_abis)
-                && !d.supported_abis.is_empty()
-                && (1..=64).contains(&d.supported_locales.len())
-                && d.supported_locales.iter().all(|s| language(s))
-                && (1..=10000).contains(&d.screen_density)
-                && (1..=1000).contains(&d.sdk_version),
-            "Invalid device values. Check ordered ABI and BCP 47 lists, SDK and density"
-        );
+        // The engine reports each missing required name as incomplete. Keep
+        // checking its peers so a bad profile cannot hide a confirmed blocker.
+        let mut d = match device(&p) {
+            Err(_) if required.contains(&name) => continue,
+            result => result?,
+        };
+        d.name = name;
         profiles.push(d);
     }
     Ok(profiles)
@@ -174,6 +203,7 @@ impl Policy {
             None => Self {
                 schema_version: 1,
                 libraries: Vec::new(),
+                required_profiles: Vec::new(),
                 max_download_growth_bytes: None,
                 flutter: false,
                 deny_warnings: false,
@@ -182,6 +212,20 @@ impl Policy {
         ensure!(
             p.schema_version == 1 && p.libraries.len() <= 128,
             "Use policy schema_version 1 with at most 128 libraries"
+        );
+        let mut names = BTreeSet::new();
+        ensure!(
+            p.required_profiles.len() <= 64
+                && p.required_profiles.iter().all(|name| {
+                    displayable(name)
+                        && !name.trim().is_empty()
+                        && !matches!(name.as_str(), "." | "..")
+                        && !name.contains([
+                            ':', '\u{061c}', '\u{200e}', '\u{200f}', '\u{2028}', '\u{2029}',
+                        ])
+                        && names.insert(name)
+                }),
+            "Use at most 64 unique device filename stems in required_profiles (1–256 UTF-8 bytes each)"
         );
         ensure!(
             p.max_download_growth_bytes
@@ -263,5 +307,91 @@ impl Ownership {
             }
         }
         Ok(map)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn required_profile_names_are_optional_unique_and_case_sensitive() {
+        let schema = serde_json::to_value(schemars::schema_for!(Policy)).unwrap();
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("policy.json");
+        let load = |value: serde_json::Value, valid: bool| {
+            assert_eq!(validator.is_valid(&value), valid, "{value}");
+            fs::write(&path, value.to_string()).unwrap();
+            let policy = Policy::load(Some(&path), false);
+            assert_eq!(policy.is_ok(), valid, "{value}");
+            policy.ok()
+        };
+        let empty = load(json!({"schema_version":1}), true).unwrap();
+        assert!(empty.required_profiles.is_empty());
+        assert!(
+            serde_json::to_value(empty)
+                .unwrap()
+                .get("required_profiles")
+                .is_none()
+        );
+        let check = |names: serde_json::Value, valid: bool| {
+            load(json!({"schema_version":1,"required_profiles":names}), valid)
+        };
+        check(json!([]), true);
+        check(json!(["Phone", "phone", "試験 هاتف", "es.28"]), true);
+        let mut names: Vec<_> = (1..=64).map(|i| i.to_string()).collect();
+        check(json!(names), true);
+        names.push("65".into());
+        check(json!(names), false);
+        for names in [
+            json!(null),
+            json!("phone"),
+            json!(["phone", "phone"]),
+            json!([""]),
+            json!([" "]),
+            json!(["."]),
+            json!([".."]),
+            json!(["./phone"]),
+            json!(["folder\\phone"]),
+            json!(["c:phone"]),
+            json!(["line\nbreak"]),
+            json!(["a\u{202e}b"]),
+            json!(["x".repeat(257)]),
+        ] {
+            check(names, false);
+        }
+        // Schema lengths count code points. The engine also bounds UTF-8 bytes.
+        fs::write(
+            &path,
+            json!({"schema_version":1,"required_profiles":["試".repeat(86)]}).to_string(),
+        )
+        .unwrap();
+        assert!(Policy::load(Some(&path), false).is_err());
+    }
+
+    #[test]
+    fn unavailable_required_file_does_not_hide_other_profiles() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+        let required = ["arm".to_owned(), "other".to_owned()];
+        assert!(devices(path, &[]).is_err());
+        assert!(devices(path, &required).unwrap().is_empty());
+        fs::write(
+            path.join("arm.json"),
+            include_bytes!("../examples/devices/armv7-es.json"),
+        )
+        .unwrap();
+        for invalid in [
+            "{",
+            r#"{"sdkVersion":0,"screenDensity":10,"supportedAbis":["x86"],"supportedLocales":["en"]}"#,
+        ] {
+            fs::write(path.join("other.json"), invalid).unwrap();
+            let profiles = devices(path, &required).unwrap();
+            assert_eq!(profiles.len(), 1);
+            assert_eq!(profiles[0].name, "arm");
+            assert!(devices(path, &[]).is_err());
+        }
     }
 }

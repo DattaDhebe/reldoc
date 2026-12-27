@@ -1,0 +1,143 @@
+// Run after cargo build --locked --release. The wrapper launches the real CLI.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import test from 'node:test'
+import { synthesize } from '../benchmarks/fixtures.mjs'
+
+const bin = process.env.RELDOC_TEST_BIN ?? resolve(process.env.CARGO_TARGET_DIR || 'target',
+  'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
+const devices = resolve('examples/devices')
+const arm = 'lib/armeabi-v7a/libvoice.so'
+
+function demo (t) {
+  const dir = mkdtempSync(join(tmpdir(), "ci-private '$ 日本 العربية-"))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const result = spawnSync(bin, ['demo', '--out', dir], { encoding: 'utf8' })
+  assert.ifError(result.error)
+  assert.equal(result.status, 0, result.stderr)
+  return {
+    RELDOC: bin,
+    BASELINE: join(dir, 'good.apk'),
+    CANDIDATE: join(dir, 'broken.apk'),
+    REBUILD: join(dir, 'fixed.apk'),
+    POLICY: join(dir, 'policy.json'),
+    DEVICES: devices,
+    GITHUB_STEP_SUMMARY: join(dir, 'summary.md')
+  }
+}
+
+function invoke (mode, inputs) {
+  return spawnSync(process.execPath, ['examples/ci/check.mjs', mode], {
+    env: { ...process.env, ...inputs }, encoding: 'utf8'
+  })
+}
+
+function check (mode, inputs, expected) {
+  const result = invoke(mode, inputs)
+  assert.ifError(result.error)
+  assert.equal(result.status, expected, result.stderr)
+  assert.equal(result.stdout + result.stderr, '')
+  const summary = readFileSync(inputs.GITHUB_STEP_SUMMARY, 'utf8')
+  assert.ok(summary.includes('## RelDoc ' + mode + ' · CLI exit ' + expected))
+  assert.ok(summary.includes('"$RELDOC" verify "$BASELINE" "$CANDIDATE" "$REBUILD" --devices "$DEVICES" --policy "$POLICY"'))
+  assert.doesNotMatch(summary, /ci-private|\.apk|\.p12|\.keystore|META-INF|\.RSA|[a-f0-9]{64}|[\u0000-\u0009\u2028-\u202e]/iu)
+  assert.ok(!summary.includes(devices) && !summary.includes(bin))
+  return summary
+}
+
+test('P clean candidate passes with device coverage', t => {
+  const env = demo(t)
+  const summary = check('compare', { ...env, CANDIDATE: env.REBUILD }, 0)
+  assert.match(summary, /Simulated inputs.*4 supported · 0 unsupported · 0 unknown/)
+  assert.doesNotMatch(summary, /NATIVE_MISSING/)
+})
+
+test('P missing ARMv7 library fails after recording its profile and path', t => {
+  const summary = check('compare', demo(t), 1)
+  assert.match(summary, /armv7-es.*NATIVE_MISSING.*missing/)
+  assert.ok(summary.includes(arm))
+})
+
+test('P repaired APK verifies against the original baseline and candidate', t => {
+  const summary = check('verify', demo(t), 0)
+  assert.match(summary, /armv7-es.*NATIVE_MISSING.*resolved.*restored/)
+  assert.ok(summary.includes(arm))
+})
+
+test('P restored ARMv7 with a new x86-64 support loss still fails', t => {
+  const env = demo(t)
+  writeFileSync(env.REBUILD, synthesize({
+    package: 'org.example.reldoc', minSdk: 23,
+    files: [arm, 'lib/arm64-v8a/libvoice.so', 'META-INF/fixture.RSA']
+  }, 3))
+  const summary = check('verify', env, 1)
+  assert.match(summary, /armv7-es.*NATIVE_MISSING.*resolved/)
+  assert.match(summary, /x86_64-ja.*SUPPORT_LOST.*newly_introduced.*No matching native ABI/)
+})
+
+test('P incomplete budget check preserves the confirmed blocker and returns 2', t => {
+  const env = demo(t)
+  const policy = JSON.parse(readFileSync(env.POLICY, 'utf8'))
+  writeFileSync(env.POLICY, JSON.stringify({ ...policy, max_download_growth_bytes: 0 }))
+  const summary = check('compare', env, 2)
+  assert.match(summary, /EVIDENCE_MISSING.*Budget needs two AABs/)
+  assert.match(summary, /armv7-es.*NATIVE_MISSING/)
+  assert.ok(summary.includes(arm))
+})
+
+test('P distinguish an incompatible required device from an absent profile', t => {
+  const env = demo(t)
+  env.DEVICES = join(dirname(env.POLICY), 'older.json')
+  const device = JSON.parse(readFileSync(join(devices, 'armv7-es.json'), 'utf8'))
+  writeFileSync(env.DEVICES, JSON.stringify({ ...device, sdkVersion: 22 }))
+  writeFileSync(env.POLICY, JSON.stringify({ schema_version: 1, required_profiles: ['older', 'absent'] }))
+  const summary = check('compare', env, 2)
+  assert.match(summary, /1 unsupported · 1 unknown/)
+  assert.match(summary, /older.*PROFILE_UNSUPPORTED.*minSdk 23 > SDK 22/)
+  assert.match(summary, /absent.*EVIDENCE_MISSING.*device JSON/)
+})
+
+test('P invalid private input has no JSON and still records the exit', t => {
+  const env = demo(t)
+  env.CANDIDATE += '.keystore'
+  assert.match(check('compare', env, 2), /No usable v1 report/)
+})
+
+test('P failed summary write blocks a clean run and keeps existing CLI failures', t => {
+  const env = demo(t)
+  env.GITHUB_STEP_SUMMARY = dirname(env.POLICY)
+  assert.equal(invoke('compare', env).status, 1)
+  assert.equal(invoke('verify', env).status, 2)
+  assert.equal(invoke('compare', { ...env, POLICY: env.POLICY + '.absent' }).status, 2)
+})
+
+test('P example pins tools, reads the checkout and lets the check determine step status', () => {
+  const workflow = readFileSync('examples/ci/release.yml', 'utf8')
+  assert.match(workflow, /^permissions:\s+contents: read\s+jobs:/m)
+  assert.match(workflow, /persist-credentials: false/)
+  const actions = workflow.match(/uses: .+/g)
+  assert.ok(actions.length >= 2)
+  for (const action of actions) assert.match(action, /@[0-9a-f]{40} /)
+  assert.match(workflow, /node-version: '\d+\.\d+\.\d+'/)
+  assert.match(workflow, /cargo \+\d+\.\d+\.\d+ build --frozen --release/)
+  assert.doesNotMatch(workflow, /continue-on-error|upload-artifact|\|\| true|: write/)
+  assert.ok(workflow.trimEnd().endsWith('run: node "$RELDOC_ROOT/examples/ci/check.mjs" "$MODE"'))
+})
+
+test('P hide Markdown and formatting controls in profile names, keep ordinary Unicode', t => {
+  const env = demo(t)
+  const original = join(devices, 'armv7-es.json')
+  const name = '試験 café العربية'
+  env.DEVICES = join(dirname(env.POLICY), name + '.json')
+  copyFileSync(original, env.DEVICES)
+  assert.ok(check('compare', env, 1).includes(name))
+  env.DEVICES = join(dirname(env.POLICY), '`![image](private)\u2028@mention.json')
+  copyFileSync(original, env.DEVICES)
+  env.GITHUB_STEP_SUMMARY += '.unsafe'
+  const summary = check('compare', env, 1)
+  assert.doesNotMatch(summary, /image|mention/)
+  assert.match(summary, /hidden.*NATIVE_MISSING/)
+})

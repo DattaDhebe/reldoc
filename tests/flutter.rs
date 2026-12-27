@@ -50,6 +50,43 @@ fn flutter_release_preset_real_app_and_missing_aot() {
     assert_eq!(rows.len(), 2);
     assert!(rows.iter().all(|l| l["candidate"] == "present"));
     let tmp = tempfile::tempdir().unwrap();
+    // The generated Flutter policy requires arm64-ar. Other device examples
+    // need not be supported by a standalone, ARM64-only release.
+    let config = tmp.path().join("profiles");
+    let cli = || Command::new(env!("CARGO_BIN_EXE_reldoc"));
+    assert!(
+        cli()
+            .args(["init", "--out"])
+            .arg(&config)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let configured = cli()
+        .arg("compare")
+        .arg(source)
+        .arg(source)
+        .arg("--policy")
+        .arg(config.join("flutter.json"))
+        .arg("--devices")
+        .arg(config.join("devices"))
+        .args(["--format", "json"])
+        .output()
+        .unwrap();
+    assert!(
+        configured.status.success(),
+        "{}",
+        String::from_utf8_lossy(&configured.stderr)
+    );
+    let configured: Value = serde_json::from_slice(&configured.stdout).unwrap();
+    assert!(
+        configured["comparison"]["devices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["profile"] == "arm64-ar" && d["candidate"]["status"] == "supported")
+    );
     let path = tmp.path().join("missing.apk");
     let mut old = ZipArchive::new(File::open(source).unwrap()).unwrap();
     let mut new = ZipWriter::new(File::create(&path).unwrap());

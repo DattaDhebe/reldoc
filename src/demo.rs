@@ -46,6 +46,7 @@ pub fn create(out: &Path) -> Result<()> {
     }
     let policy = Policy {
         schema_version: 1,
+        required_profiles: vec![],
         flutter: false,
         deny_warnings: false,
         max_download_growth_bytes: None,

@@ -15,6 +15,11 @@
     "next_step": "Review the minimum SDK and native architecture filters.",
     "test": "Install the update on this profile and verify cold startup and saved data."
   },
+  "PROFILE_UNSUPPORTED": {
+    "message": "Neither build supports this required profile",
+    "next_step": "Check the minimum SDK and package native libraries for an ABI this device supports.",
+    "test": "Install the rebuilt release on this profile and verify cold startup and native features."
+  },
   "DOWNLOAD_GROWTH": {
     "message": "Download growth exceeds the budget",
     "next_step": "Review the largest entry deltas and remove unnecessary data, then measure again.",
@@ -22,6 +27,7 @@
   },
   "EVIDENCE_MISSING": {
     "message": "Required evidence unavailable",
+    "profile_step": "Supply a readable device JSON file with --devices. Match the required name exactly, including case, before the .json extension.",
     "next_step": "Check the local tool configuration, module delivery conditions and device profile.",
     "test": "Repeat the check with complete delivery evidence for this profile."
   }
