@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="366" viewBox="0 0 1200 366" role="img" aria-labelledby="title desc">
+<title id="title">RelDoc | Android and Flutter release checks</title>
+<desc id="desc">A phone with a pulse trace sits above two package layers. RelDoc checks APKs and Android App Bundles using a Rust CLI or MCP server.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".45"><stop stop-color="#050c17"/><stop offset="1" stop-color="#0b192c"/></linearGradient>
+  <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="20" x2="1180" y1="0" y2="0"><stop stop-color="#53eced"/><stop offset=".55" stop-color="#94a6ff"/><stop offset="1" stop-color="#ffad67"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#53eced" stop-opacity=".20"/><stop offset="1" stop-color="#53eced" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#304865" opacity=".35"/></pattern>
+  <clipPath id="bounds"><rect x="2" y="2" width="1196" height="362" rx="20"/></clipPath>
+  <style>
+    text{font-family:Arial,"Liberation Sans",sans-serif}
+    .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+    @keyframes flow{to{stroke-dashoffset:-224}}
+    @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+    @keyframes blink{0%,58%,100%{opacity:1}70%,88%{opacity:.18}}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{animation:flow 6s linear infinite}
+      .pulse{animation:pulse 3.6s ease-in-out infinite}
+      .cursor{animation:blink 2.8s ease-in-out infinite}
+    }
+  </style>
+</defs>
+<g clip-path="url(#bounds)">
+<rect width="1200" height="366" fill="url(#bg)"/>
+<rect width="1200" height="366" fill="url(#grid)"/>
+<ellipse cx="935" cy="180" rx="355" ry="260" fill="url(#haze)"/>
+<path d="M0 55H1200" stroke="#304865" stroke-width="1.5"/>
+<g fill="#92abc8" font-size="18" font-weight="bold" letter-spacing="1.75">
+  <circle cx="34" cy="29" r="6" fill="#ffad67"/><circle cx="57" cy="29" r="6" fill="#94a6ff"/><circle cx="80" cy="29" r="6" fill="#53eced"/>
+  <text x="109" y="35" class="mono">~/DattaDhebe/reldoc</text>
+  <circle cx="1003" cy="29" r="11" fill="#63f6ce" opacity=".15"/><circle cx="1003" cy="29" r="5.5" fill="#63f6ce" class="pulse"/>
+  <text x="1162" y="35" text-anchor="end" class="mono">MIT LICENSE</text>
+</g>
+<g fill="none" stroke="#304865" stroke-width="1.8">
+  <path d="M598 87H668L748 167H790"/>
+  <path class="flow" d="M598 87H668L748 167H790" stroke="#53eced" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-0.00s" opacity=".75"/>
+  <path d="M628 159H686L742 215H790"/>
+  <path class="flow" d="M628 159H686L742 215H790" stroke="#94a6ff" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-0.71s" opacity=".75"/>
+  <path d="M602 304H702L743 263H790"/>
+  <path class="flow" d="M602 304H702L743 263H790" stroke="#ffad67" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-1.42s" opacity=".75"/>
+  <path d="M1089 126H1123L1170 79H1210"/>
+  <path class="flow" d="M1089 126H1123L1170 79H1210" stroke="#53eced" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-2.13s" opacity=".75"/>
+  <path d="M1089 174H1125L1164 213H1210"/>
+  <path class="flow" d="M1089 174H1125L1164 213H1210" stroke="#94a6ff" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-2.84s" opacity=".75"/>
+  <path d="M1089 222H1120L1196 298H1210"/>
+  <path class="flow" d="M1089 222H1120L1196 298H1210" stroke="#ffad67" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-3.55s" opacity=".75"/>
+  <path d="M891 316V378"/>
+  <path class="flow" d="M891 316V378" stroke="#53eced" stroke-dasharray="22 202" stroke-width="3.5" style="animation-delay:-4.26s" opacity=".75"/>
+  <circle cx="598" cy="87" r="4" fill="#53eced"/><circle cx="628" cy="159" r="4" fill="#94a6ff"/><circle cx="602" cy="304" r="4" fill="#ffad67"/>
+</g>
+<g transform="translate(932 243)" stroke="#ffad67" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-162 21V35Q-162 40 -152 45L-61 90Q-41 100 -21 90L152 4Q162 -1 162 -6V-20L-41 80Z" stroke-width="2" fill="#472f2b"/>
+  <path d="M-41 80V95Q-31 95 -21 90L152 4Q162 -1 162 -6V-20Z" stroke="none" fill="#07101f" opacity=".38"/>
+  <path d="M-152 11L21 -75Q41 -85 61 -75L152 -30Q172 -20 152 -10L-21 76Q-41 86 -61 76L-152 31Q-172 21 -152 11Z" stroke-width="2.6" fill="#472f2b"/>
+  <path d="M-139 13L25 -68Q41 -76 57 -68L139 -28Q155 -20 139 -12L-25 69Q-41 77 -57 69L-139 29Q-155 21 -139 13Z" stroke-width="1.6" fill="none" opacity=".57"/>
+  <path d="M-136 46L-125 51.5M-115 56.5L-88 70M-78 75L-68 80M20 63L59 43.5M70 38L84 31" stroke-width="3.4" fill="none"/>
+  <g fill="#ffad67" stroke="none">
+    <circle cx="136" cy="5" r="3.25"/><circle cx="124" cy="11" r="3.25"/><circle class="pulse" cx="112" cy="17" r="3.25" style="animation-delay:-2s"/>
+  </g>
+</g>
+<g transform="translate(932 195)" stroke="#94a6ff" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-162 21V35Q-162 40 -152 45L-61 90Q-41 100 -21 90L152 4Q162 -1 162 -6V-20L-41 80Z" stroke-width="2" fill="#212f65"/>
+  <path d="M-41 80V95Q-31 95 -21 90L152 4Q162 -1 162 -6V-20Z" stroke="none" fill="#07101f" opacity=".38"/>
+  <path d="M-152 11L21 -75Q41 -85 61 -75L152 -30Q172 -20 152 -10L-21 76Q-41 86 -61 76L-152 31Q-172 21 -152 11Z" stroke-width="2.6" fill="#212f65"/>
+  <path d="M-139 13L25 -68Q41 -76 57 -68L139 -28Q155 -20 139 -12L-25 69Q-41 77 -57 69L-139 29Q-155 21 -139 13Z" stroke-width="1.6" fill="none" opacity=".57"/>
+  <path d="M-136 46L-125 51.5M-115 56.5L-88 70M-78 75L-68 80M20 63L59 43.5M70 38L84 31" stroke-width="3.4" fill="none"/>
+  <g fill="#94a6ff" stroke="none">
+    <circle cx="136" cy="5" r="3.25"/><circle cx="124" cy="11" r="3.25"/><circle class="pulse" cx="112" cy="17" r="3.25" style="animation-delay:-1s"/>
+  </g>
+</g>
+<g transform="translate(932 147)" stroke="#53eced" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-162 21V35Q-162 40 -152 45L-61 90Q-41 100 -21 90L152 4Q162 -1 162 -6V-20L-41 80Z" stroke-width="2" fill="#095268"/>
+  <path d="M-41 80V95Q-31 95 -21 90L152 4Q162 -1 162 -6V-20Z" stroke="none" fill="#07101f" opacity=".38"/>
+  <path d="M-152 11L21 -75Q41 -85 61 -75L152 -30Q172 -20 152 -10L-21 76Q-41 86 -61 76L-152 31Q-172 21 -152 11Z" stroke-width="2.6" fill="#0b374c"/>
+  <path d="M-139 13L25 -68Q41 -76 57 -68L139 -28Q155 -20 139 -12L-25 69Q-41 77 -57 69L-139 29Q-155 21 -139 13Z" stroke-width="1.6" fill="none" opacity=".57"/>
+  <path d="M-136 46L-125 51.5M-115 56.5L-88 70M-78 75L-68 80M20 63L59 43.5M70 38L84 31" stroke-width="3.4" fill="none"/>
+  <g fill="#53eced" stroke="none">
+    <circle cx="136" cy="5" r="3.25"/><circle cx="124" cy="11" r="3.25"/><circle class="pulse" cx="112" cy="17" r="3.25" style="animation-delay:-0s"/>
+  </g>
+</g>
+<g transform="translate(932 147)" stroke="#53eced" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <path d="M-105 29L-60 51M65 -49L89 -37" stroke-width="4" opacity=".83"/>
+  <ellipse cx="100" cy="-31.5" rx="4.4" ry="2.5" fill="#53eced"/>
+  <path d="M-67 34L-39 20L-45 5L6 14L-20 -19L28 -7L37 -19L64 -32" stroke-width="17" opacity=".14"/>
+  <path d="M-67 34L-39 20L-45 5L6 14L-20 -19L28 -7L37 -19L64 -32" stroke-width="7"/>
+  <ellipse cx="64" cy="-32" rx="14" ry="8" fill="#53eced" stroke="none" class="pulse" opacity=".28"/>
+  <ellipse cx="64" cy="-32" rx="7" ry="4" fill="#53eced"/>
+</g>
+<text x="44" y="186" font-weight="bold" font-size="139" letter-spacing="-4.5" fill="#f3f8ff">RelDoc<tspan class="cursor" fill="#53eced" font-size="102" dx="11" dy="-11">_</tspan></text>
+<text x="51" y="242" font-weight="bold" fill="#c2d9ee" font-size="39" letter-spacing="-1.1" textLength="574" lengthAdjust="spacingAndGlyphs">Android &amp; Flutter release checks</text>
+<g transform="translate(52 280)">
+  <rect width="475" height="49" rx="8" fill="#ffad67" opacity=".08"/>
+  <rect width="475" height="49" rx="8" fill="none" stroke="#ffad67" stroke-width="1.5"/>
+  <path d="M164 10V39" stroke="#ffad67" opacity=".6"/>
+  <text x="22" y="32" class="mono" font-size="21" letter-spacing=".55" font-weight="bold" fill="#ffad67">APK + AAB</text>
+  <text x="192" y="33" fill="#f3f8ff" font-size="24" textLength="254" lengthAdjust="spacingAndGlyphs" font-weight="bold">Rust CLI · MCP server</text>
+</g>
+</g>
+<rect x="2" y="2" width="1196" height="362" rx="20" fill="none" stroke="#304865" stroke-width="2"/>
+<path d="M22 2H1178" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".84"/>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="308" viewBox="0 0 1200 308" role="img" aria-labelledby="title desc">
+<title id="title">RelDoc | ARMv7 delivery example</title>
+<desc id="desc">For the armv7-es profile, libvoice.so is present in the APKs selected from good.aab, missing in broken.aab and restored in fixed.aab.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2=".45"><stop stop-color="#050c17"/><stop offset="1" stop-color="#0b192c"/></linearGradient>
+  <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="20" x2="1180" y1="0" y2="0"><stop stop-color="#53eced"/><stop offset=".55" stop-color="#94a6ff"/><stop offset="1" stop-color="#ffad67"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#53eced" stop-opacity=".20"/><stop offset="1" stop-color="#53eced" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#304865" opacity=".35"/></pattern>
+  <clipPath id="bounds"><rect x="2" y="2" width="1196" height="304" rx="20"/></clipPath>
+  <style>
+    text{font-family:Arial,"Liberation Sans",sans-serif}
+    .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+    @keyframes flow{to{stroke-dashoffset:-224}}
+    @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+    @media (prefers-reduced-motion:no-preference){
+      .flow{animation:flow 6s linear infinite}
+      .pulse{animation:pulse 3.6s ease-in-out infinite}
+    }
+  </style>
+</defs>
+<g clip-path="url(#bounds)">
+<rect width="1200" height="308" fill="url(#bg)"/>
+<rect width="1200" height="308" fill="url(#grid)"/>
+<ellipse cx="670" cy="169" rx="294" ry="208" fill="url(#haze)" opacity=".35"/>
+<g font-weight="bold">
+  <text x="38" y="54" fill="#53eced" font-size="23" class="mono" letter-spacing="1.75">// RELDOC  /  ARMv7 · ES</text>
+  <text x="1161" y="54" text-anchor="end" class="mono" font-size="24" fill="#c2d9ee">lib/armeabi-v7a/libvoice.so</text>
+</g>
+<g transform="translate(345 176)">
+  <path d="M0 0H86" fill="none" stroke="#304865" stroke-width="3"/>
+  <path d="M0 0H86" stroke="#ffad67" fill="none" stroke-width="3.5" stroke-dasharray="32 80" class="flow" style="animation-delay:-1.5s"/>
+  <path d="M78 -8L94 0 78 8Z" fill="#ffad67"/>
+</g>
+<g transform="translate(753 176)">
+  <path d="M0 0H86" fill="none" stroke="#304865" stroke-width="3"/>
+  <path d="M0 0H86" stroke="#53eced" fill="none" stroke-width="3.5" stroke-dasharray="32 80" class="flow" style="animation-delay:-3s"/>
+  <path d="M78 -8L94 0 78 8Z" fill="#53eced"/>
+</g>
+<g transform="translate(38 89)">
+  <rect width="307" height="174" rx="15" fill="#0b1a2b" stroke="#94a6ff" stroke-width="1.7"/>
+  <rect x="1" y="1" width="305" height="172" rx="14" fill="#94a6ff" opacity=".045"/>
+  <text x="24" y="40" class="mono" font-size="20" font-weight="bold" letter-spacing="1.3" fill="#94a6ff">01 / BASELINE</text>
+  <path d="M24 59H283" stroke="#304865" stroke-width="1.4"/>
+  <g transform="translate(48 115)">
+    <circle r="25" fill="#94a6ff" opacity=".14"/>
+    
+    <path d="M-11 0L-3 8L12 -9" stroke="#94a6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="91" y="112" fill="#f3f8ff" font-weight="bold" font-size="36" letter-spacing="-.9">Present</text>
+  <text x="93" y="144" class="mono" fill="#c2d9ee" font-size="21">good.aab</text>
+</g>
+<g transform="translate(446 89)">
+  <rect width="307" height="174" rx="15" fill="#0b1a2b" stroke="#ffad67" stroke-width="1.7"/>
+  <rect x="1" y="1" width="305" height="172" rx="14" fill="#ffad67" opacity=".045"/>
+  <text x="24" y="40" class="mono" font-size="20" font-weight="bold" letter-spacing="1.3" fill="#ffad67">02 / CANDIDATE</text>
+  <path d="M24 59H283" stroke="#304865" stroke-width="1.4"/>
+  <g transform="translate(48 115)">
+    <circle r="25" fill="#ffad67" opacity=".14"/>
+    <circle r="28" class="pulse" stroke="#ffad67" stroke-width="1.7" fill="none"/>
+    <path d="M-9 -9L9 9M-9 9L9 -9" stroke="#ffad67" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="91" y="112" fill="#f3f8ff" font-weight="bold" font-size="36" letter-spacing="-.9">Missing</text>
+  <text x="93" y="144" class="mono" fill="#c2d9ee" font-size="21">broken.aab</text>
+</g>
+<g transform="translate(854 89)">
+  <rect width="307" height="174" rx="15" fill="#0b1a2b" stroke="#53eced" stroke-width="1.7"/>
+  <rect x="1" y="1" width="305" height="172" rx="14" fill="#53eced" opacity=".045"/>
+  <text x="24" y="40" class="mono" font-size="20" font-weight="bold" letter-spacing="1.3" fill="#53eced">03 / REBUILT FIX</text>
+  <path d="M24 59H283" stroke="#304865" stroke-width="1.4"/>
+  <g transform="translate(48 115)">
+    <circle r="25" fill="#53eced" opacity=".14"/>
+    
+    <path d="M-11 0L-3 8L12 -9" stroke="#53eced" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="91" y="112" fill="#f3f8ff" font-weight="bold" font-size="36" letter-spacing="-.9">Restored</text>
+  <text x="93" y="144" class="mono" fill="#c2d9ee" font-size="21">fixed.aab</text>
+</g>
+</g>
+<rect x="2" y="2" width="1196" height="304" rx="20" fill="none" stroke="#304865" stroke-width="2"/>
+<path d="M22 2H1178" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".84"/>
+</svg>
