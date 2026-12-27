@@ -58,6 +58,20 @@ After the protocol handshake the verification request on the wire is one UTF-8 l
 
 All tools take `baseline` and `candidate`. Optional shared arguments are `devices` (one JSON file or a directory), `policy`, `ownership`, `locale`, `flutter`, `deny_warnings`, `offset` and `limit`. Language defaults to English and the two flags default to false. Omit unused keys. Run `reldoc schema mcp` for the complete input and output schemas, also returned in `tools/list`.
 
+To require specific devices, run `reldoc init --out ./demo/config` in the shell and review the [policy](policy.md#require-device-support). With `--root ./demo`, send the following arguments to `compare_builds`, then add `"fix": "fixed.apk"` for `verify_fix`.
+
+```json
+{
+  "baseline": "good.apk",
+  "candidate": "broken.apk",
+  "policy": "config/android.json",
+  "devices": "config/devices",
+  "locale": "es"
+}
+```
+
+Use `check_device_compatibility` to distinguish `unsupported` from `unknown`. A missing required profile can yield `exit_code: 2` and a named `EVIDENCE_MISSING` alongside confirmed failures. A synthetic ABI row cannot satisfy a missing device. Keep `policy` and `devices` unchanged during verification. Setup and diagnostics are CLI commands. The eight MCP tools remain read-only.
+
 | Tool | Result in addition to the verdict and counts |
 | --- | --- |
 | `compare_builds` | Findings, including device, evidence and next steps |

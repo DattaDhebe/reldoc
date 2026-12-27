@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "exit_code": 2,
+  "status": "incomplete",
+  "baseline_sha256": "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+  "candidate_sha256": "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876",
+  "policy": {
+    "schema_version": 1,
+    "libraries": [
+      {
+        "module": "base",
+        "name": "libvoice.so",
+        "abis": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86_64"
+        ],
+        "required": true
+      }
+    ],
+    "required_profiles": [
+      "armv7-es",
+      "tablet"
+    ]
+  },
+  "tablet": {
+    "supportedAbis": [
+      "custom-device",
+      "arm64-v8a"
+    ],
+    "supportedLocales": [
+      "ar"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 34
+  },
+  "devices": [
+    {
+      "profile": "armv7-es",
+      "sdk_version": 28,
+      "screen_density": 320,
+      "supported_abis": [
+        "armeabi-v7a"
+      ],
+      "supported_locales": [
+        "es"
+      ],
+      "baseline": {
+        "status": "supported",
+        "abi": "armeabi-v7a",
+        "modules": [
+          "base"
+        ],
+        "unknown_modules": [],
+        "splits": [
+          "base-armeabi_v7a.apk",
+          "base-master.apk"
+        ],
+        "download": {
+          "min": 9253,
+          "max": 9253
+        },
+        "tool_version": "1.18.3",
+        "reason": null
+      },
+      "candidate": {
+        "status": "supported",
+        "abi": "armeabi-v7a",
+        "modules": [
+          "base"
+        ],
+        "unknown_modules": [],
+        "splits": [
+          "base-armeabi_v7a.apk",
+          "base-master.apk"
+        ],
+        "download": {
+          "min": 8807,
+          "max": 8807
+        },
+        "tool_version": "1.18.3",
+        "reason": null
+      },
+      "download_delta": -446,
+      "max_download_growth_bytes": null,
+      "budget": "not_configured"
+    },
+    {
+      "profile": "tablet",
+      "sdk_version": 34,
+      "screen_density": 420,
+      "supported_abis": [
+        "custom-device",
+        "arm64-v8a"
+      ],
+      "supported_locales": [
+        "ar"
+      ],
+      "baseline": {
+        "status": "unknown",
+        "abi": "arm64-v8a",
+        "modules": [],
+        "unknown_modules": [],
+        "splits": [],
+        "download": null,
+        "tool_version": "1.18.3",
+        "reason": "extract-apks failed. Check device compatibility and the generated split set"
+      },
+      "candidate": {
+        "status": "unknown",
+        "abi": "arm64-v8a",
+        "modules": [],
+        "unknown_modules": [],
+        "splits": [],
+        "download": null,
+        "tool_version": "1.18.3",
+        "reason": "extract-apks failed. Check device compatibility and the generated split set"
+      },
+      "download_delta": null,
+      "max_download_growth_bytes": null,
+      "budget": "not_configured"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NATIVE_MISSING",
+      "severity": "error",
+      "profile": "armv7-es",
+      "module": "base",
+      "abi": "armeabi-v7a",
+      "path": "lib/armeabi-v7a/libvoice.so",
+      "baseline": "present",
+      "candidate": "missing",
+      "message": "Required native library missing",
+      "evidence": "base / lib/armeabi-v7a/libvoice.so | base-armeabi_v7a.apk, base-master.apk",
+      "next_step": "Restore the file in this module and check ABI filters and packaging exclusions.",
+      "test": "armv7-es / armeabi-v7a / base / lib/armeabi-v7a/libvoice.so — Start audio playback, pause and resume. Verify sound output."
+    },
+    {
+      "id": "EVIDENCE_MISSING",
+      "severity": "unknown",
+      "profile": "tablet",
+      "module": "base",
+      "abi": "arm64-v8a",
+      "path": "",
+      "baseline": "unknown",
+      "candidate": "unknown",
+      "message": "Required evidence unavailable",
+      "evidence": "baseline: extract-apks failed. Check device compatibility and the generated split set",
+      "next_step": "Check the local tool configuration, module delivery conditions and device profile.",
+      "test": "tablet / arm64-v8a / base — Repeat the check with complete delivery evidence for this profile."
+    },
+    {
+      "id": "EVIDENCE_MISSING",
+      "severity": "unknown",
+      "profile": "tablet",
+      "module": "base",
+      "abi": "arm64-v8a",
+      "path": "",
+      "baseline": "unknown",
+      "candidate": "unknown",
+      "message": "Required evidence unavailable",
+      "evidence": "candidate: extract-apks failed. Check device compatibility and the generated split set",
+      "next_step": "Check the local tool configuration, module delivery conditions and device profile.",
+      "test": "tablet / arm64-v8a / base — Repeat the check with complete delivery evidence for this profile."
+    }
+  ],
+  "errors": [
+    "tablet: baseline: extract-apks failed. Check device compatibility and the generated split set",
+    "tablet: candidate: extract-apks failed. Check device compatibility and the generated split set"
+  ]
+}

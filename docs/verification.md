@@ -43,6 +43,8 @@ The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and
 
 ## Acceptance evidence
 
+For the current Windows run, see [v0.2 results and reproduction commands](v0.2.md). The following table and logs document the v0.1 baseline.
+
 The [Windows verification log for the benchmark engine](evidence/benchmark-windows-2026-12-27.txt) records 38 passing tests, the four AAB hashes, measurements and CLI/MCP results. This includes 34 portable tests and four integrations with external inputs. All eight tools preserved an incomplete result even when a page contained no findings. The normal checkout and a fresh source archive built in a separate Cargo target directory produced release executable SHA-256 `44fd843046500d1c71fb2ed1f36ae747b2f5e9251b1a0b7e793620e5139523bb`. The [release decision benchmark](benchmark.md) and its evaluator tests run separately from `node scripts/verify.mjs`.
 
 The [earlier Windows log](evidence/windows-2026-12-27.txt) covers the initial implementation at `882b001`. Installation, demo and removal were checked with a temporary Cargo installation prefix. The GitHub Actions workflow passed actionlint 1.7.12.

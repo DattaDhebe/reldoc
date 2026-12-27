@@ -2,13 +2,13 @@
 
 **Product goal** — Before shipping an Android or Flutter update, a team can identify affected devices, understand the evidence, block an unsafe release and verify the repair using its own builds.
 
-These are proposed milestones. The version numbers indicate order and scope. They carry no release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
+The [v0.2 verification record](v0.2.md) covers the first milestone. Later versions describe proposed work in order, without release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
 
 ## Starting point
 
 RelDoc has a Rust CLI, eight MCP tools, APK and AAB comparisons, three-build verification, English and Spanish findings, a [browser demo](https://dattadhebe.github.io/reldoc/) and a [release challenge](https://dattadhebe.github.io/reldoc/challenge/). Keep these working.
 
-Two limitations shape the next releases. The [current policy](policy.md) can pass when both builds already exclude a device. The [v1 benchmark](benchmark.md) has 1,536 synthetic cases, 16 cases using real builds and three modified Flutter copies. Its results say little about unfamiliar apps. Address both gaps before making broader reliability claims.
+An existing policy can pass when both builds already exclude a device. In v0.2, teams can [require device support](policy.md#require-device-support) to close this gap. The [v1 benchmark](benchmark.md) has 1,536 synthetic cases, 16 cases using real builds and three modified Flutter copies. Its results say little about unfamiliar apps. Broader evaluation remains in v0.3.
 
 ## v0.2 · Make the first release check dependable
 

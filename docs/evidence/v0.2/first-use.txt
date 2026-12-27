@@ -1,0 +1,12 @@
+reldoc init --out config --locale en => 0
+reldoc doctor --mode apk --locale en --format json => 0
+reldoc demo --out demo => 0
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --locale en --format json => 1
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --locale en --format json => 0
+en 241 ms from init to verified fix. Simulated APKs, no intervention.
+reldoc init --out config --locale es => 0
+reldoc doctor --mode apk --locale es --format json => 0
+reldoc demo --out demo => 0
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --locale es --format json => 1
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --locale es --format json => 0
+es 181 ms from init to verified fix. Simulated APKs, no intervention.

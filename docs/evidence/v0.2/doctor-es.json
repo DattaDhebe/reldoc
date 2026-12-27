@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "mode": "aab-device",
+  "locale": "es",
+  "ready": true,
+  "exit_code": 0,
+  "checks": [
+    {
+      "id": "TEMP_DIR",
+      "status": "ok",
+      "message": "Se crearon y eliminaron archivos temporales privados.",
+      "next_step": "No se requiere ninguna acción."
+    },
+    {
+      "id": "JAVA",
+      "status": "ok",
+      "message": "Java 17 está disponible.",
+      "next_step": "No se requiere ninguna acción."
+    },
+    {
+      "id": "BUNDLETOOL_JAR",
+      "status": "ok",
+      "message": "El SHA-256 del JAR de bundletool coincide con el esperado.",
+      "next_step": "No se requiere ninguna acción."
+    },
+    {
+      "id": "BUNDLETOOL_VERSION",
+      "status": "ok",
+      "message": "bundletool indica la versión 1.18.3.",
+      "next_step": "No se requiere ninguna acción."
+    },
+    {
+      "id": "AAPT2",
+      "status": "ok",
+      "message": "AAPT2 se ejecutó en la carpeta temporal.",
+      "next_step": "No se requiere ninguna acción."
+    },
+    {
+      "id": "SIGNING_FIXTURE",
+      "status": "ok",
+      "message": "El SHA-256 del archivo público de prueba integrado coincide con el esperado.",
+      "next_step": "No se requiere ninguna acción."
+    }
+  ]
+}
