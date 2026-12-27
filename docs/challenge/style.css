@@ -62,6 +62,13 @@
 #controls #budgetNote{font-size:14px;margin-top:9px}
 .summary-line{align-items:baseline;line-height:1.45}
 .summary-line b{flex:none;background:var(--lime)}
+#card{display:block;width:100%;height:auto;margin:0 0 16px}
+.share{display:flex;flex-wrap:wrap;gap:12px}
+.share button{border-radius:9px;min-height:44px;border:1.5px solid var(--pink);padding:10px 12px;font-size:15px}
+.share button:hover,#downloadCard{background:var(--pink);color:var(--ink)}
+#downloadCard:hover{background:#ffc3d9}
+#controls #shareNotice,#controls #shareText{font-size:14px}
+#shareText{overflow-wrap:anywhere;white-space:pre-line;user-select:all}
 #coach{margin-top:22px;background:white;border:1px solid #d6c6d2;padding:0 18px;border-radius:12px}
 #coach summary{font-weight:700;cursor:pointer;padding:14px 0}
 #copy{margin:12px 10px 16px 0;border:var(--stroke);padding:7px 12px;font-size:14px;min-height:40px}
