@@ -13,12 +13,35 @@ use std::{
 /// archive-only mode. Never substitute the latter for selection from an AAB.
 struct Plan {
     devices: Vec<Device>,
+    install_abis: Vec<BTreeSet<String>>,
     real: bool,
     policy: Policy,
     ownership: Ownership,
     locale: &'static str,
     selections: Vec<Vec<Selection>>,
     failure: Option<String>,
+}
+
+/// Identity includes every ABI in the archive. Only unconditional native
+/// entries can constrain initial installation. In particular, a Java base
+/// with one on-demand ARM feature is not an ARM-only installation.
+fn install_abis(artifact: &Artifact) -> BTreeSet<String> {
+    let id = &artifact.identity;
+    if id.kind != "aab" || id.unknown_modules.is_empty() {
+        return id.abis.iter().cloned().collect();
+    }
+    artifact
+        .entries
+        .keys()
+        .filter_map(|path| {
+            let (module, relative) = path.split_once('/')?;
+            let (abi, name) = relative.strip_prefix("lib/")?.split_once('/')?;
+            (name.ends_with(".so")
+                && !name.contains('/')
+                && !id.unknown_modules.iter().any(|m| m == module))
+            .then(|| abi.to_owned())
+        })
+        .collect()
 }
 struct Build<'a> {
     artifact: &'a Artifact,
@@ -27,10 +50,19 @@ struct Build<'a> {
 }
 
 impl Plan {
+    fn preferred_abi(&self, index: usize, device: &Device) -> Option<String> {
+        let abis = &self.install_abis[index];
+        device
+            .supported_abis
+            .iter()
+            .find(|a| abis.is_empty() || abis.contains(*a))
+            .cloned()
+    }
+
     fn observe<'a>(&'a self, artifact: &'a Artifact, index: usize, row: usize) -> Build<'a> {
         let device = &self.devices[row];
         let id = &artifact.identity;
-        let selection = self.selections.get(index).map(|s| &s[row]);
+        let selection = self.selections.get(index).and_then(|s| s.get(row));
         let split_required = self.real && id.kind == "aab";
         // Ordered preferences apply to the install-time set. An on-demand
         // module can contain an unrelated architecture.
@@ -41,26 +73,25 @@ impl Plan {
             .flat_map(|(_, paths)| paths)
             .filter_map(|p| p.strip_prefix("lib/")?.split_once('/').map(|v| v.0))
             .collect();
-        let abi = device
-            .supported_abis
-            .iter()
-            .find(|a| {
-                if delivered.is_empty() {
-                    id.abis.is_empty() || id.abis.contains(a)
-                } else {
-                    delivered.contains(a.as_str())
-                }
-            })
-            .cloned();
+        let preferred = self.preferred_abi(index, device);
         let incompatible = if self.real && device.sdk_version < id.min_sdk {
             Some(format!(
                 "minSdk {} > SDK {}",
                 id.min_sdk, device.sdk_version
             ))
-        } else if abi.is_none() {
+        } else if preferred.is_none() {
             Some("No matching native ABI".into())
         } else {
             None
+        };
+        let abi = if delivered.is_empty() {
+            preferred
+        } else {
+            device
+                .supported_abis
+                .iter()
+                .find(|a| delivered.contains(a.as_str()))
+                .cloned()
         };
         let mut obs = Observation {
             status: if self.real {
@@ -92,12 +123,21 @@ impl Plan {
             obs.reason = sel.error.clone();
             obs.tool_version = Some(sel.tool_version.clone());
             obs.modules.retain(|m| sel.files.contains_key(m));
-            if sel.splits.is_empty() {
+            if sel.splits.is_empty() || !sel.files.contains_key("base") || obs.abi.is_none() {
                 obs.status = "unknown".into();
+                obs.reason.get_or_insert_with(|| "Incomplete or incompatible APK selection. Check the generated split set and profile".into());
+                obs.download = None;
+            } else if sel.download.is_none() {
+                obs.reason.get_or_insert_with(|| {
+                    "Missing download estimate. Check bundletool get-size total".into()
+                });
             }
         } else if split_required {
             obs.status = "unknown".into();
-            obs.reason = self.failure.clone();
+            obs.reason =
+                Some(self.failure.clone().unwrap_or_else(|| {
+                    "Missing device selection. Repeat the bundletool check".into()
+                }));
             obs.modules.clear();
         } else if id.kind == "apk" {
             obs.splits.push("standalone.apk".into());
@@ -161,17 +201,18 @@ impl Plan {
                 problem(e.clone());
             } else {
                 for (label, build) in [("baseline", &from), ("candidate", &to)] {
-                    if build.observation.status == "unsupported"
-                        && let Some(error) = build.selection.and_then(|s| s.error.as_ref())
-                        && error.starts_with("build-apks")
-                    {
-                        problem(format!("{label}: {error}"));
-                    }
-                }
-                for (label, obs) in [("baseline", a), ("candidate", b)] {
-                    if obs.status != "unsupported"
-                        && let Some(reason) = &obs.reason
-                    {
+                    let error = if build.observation.status == "unsupported" {
+                        match build.selection {
+                            Some(s) => s.error.as_deref(),
+                            None if self.real && build.artifact.identity.kind == "aab" => {
+                                Some("Missing APK set validation")
+                            }
+                            None => None,
+                        }
+                    } else {
+                        build.observation.reason.as_deref()
+                    };
+                    if let Some(reason) = error {
                         problem(format!("{label}: {reason}"));
                     }
                 }
@@ -274,9 +315,7 @@ impl Plan {
             let id = match (after, rule.required, before) {
                 ("missing", true, _) => Some("NATIVE_MISSING"),
                 ("missing", false, "present") => Some("NATIVE_OPTIONAL"),
-                ("unknown", true, _) | (_, true, "unknown")
-                    if from.observation.status != "unknown" =>
-                {
+                ("unknown", _, _) | (_, _, "unknown") if from.observation.status != "unknown" => {
                     result.errors.push(format!(
                         "{}: unresolved delivery of {}",
                         scope.profile, rule.module
@@ -567,6 +606,22 @@ fn profiles(artifacts: &[Artifact], policy: &Policy) -> Result<Vec<Device>> {
         .collect())
 }
 
+// Guard the verdict with the observations themselves. It must stay incomplete
+// even if a future check records unknown evidence without adding a diagnostic.
+fn incomplete(result: &Comparison) -> bool {
+    !result.errors.is_empty()
+        || result.findings.iter().any(|f| f.severity == "unknown")
+        || result.devices.iter().any(|d| {
+            d.baseline.status == "unknown"
+                || d.candidate.status == "unknown"
+                || d.budget == "unknown"
+        })
+        || result
+            .libraries
+            .iter()
+            .any(|l| l.baseline == "unknown" || l.candidate == "unknown")
+}
+
 pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Report> {
     let check = || {
         ensure!(!cancel.load(Ordering::Relaxed), "Analysis cancelled");
@@ -574,7 +629,7 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
     };
     check()?;
     let policy = Policy::load(req.policy.as_deref(), req.flutter)?;
-    let deny_warnings = req.deny_warnings || policy.deny_warnings;
+    let deny_warnings = policy.deny_warnings || req.deny_warnings;
     let ownership = Ownership::load(req.ownership.as_deref())?;
     let paths: Vec<_> = [&req.baseline, &req.candidate]
         .into_iter()
@@ -608,6 +663,7 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
     };
     let mut plan = Plan {
         devices,
+        install_abis: artifacts.iter().map(install_abis).collect(),
         real,
         policy,
         ownership,
@@ -620,7 +676,11 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
             .iter()
             .map(|a| a.identity.sha256.clone())
             .collect::<Vec<_>>();
-        match delivery::select(tools, &paths, &hashes, &plan.devices, cancel) {
+        let eligible = |index: usize, device: &Device| {
+            device.sdk_version >= artifacts[index].identity.min_sdk
+                && plan.preferred_abi(index, device).is_some()
+        };
+        match delivery::select_eligible(tools, &paths, &hashes, &plan.devices, cancel, eligible) {
             Ok(selections) => plan.selections = selections,
             Err(e) => plan.failure = Some(e.to_string()),
         }
@@ -638,17 +698,16 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
     let final_run = verification.as_ref().map_or(&comparison, |v| &v.comparison);
     let blocks = |f: &Finding| f.severity == "error" || (deny_warnings && f.severity == "warning");
     let failure = final_run.findings.iter().any(blocks);
-    let incomplete = !comparison.errors.is_empty()
-        || !final_run.errors.is_empty()
+    let incomplete = incomplete(&comparison)
         || verification.as_ref().is_some_and(|v| {
-            v.changes.iter().any(|r| {
-                r.state == "unverified"
-                    && blocks(&r.finding)
-                    && !final_run
-                        .findings
-                        .iter()
-                        .any(|f| f.profile == r.finding.profile && f.id == "SUPPORT_LOST")
-            })
+            incomplete(&v.comparison)
+                || v.changes.iter().any(|r| {
+                    r.state == "unverified"
+                        && !final_run
+                            .findings
+                            .iter()
+                            .any(|f| f.profile == r.finding.profile && f.id == "SUPPORT_LOST")
+                })
         });
     let (exit_code, status) = if incomplete {
         (2, "incomplete")
@@ -670,4 +729,124 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
         verification,
         deny_warnings,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn plan() -> (Plan, [Artifact; 2]) {
+        let bundle = Artifact {
+            identity: Identity {
+                package: "org.example.app".into(),
+                version_code: 1,
+                version_name: None,
+                min_sdk: 24,
+                target_sdk: 35,
+                modules: vec!["base".into(), "voice".into()],
+                unknown_modules: vec!["voice".into()],
+                abis: vec!["x86_64".into(), "arm64-v8a".into()],
+                kind: "aab".into(),
+                variant: None,
+                simulated: true,
+                bytes: 0,
+                sha256: String::new(),
+            },
+            entries: [
+                "base/lib/arm64-v8a/libcore.so",
+                "voice/lib/x86_64/libvoice.so",
+            ]
+            .into_iter()
+            .map(|p| {
+                (
+                    p.into(),
+                    archive::Entry {
+                        compressed: 1,
+                        uncompressed: 1,
+                        sha256: String::new(),
+                    },
+                )
+            })
+            .collect(),
+        };
+        let device = Device {
+            name: "phone".into(),
+            supported_abis: vec!["x86_64".into(), "arm64-v8a".into()],
+            supported_locales: vec!["fr".into()],
+            sdk_version: 35,
+            screen_density: 320,
+        };
+        let selection = Selection {
+            splits: vec!["base-master.apk".into(), "base-arm64.apk".into()],
+            files: BTreeMap::from([("base".into(), vec!["lib/arm64-v8a/libcore.so".into()])]),
+            download: Some(delivery::Range { min: 12, max: 15 }),
+            tool_version: delivery::VERSION.into(),
+            error: None,
+        };
+        let plan = Plan {
+            devices: vec![device],
+            install_abis: vec![install_abis(&bundle); 2],
+            real: true,
+            policy: Policy::load(None, false).unwrap(),
+            ownership: Ownership::load(None).unwrap(),
+            locale: "en",
+            selections: vec![vec![selection]; 2],
+            failure: None,
+        };
+        (plan, [bundle.clone(), bundle])
+    }
+
+    #[test]
+    fn install_time_abi_and_unsupported_build_failures_are_distinct() {
+        let (mut plan, bundles) = plan();
+        assert_eq!(
+            plan.preferred_abi(0, &plan.devices[0]).as_deref(),
+            Some("arm64-v8a")
+        );
+        plan.devices[0].sdk_version = 23;
+        for selection in plan.selections.iter_mut().flatten() {
+            selection.splits.clear();
+            selection.files.clear();
+            selection.download = None;
+        }
+        let valid = plan.compare(&bundles, 1, None);
+        assert_eq!(valid.devices[0].candidate.status, "unsupported");
+        assert!(!incomplete(&valid));
+        for reason in [
+            "Cannot stage bundle",
+            "Invalid APK set",
+            "build-apks failed",
+        ] {
+            plan.selections[1][0].error = Some(reason.into());
+            let result = plan.compare(&bundles, 1, None);
+            assert!(incomplete(&result));
+            assert!(result.errors[0].contains(reason));
+            assert_eq!(result.findings[0].id, "EVIDENCE_MISSING");
+        }
+        plan.selections[1].clear();
+        assert!(incomplete(&plan.compare(&bundles, 1, None)));
+    }
+
+    #[test]
+    fn a_partial_selection_or_missing_estimate_never_passes() {
+        let (mut plan, bundles) = plan();
+        assert!(!incomplete(&plan.compare(&bundles, 1, None)));
+        let valid = plan.selections[1][0].clone();
+        for case in ["splits", "base", "abi", "estimate", "row"] {
+            let selection = &mut plan.selections[1][0];
+            *selection = valid.clone();
+            match case {
+                "splits" => selection.splits.clear(),
+                "base" => selection.files.clear(),
+                "abi" => selection.files.get_mut("base").unwrap()[0] = "lib/x86/libcore.so".into(),
+                "estimate" => selection.download = None,
+                _ => plan.selections[1].clear(),
+            }
+            let mut result = plan.compare(&bundles, 1, None);
+            assert_eq!(result.findings[0].id, "EVIDENCE_MISSING", "{case}");
+            assert!(incomplete(&result), "{case}");
+            result.errors.clear();
+            assert!(incomplete(&result), "{case}");
+        }
+    }
 }

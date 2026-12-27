@@ -291,6 +291,43 @@ fn j_legacy_handshake_and_eight_schema_validated_tools_match_cli() {
 }
 
 #[test]
+fn all_eight_tools_preserve_incomplete_analysis_even_on_empty_pages() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    demo(root);
+    // Identical APKs have no regressions but cannot supply download estimates.
+    let policy = json!({"schema_version": 1, "max_download_growth_bytes": 1});
+    fs::write(root.join("budget.json"), policy.to_string()).unwrap();
+    let mut client = Client::connect(root);
+    let listed = client.request("tools/list", json!({}));
+    let tools = listed["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 8);
+    for tool in tools {
+        let name = tool["name"].as_str().unwrap();
+        let mut input = json!({
+            "baseline":"good.apk", "candidate":"good.apk", "policy":"budget.json"
+        });
+        let comparisons = if name == "verify_fix" {
+            input["fix"] = json!("fixed.apk");
+            2
+        } else {
+            1
+        };
+        let result = client.success(name, &input);
+        assert_eq!(result["status"], "incomplete", "{name}");
+        assert_eq!(result["exit_code"], 2, "{name}");
+        let profiles = result["profile_count"].as_u64().unwrap();
+        assert!(profiles > 0);
+        assert_eq!(result["error_count"], profiles * comparisons, "{name}");
+        assert!(result["first_error"].is_string(), "{name}");
+        if matches!(name, "check_native_libraries" | "trace_dependency_change") {
+            assert_eq!(result["items"], json!([]), "{name}");
+        }
+    }
+    client.finish();
+}
+
+#[test]
 fn i_j_relative_unicode_paths_and_ordered_locales() {
     let tmp = tempfile::tempdir().unwrap();
     let mut client = Client::connect(tmp.path());

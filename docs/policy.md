@@ -43,7 +43,11 @@ Without profiles, the engine checks the archive per ABI and labels synthetic row
 | `NATIVE_MISSING` | A required path is absent from the applicable archive or selected set. Even a pre-existing absence violates the requirement |
 | `NATIVE_OPTIONAL` | A formerly present optional file is gone. This emits a warning |
 | `DOWNLOAD_GROWTH` | The new maximum estimated download minus the baseline maximum is strictly greater than the budget. Equality passes |
-| `EVIDENCE_MISSING` | Required selection, size or module evidence is incomplete. Conditional and on-demand delivery stays unknown |
+| `EVIDENCE_MISSING` | Requested selection, size or module evidence is incomplete. Conditional and on-demand delivery stays unknown |
+
+An optional rule still requests a check. A confirmed optional removal produces a warning. Unknown delivery of that library makes the comparison incomplete, even with warnings allowed. Modules outside the requested rules do not need a delivery verdict. Only install-time native libraries constrain which ABI the initial install can use.
+
+RelDoc validates the bundle and APK set even when the manifest rules out the device. Failure to stage or build the set takes precedence over a known incompatibility. An unsupported profile on a valid set requires no size estimate.
 
 Each finding includes observations, evidence, a next step and a runtime or measurement check. For example, repeat audio playback on the affected ABI after restoring a voice library. Package contents alone cannot show that a library loads successfully, that symbols match or that the app has access to audio devices.
 
@@ -56,6 +60,8 @@ Each finding includes observations, evidence, a next step and a runtime or measu
 | 2 | incomplete or invalid | Check input errors on stderr. For an incomplete report, keep the known failures and inspect `errors` before retrying |
 
 An incomplete run takes precedence over a policy failure. Incomparable inputs stop analysis. No report should be interpreted as a pass when parsing failed. In verification, `comparison` describes the failing build and `verification.comparison` describes the rebuild against the same baseline. `verification.changes` matches findings by rule, profile, module and path, which includes the ABI for libraries. A fix may be `resolved`, `persistent`, `newly_introduced` or `unverified`. Dropping support for the affected profile cannot count as restoring a file. An unrelated new blocker fails verification even when the original finding is resolved.
+
+Both comparisons must have complete evidence. A rebuild that selects a different ABI can leave an earlier missing file unverified, even for an optional rule. This returns 2 unless the profile has a confirmed `SUPPORT_LOST` blocker, which returns 1 when the rest of the evidence is complete.
 
 ## Machine contracts
 

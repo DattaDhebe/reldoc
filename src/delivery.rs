@@ -359,6 +359,20 @@ pub fn select(
     devices: &[Device],
     cancel: &AtomicBool,
 ) -> Result<Vec<Vec<Selection>>> {
+    select_eligible(tools, paths, hashes, devices, cancel, |_, _| true)
+}
+
+/// The engine can rule out a profile directly from the validated manifest
+/// and install-time ABIs. Still stage, build and validate each bundle, so a
+/// failure of those steps cannot be mistaken for ordinary incompatibility.
+pub(crate) fn select_eligible(
+    tools: &Tools,
+    paths: &[PathBuf],
+    hashes: &[String],
+    devices: &[Device],
+    cancel: &AtomicBool,
+    eligible: impl Fn(usize, &Device) -> bool,
+) -> Result<Vec<Vec<Selection>>> {
     ensure!(
         paths.len() == hashes.len() && paths.len() <= 3 && devices.len() <= 64,
         "Too many inputs or missing digests"
@@ -372,32 +386,36 @@ pub fn select(
     session.prepare(tools)?;
     let mut result = Vec::new();
     let mut retained = 64 * 1024 * 1024usize;
-    for (path, digest) in paths.iter().zip(hashes) {
+    for (index, (path, digest)) in paths.iter().zip(hashes).enumerate() {
         session.check()?;
         let build = session.build(path, digest);
         let mut selections = Vec::new();
         for device in devices {
             session.check()?;
-            let selected = build.and_then(|()| session.extract(device)
-                .map_err(|_| "extract-apks failed. Check device compatibility and the generated split set"));
-            if let Ok(selection) = &selected {
-                for item in selection
-                    .splits
-                    .iter()
-                    .chain(selection.files.values().flatten())
-                {
-                    retained = retained
-                        .checked_sub(item.len() + 32)
-                        .context("Too many selected entries. Try fewer profiles")?;
-                }
-            }
-            selections.push(selected.unwrap_or_else(|error| Selection {
+            let empty = |error| Selection {
                 splits: vec![],
                 files: BTreeMap::new(),
                 download: None,
                 tool_version: VERSION.into(),
-                error: Some(error.into()),
-            }));
+                error,
+            };
+            let selection = match build {
+                Err(message) => empty(Some(message.into())),
+                Ok(()) if !eligible(index, device) => empty(None),
+                Ok(()) => session.extract(device).unwrap_or_else(|_| {
+                    empty(Some("extract-apks failed. Check device compatibility and the generated split set".into()))
+                }),
+            };
+            for item in selection
+                .splits
+                .iter()
+                .chain(selection.files.values().flatten())
+            {
+                retained = retained
+                    .checked_sub(item.len() + 32)
+                    .context("Too many selected entries. Try fewer profiles")?;
+            }
+            selections.push(selection);
         }
         result.push(selections);
     }
