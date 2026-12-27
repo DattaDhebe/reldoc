@@ -28,6 +28,10 @@ jobs:
         run: node --test benchmarks/score.test.mjs
       - name: Recompute scores from frozen benchmark results
         run: node benchmarks/check.mjs
+      - name: Verify demo, peer comparisons and README charts
+        run: |
+          node --test scripts/demo.test.mjs benchmarks/peers/validate.test.mjs
+          node benchmarks/peers/charts.mjs
 
   android:
     name: Required Android delivery (B, E, H, L)
@@ -80,6 +84,17 @@ jobs:
       - name: Report measured release decisions
         if: ${{ !cancelled() && hashFiles('target/benchmark/summary.json') != '' }}
         run: node benchmarks/report.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Repeat the tool comparison on a manual run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELDOC_DIFFUSE_ZIP: ${{ github.workspace }}/.reldoc/diffuse-0.3.0.zip
+          RELDOC_APKEDITOR: ${{ github.workspace }}/.reldoc/APKEditor-1.4.9.jar
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/JakeWharton/diffuse/releases/download/0.3.0/diffuse-0.3.0.zip -o "$RELDOC_DIFFUSE_ZIP"
+          curl -fsSL --retry 3 https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar -o "$RELDOC_APKEDITOR"
+          node benchmarks/peers/run.mjs
       - name: Resolve a real Gradle component and verify its shipped bytes
         run: |
           curl -fsSL --retry 3 https://downloads.gradle.org/distributions/gradle-8.14.3-bin.zip -o .reldoc/gradle.zip

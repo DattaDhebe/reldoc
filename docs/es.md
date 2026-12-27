@@ -4,6 +4,16 @@
 
 [**Probar la demo en el navegador →**](https://dattadhebe.github.io/reldoc/?lang=es) Localiza una biblioteca ausente, verifica la corrección y cambia el límite de descarga sin instalar nada ni subir archivos.
 
+## ¿Por qué usar RelDoc?
+
+En el ejemplo de Android, la descarga para ARMv7 se redujo en 446 bytes porque faltaba `libvoice.so`. RelDoc identificó el perfil afectado y confirmó que la biblioteca volvió a incluirse tras la corrección.
+
+- Detecta pérdidas de compatibilidad con dispositivos y comprueba las bibliotecas de Flutter antes de publicar.
+- Fija un límite de crecimiento de la descarga y revisa qué archivos cambiaron.
+- Distingue en CI un fallo confirmado de una comprobación incompleta y verifica la nueva compilación con los mismos criterios.
+
+Consulta los [gráficos y resultados](../README.md#benchmarks) y la [comparación con bundletool, Diffuse y APKEditor](comparison.md). Los tiempos de las dos pruebas locales incluyen el arranque de los procesos y excluyen la selección de APK por dispositivo.
+
 ## Instalación y primera prueba
 
 Instala [Rust con rustup](https://rustup.rs/) y las herramientas de compilación de tu sistema. Desde la raíz del repositorio ejecuta `cargo install --locked --path .`. Comprueba que `reldoc --version` funciona. Para desinstalarlo usa `cargo uninstall reldoc`.

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="573" viewBox="0 0 1280 573" role="img" aria-labelledby="title desc">
+  <title id="title">Archive comparison time</title>
+  <desc id="desc">AAB reldoc 23.6 ms. AAB diffuse 717.3 ms. APK reldoc 275.3 ms. APK diffuse 2,635.8 ms.</desc>
+  <style>text{font-family:Arial,"Liberation Sans",sans-serif;font-variant-numeric:tabular-nums}</style>
+  <rect x="1" y="1" width="1278" height="571" rx="16" fill="#fff6f9" stroke="#ebd3df" stroke-width="2"/>
+  <text x="44" y="64" font-size="40" font-weight="700" text-anchor="start" fill="#38132f">Archive comparison time</text>
+  <text x="1236" y="60" font-size="24" font-weight="700" text-anchor="end" fill="#704260">MEDIAN   /   24 RUNS</text>
+  <text x="44" y="112" font-size="26" font-weight="400" text-anchor="start" fill="#704260">Elapsed time in milliseconds including startup. Shorter bars mean less time.</text>
+  <text x="367" y="173" font-size="23" font-weight="400" text-anchor="middle" fill="#704260">0</text>
+  <rect x="367" y="190" width="2" height="252" fill="#e6ccda"/>
+  <text x="538" y="173" font-size="23" font-weight="400" text-anchor="middle" fill="#704260">750</text>
+  <rect x="538" y="190" width="2" height="252" fill="#e6ccda"/>
+  <text x="709" y="173" font-size="23" font-weight="400" text-anchor="middle" fill="#704260">1,500</text>
+  <rect x="709" y="190" width="2" height="252" fill="#e6ccda"/>
+  <text x="880" y="173" font-size="23" font-weight="400" text-anchor="middle" fill="#704260">2,250</text>
+  <rect x="880" y="190" width="2" height="252" fill="#e6ccda"/>
+  <text x="1051" y="173" font-size="23" font-weight="400" text-anchor="middle" fill="#704260">3,000</text>
+  <rect x="1051" y="190" width="2" height="252" fill="#e6ccda"/>
+  <text x="44" y="257" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">AAB</text>
+  <text x="44" y="392" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">APK</text>
+  <rect x="44" y="314" width="1192" height="2" fill="#e6ccda"/>
+  <text x="172" y="224" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">RelDoc</text>
+  <rect x="367" y="199" width="5" height="32" fill="#cd1e62"/>
+  <text x="1236" y="224" font-size="27" font-weight="700" text-anchor="end" fill="#38132f">23.6 ms</text>
+  <text x="172" y="282" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">Diffuse</text>
+  <rect x="367" y="257" width="164" height="32" fill="#38132f"/>
+  <text x="1236" y="282" font-size="27" font-weight="700" text-anchor="end" fill="#38132f">717.3 ms</text>
+  <text x="172" y="359" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">RelDoc</text>
+  <rect x="367" y="334" width="63" height="32" fill="#cd1e62"/>
+  <text x="1236" y="359" font-size="27" font-weight="700" text-anchor="end" fill="#38132f">275.3 ms</text>
+  <text x="172" y="417" font-size="27" font-weight="700" text-anchor="start" fill="#38132f">Diffuse</text>
+  <rect x="367" y="392" width="601" height="32" fill="#38132f"/>
+  <text x="1236" y="417" font-size="27" font-weight="700" text-anchor="end" fill="#38132f">2,635.8 ms</text>
+  <text x="44" y="492" font-size="24" font-weight="700" text-anchor="start" fill="#704260">Windows x64   ·   Android sample bundle and modified LocalSend APK   ·   No device selection</text>
+  <text x="44" y="534" font-size="24" font-weight="400" text-anchor="start" fill="#704260">Both commands identify the removed library. Diffuse also computes a broader archive diff.</text>
+</svg>

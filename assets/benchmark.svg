@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="488" viewBox="0 0 1280 488" role="img" aria-labelledby="title desc">
+  <title id="title">Release decisions across 1,555 cases</title>
+  <desc id="desc">805 blocked, 601 passed, 149 incomplete or invalid. 1,555 correct outcomes.</desc>
+  <style>text{font-family:Arial,"Liberation Sans",sans-serif;font-variant-numeric:tabular-nums}</style>
+  <rect x="1" y="1" width="1278" height="486" rx="16" fill="#fff6f9" stroke="#ebd3df" stroke-width="2"/>
+  <text x="44" y="63" font-size="40" font-weight="700" text-anchor="start" fill="#38132f">Release decisions across 1,555 cases</text>
+  <text x="1236" y="60" font-size="24" font-weight="700" text-anchor="end" fill="#704260">RELDOC   /   V1</text>
+  <text x="44" y="109" font-size="26" font-weight="400" text-anchor="start" fill="#704260">1,536 synthetic cases   ·   16 real-build cases   ·   3 modified APK cases</text>
+  <rect x="44" y="146" width="617" height="44" fill="#cd1e62"/>
+  <rect x="44" y="218" width="23" height="23" fill="#cd1e62"/>
+  <text x="80" y="239" font-size="29" font-weight="700" text-anchor="start" fill="#38132f">805  Blocked</text>
+  <rect x="661" y="146" width="461" height="44" fill="#117267"/>
+  <rect x="428" y="218" width="23" height="23" fill="#117267"/>
+  <text x="464" y="239" font-size="29" font-weight="700" text-anchor="start" fill="#38132f">601  Passed</text>
+  <rect x="1122" y="146" width="114" height="44" fill="#724878"/>
+  <rect x="796" y="218" width="23" height="23" fill="#724878"/>
+  <text x="832" y="239" font-size="29" font-weight="700" text-anchor="start" fill="#38132f">149  Incomplete or invalid</text>
+  <rect x="44" y="275" width="1192" height="2" fill="#e6ccda"/>
+  <text x="44" y="346" font-size="50" font-weight="700" text-anchor="start" fill="#38132f">100%</text>
+  <text x="44" y="387" font-size="23" font-weight="700" text-anchor="start" fill="#704260">Precision</text>
+  <text x="277" y="346" font-size="50" font-weight="700" text-anchor="start" fill="#38132f">100%</text>
+  <text x="277" y="387" font-size="23" font-weight="700" text-anchor="start" fill="#704260">Recall</text>
+  <text x="496" y="346" font-size="50" font-weight="700" text-anchor="start" fill="#38132f">798 / 798</text>
+  <text x="496" y="387" font-size="23" font-weight="700" text-anchor="start" fill="#704260">Mandatory cases detected</text>
+  <text x="860" y="346" font-size="50" font-weight="700" text-anchor="start" fill="#38132f">0</text>
+  <text x="860" y="387" font-size="23" font-weight="700" text-anchor="start" fill="#704260">False passes on incomplete inputs</text>
+  <text x="44" y="450" font-size="24" font-weight="400" text-anchor="start" fill="#704260">Precision and recall use the 1,406 decidable cases. The results apply to this test set.</text>
+</svg>

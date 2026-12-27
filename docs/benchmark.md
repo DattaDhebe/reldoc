@@ -18,6 +18,10 @@ For example, the ARMv7 Spanish profile received `base-master.apk` and `base-arme
 
 ## Measurement record
 
+![Distribution of RelDoc results for the 1,555 frozen cases](../assets/benchmark.svg)
+
+See the [separate tool comparison](comparison.md) for observations shared with bundletool, Diffuse and APKEditor. The other tools do not receive a score on this release policy dataset.
+
 The expected cases were frozen at `3f2a9c9` before the first evaluation. The engine is recorded at `d1a6cce`. The published [provenance](../benchmarks/v1/provenance.json) and scores come from a clean source archive of `6d983837ddb7d57cca159779eb3e29cc65611f15`. The second run used stricter checks on the reported evidence and scored the clean baseline subset separately. Both executions produced byte-identical prediction files. The labels and engine were unchanged between runs.
 
 The [Windows verification record](evidence/benchmark-windows-2026-12-27.txt) covers Rust 1.101.0 on the GNU x86-64 target. The benchmark used Node.js 24.22.3, Temurin 17.0.21.1+2 and bundletool 1.18.3. Excluding deliberately faulted inputs, the 1,555 plans reused 391 distinct artifact byte sequences in 945 distinct ordered build pairs or triples. Different policies or device configurations can legitimately yield different decisions on the same builds.

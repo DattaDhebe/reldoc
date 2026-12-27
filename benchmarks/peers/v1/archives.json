@@ -1,0 +1,67 @@
+[
+  {
+    "origin": "good.aab",
+    "name": "broken.aab",
+    "baseline": "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+    "candidate": "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876",
+    "missing": [
+      "lib/armeabi-v7a/libvoice.so"
+    ],
+    "exit": 1
+  },
+  {
+    "origin": "good.aab",
+    "name": "fixed.aab",
+    "baseline": "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+    "candidate": "68aeac7a8710fc305be232d495b0c728108610a05fdd10d30e54fab5f1ad2230",
+    "missing": [],
+    "exit": 0
+  },
+  {
+    "origin": "good.aab",
+    "name": "growth.aab",
+    "baseline": "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+    "candidate": "da48c82db743288b8756737c4077724c44953f17e425502b40d4376d2e0d9a2f",
+    "missing": [],
+    "exit": 0
+  },
+  {
+    "origin": "localsend.apk",
+    "name": "localsend.apk",
+    "baseline": "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e",
+    "candidate": "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e",
+    "missing": [],
+    "exit": 0
+  },
+  {
+    "origin": "localsend.apk",
+    "name": "app.apk",
+    "baseline": "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e",
+    "candidate": "7eb0762a70e0f0ab82281ea5ab026b4774434cffd0f7383a21ff70510c305de0",
+    "missing": [
+      "lib/arm64-v8a/libapp.so"
+    ],
+    "exit": 1
+  },
+  {
+    "origin": "localsend.apk",
+    "name": "engine.apk",
+    "baseline": "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e",
+    "candidate": "b09967eb16cc4dcec0104c94cc11fe0577dc734ace236a2593ca3447d74d9e9c",
+    "missing": [
+      "lib/arm64-v8a/libflutter.so"
+    ],
+    "exit": 1
+  },
+  {
+    "origin": "localsend.apk",
+    "name": "both.apk",
+    "baseline": "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e",
+    "candidate": "be87ca2f54bc652e164e0f4952af5b69f94644bfd469bd07908c0b4862a5e49d",
+    "missing": [
+      "lib/arm64-v8a/libapp.so",
+      "lib/arm64-v8a/libflutter.so"
+    ],
+    "exit": 1
+  }
+]

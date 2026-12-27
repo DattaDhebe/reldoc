@@ -1,10 +1,24 @@
 <img src="./assets/reldoc.svg" width="100%" alt="RelDoc — Release checks for Android and Flutter. Compare APKs or app bundles and check what reaches each device.">
 
-**RelDoc compares two Android builds and verifies the fix in a third.** Use the local Rust CLI or an MCP client to find missing native libraries and check download sizes for each device profile.
+**Catch Android and Flutter packaging regressions before you ship.** RelDoc compares a known-good release with a candidate, shows which devices are affected and verifies the fix in a third build.
 
 [**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
 
-[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Release benchmark](docs/benchmark.md) · [Español](docs/es.md)
+[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md)
+
+## Why use RelDoc?
+
+> **A smaller download can hide a broken release.** In the [sample review](#which-device-lost-a-library), the ARMv7 download shrank by 446 bytes because a required library disappeared. RelDoc identified the affected profile, named the missing file and confirmed its return in the rebuild.
+
+| Before you ship | What RelDoc tells you |
+| --- | --- |
+| **Protect devices you support** | See which profiles lost SDK or CPU support and which selected APKs lack a required library. Use [`--flutter`](#check-real-releases) to check both the engine and compiled Dart code. |
+| **Keep downloads within budget** | Apply a [growth limit](docs/policy.md) to each device profile and see which files grew. [Gradle evidence](docs/ownership.md) can tie a changed file to the dependency that shipped it. |
+| **Block a release in CI** | [Exit codes](#use-in-ci) distinguish a confirmed blocker from an incomplete check. CI can stop on either outcome. |
+| **Verify the rebuild** | Run `reldoc verify` against the same baseline. See what was fixed, what persists and which new blockers appeared. |
+| **Keep builds local** | The CLI reads local files without uploading your app. Share a Markdown report or use the same checks through [eight MCP tools](#connect-an-agent). |
+
+**Try it on your machine.** After installation the [five-minute demo](#five-minute-offline-demo) reproduces the ARMv7 failure and verifies its fix without an Android SDK, Java or a phone.
 
 ## What a review tells you
 
@@ -41,6 +55,28 @@ In a separate test, `growth.aab` adds a data table to the ARM64 build. Each ARM6
 <img src="./assets/download-size.svg" width="100%" alt="Estimated downloads for the two ARM64 profiles grow from 5,729 to 72,125 bytes. ARMv7 stays at 9,253 bytes and x86-64 stays at 5,679 bytes.">
 
 A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by one byte and the check fails. [See the measurements](docs/evidence/windows-2026-12-27.txt) or [reproduce both tests](docs/android.md#read-the-evidence).
+
+## Benchmarks
+
+The [release benchmark](docs/benchmark.md) measured **100% precision and recall on 1,406 decidable cases**. RelDoc detected every required path in all 798 missing-library cases. All 149 incomplete or invalid inputs returned exit 2. Most cases are synthetic. Real-build coverage comes from one Android sample and one public Flutter release.
+
+<img src="./assets/benchmark.svg" width="100%" alt="Of 1,555 cases, 805 blocked, 601 passed and 149 returned incomplete or invalid. All expected outcomes matched.">
+
+### How do the results compare with other tools?
+
+We ran the tools on the same files. The table counts matching observations for each shared task. RelDoc adds device-specific policies, CI decisions and rebuild verification to those observations.
+
+| Tool | What we compared | Matched |
+| --- | --- | ---: |
+| [Google bundletool](https://github.com/google/bundletool) | Selected splits, download ranges and library presence across four builds and four profiles | **16/16** |
+| [Diffuse](https://github.com/JakeWharton/diffuse) | Removed native library paths across three AAB pairs and four APK pairs | **7/7** |
+| [APKEditor](https://github.com/REAndroid/APKEditor) | Library presence in selected APK sets and Flutter packages | **24/24** |
+
+RelDoc uses bundletool for AAB device selection, so that row checks the integration. The other tools were evaluated only on the tasks above.
+
+<img src="./assets/tool-comparison.svg" width="100%" alt="Median archive-only times over 24 runs per command on Windows. AAB, RelDoc 23.6 ms and Diffuse 717.3 ms. APK, RelDoc 275.3 ms and Diffuse 2,635.8 ms.">
+
+These timings cover two specific archive comparisons on one Windows machine. Each command starts a new process. RelDoc runs a native policy check. Diffuse starts a JVM and produces a broader diff. **Device selection and download estimates are outside these timings.** [See commands, raw samples and limitations](docs/comparison.md).
 
 ## Install from source
 
@@ -130,7 +166,7 @@ Inspect the [policy defaults, warning handling and verification states](docs/pol
 
 [![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 
-The [v1 benchmark](docs/benchmark.md) measured 100% precision and recall on 1,406 decidable cases. All 798 mandatory missing-library cases were detected, and all 149 incomplete or invalid cases returned exit 2. Most cases use synthetic inputs. Real-build checks cover the sample Android app and one public Flutter release. With Node.js 24, run `node benchmarks/check.mjs` to audit the published evidence or follow the [reproduction instructions](docs/benchmark.md#reproduce-the-measurement) for a fresh run.
+With Node.js 24, run `node benchmarks/check.mjs` and `node benchmarks/peers/charts.mjs` to audit the published evidence and charts offline. Follow the [release benchmark](docs/benchmark.md#reproduce-the-measurement) and [tool comparison](docs/comparison.md#reproduce-the-comparison) instructions for fresh measurements.
 
 Run `node scripts/verify.mjs` from a provisioned checkout. The [verification guide](docs/verification.md) covers prerequisites, optional external fixtures, clean builds and results. [CI](.github/workflows/ci.yml) runs checks on Windows, Linux and macOS plus a separate Linux Android job.
 
