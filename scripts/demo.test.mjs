@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { profiles, review, exportDemo, cli, measures, requiredLimit } from '../docs/demo/model.js'
+import { check } from '../docs/challenge/check.js'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 const log = read('docs/evidence/windows-2026-12-27.txt').split(/\r?\n/)
@@ -90,4 +91,26 @@ test('exports describe the selected experiment without mixing measurements', () 
   assert.match(cli('size'), /growth\.aab .*--policy budget\.json/)
   assert.match(cli('verify'), /verify .*fixed\.aab .*--policy examples\/android\/policy\.json/)
   assert.throws(() => review('size', -1), RangeError)
+})
+
+test('challenge accepts only the affected profile and a packaging-only conclusion', () => {
+  assert.equal(check('inspect', ''), 'select')
+  for (const { id } of profiles) {
+    assert.equal(check('inspect', id), id === finding.profile ? 'correct' : 'present')
+  }
+  assert.equal(check('verify', 'playback'), 'runtime')
+  assert.equal(check('verify', 'blocked'), 'oldBuild')
+  assert.equal(check('verify', ''), 'select')
+  assert.equal(check('verify', 'delivery'), 'correct')
+})
+
+test('challenge separates invalid answers, overly strict budgets and passing limits with slack', () => {
+  for (const text of ['', '-1', '1.5', '1e4', '66396B', '100001', '  ']) {
+    assert.equal(check('budget', text), 'invalid')
+  }
+  assert.equal(check('budget', '0'), 'low')
+  assert.equal(check('budget', '66395'), 'low')
+  assert.equal(check('budget', '66396'), 'correct')
+  assert.equal(check('budget', '66397'), 'high')
+  assert.equal(check('budget', '100000'), 'high')
 })

@@ -193,3 +193,13 @@ footer a{vertical-align:baseline}
   .summary h2{font-size:17px}.growth b{min-width:59px;font-size:11px}
   .evidence code{font-size:12px}#score{font-size:11px}
 }
+.challenge-link{background:var(--wash);border-radius:8px;padding:8px 12px}
+.challenge-link:hover{background:var(--pink)}
+@media(max-width:640px){
+  nav .challenge-link{padding:7px 8px;font-size:13px}
+  nav .docs{display:none}
+}
+@media(max-width:365px){
+  nav .brand img{width:85px}
+  nav .github{padding-inline:6px}
+}

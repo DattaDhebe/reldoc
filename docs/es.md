@@ -2,6 +2,8 @@
 
 **¿Qué dispositivos podrían perder una función después de la actualización?** RelDoc compara dos versiones de una aplicación Android o Flutter y comprueba si una tercera versión corrige el problema. Puedes revisar los archivos localmente sin teléfono, cuenta ni conexión a internet una vez instaladas las herramientas.
 
+[**Resolver el reto de RelDoc →**](https://dattadhebe.github.io/reldoc/challenge/?lang=es) Identifica el dispositivo afectado, verifica la corrección y ajusta el límite de descarga.
+
 [**Probar la demo en el navegador →**](https://dattadhebe.github.io/reldoc/?lang=es) Localiza una biblioteca ausente, verifica la corrección y cambia el límite de descarga sin instalar nada ni subir archivos.
 
 ## ¿Por qué usar RelDoc?
@@ -69,4 +71,4 @@ Si se desconoce la entrega de una biblioteca solicitada, incluso si es opcional,
 3. Registra el catálogo en [messages.rs](../src/messages.rs) y añade los encabezados correspondientes en [render.rs](../src/render.rs). Para una variante regional como `es-MX`, busca primero el idioma principal y después usa el inglés cuando falte una traducción.
 4. Amplía las pruebas de [CLI](../tests/cli.rs) y [MCP](../tests/mcp.rs) para confirmar que las traducciones conservan el resultado, el orden, los números y las pruebas. Ejecuta `node scripts/verify.mjs --offline` después de descargar las dependencias.
 
-[Volver a la guía principal](../README.md)
+[Volver a la guía principal](../README.md) · [♡ Patrocinar RelDoc](https://github.com/sponsors/DattaDhebe)

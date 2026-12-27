@@ -25,6 +25,7 @@ function translate () {
   $('reset').setAttribute('aria-label', tr('Reset demo', 'Reiniciar demo'))
   $('range').setAttribute('aria-label', tr('Growth limit in bytes', 'Límite de aumento en bytes'))
   $('max').textContent = bytes(100000)
+  document.querySelector('.challenge-link').href = tr('challenge/', 'challenge/?lang=es')
   document.querySelector('.docs').href = 'https://github.com/DattaDhebe/reldoc/blob/main/docs/' + tr('android', 'es') + '.md'
 }
 

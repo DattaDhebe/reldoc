@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffbf6">
+  <meta name="description" content="Inspect four Android device profiles, verify a rebuilt app bundle and find the tightest passing download budget. A three-step RelDoc challenge with recorded build results.">
+  <title>RelDoc · Android release challenge</title>
+  <link rel="icon" href="../demo/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../demo/dm-bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../demo/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="../"><img src="../demo/wordmark.svg" width="142" height="33" alt="RelDoc"></a>
+      <span class="demo-label" data-es="Reto de lanzamiento">Release challenge</span>
+      <button id="language" lang="es" aria-label="Español">ES</button>
+      <a id="demo" href="../" data-es="Demo">Live demo</a>
+      <a class="github" href="https://github.com/DattaDhebe/reldoc">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 data-es="¿Listo para publicar?">Ready to ship?</h1>
+        <p data-es="Tres decisiones con resultados reales de Android. Sin instalar ni subir archivos.">Make three decisions using recorded Android build results. No installs or uploads.</p>
+      </div>
+      <img class="art" src="../demo/flow.svg" alt="" width="711" height="350">
+    </div>
+    <noscript>Enable JavaScript to check your answers or <a href="https://github.com/DattaDhebe/reldoc#what-a-review-tells-you">read the illustrated review</a>.</noscript>
+    <div id="workspace" hidden>
+      <div class="steps">
+        <ol id="progress"></ol>
+        <button id="restart" data-es="Reiniciar">Restart</button>
+      </div>
+      <form id="task" novalidate>
+        <section id="exhibit" aria-labelledby="exhibitTitle"></section>
+        <section id="decision" aria-labelledby="question">
+          <h2 id="question" tabindex="-1"></h2>
+          <p id="ask"></p>
+          <div id="controls"></div>
+          <p id="response" role="status" aria-live="polite"></p>
+          <button id="submit" type="submit"></button>
+        </section>
+      </form>
+    </div>
+    <details id="coach">
+      <summary data-es="Resolver con un agente de programación">Try it with a coding agent</summary>
+      <p id="prompt"></p>
+      <button id="copy" data-es="Copiar instrucciones">Copy prompt</button>
+      <span role="status" id="notice"></span>
+    </details>
+    <footer>
+      <p><a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/evidence/windows-2026-12-27.txt" data-es="Registro de compilación">Build log</a> ·
+      <a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/android.md" data-es="Reproducir las pruebas">Reproduce the checks</a></p>
+      <a class="install" href="https://github.com/sponsors/DattaDhebe" data-es="♡ Patrocinar RelDoc">♡ Sponsor RelDoc</a>
+    </footer>
+  </main>
+</body>
+</html>

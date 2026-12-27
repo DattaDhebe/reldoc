@@ -2,9 +2,11 @@
 
 **Catch Android and Flutter packaging regressions before you ship.** RelDoc compares a known-good release with a candidate, shows which devices are affected and verifies the fix in a third build.
 
+[**Try the RelDoc challenge →**](https://dattadhebe.github.io/reldoc/challenge/) Find the affected device, check the fix and set the tightest passing size limit.
+
 [**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
 
-[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md)
+[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md) · [♡ Sponsor RelDoc](https://github.com/sponsors/DattaDhebe)
 
 ## Why use RelDoc?
 
@@ -173,3 +175,5 @@ Run `node scripts/verify.mjs` from a provisioned checkout. The [verification gui
 Keep reproductions small and redistributable. Exclude private app builds, signing material, user data and logs. RelDoc does not execute the inspected app or run its build scripts. Analysis uses no telemetry or upload.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [MVP specification](docs/MVP.md) · [Datta Dhebe](https://github.com/DattaDhebe)
+
+**Sponsor RelDoc** · [Monthly](https://github.com/sponsors/DattaDhebe) · [One-time](https://github.com/sponsors/DattaDhebe?frequency=one-time)
