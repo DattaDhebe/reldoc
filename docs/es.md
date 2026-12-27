@@ -1,0 +1,58 @@
+# RelDoc en español
+
+**¿Qué dispositivos podrían perder una función después de la actualización?** RelDoc compara dos versiones de una aplicación Android o Flutter y comprueba si una tercera versión corrige el problema. Puedes revisar los archivos localmente sin teléfono, cuenta ni conexión a internet una vez instaladas las herramientas.
+
+## Instalación y primera prueba
+
+Instala [Rust con rustup](https://rustup.rs/) y las herramientas de compilación de tu sistema. Desde la raíz del repositorio ejecuta `cargo install --locked --path .`. Comprueba que `reldoc --version` funciona. Para desinstalarlo usa `cargo uninstall reldoc`.
+
+La demostración genera APK **simulados** en un directorio nuevo. El primer informe debe indicar un fallo en ARMv7. La verificación debe terminar con éxito. Puedes consultar un [informe de ejemplo](../examples/output/verify-es.md).
+
+### Terminal POSIX
+
+```sh
+reldoc demo --out "./prueba local"
+cd "./prueba local"
+reldoc inspect good.apk
+reldoc compare good.apk broken.apk --policy policy.json --locale es || test "$?" -eq 1
+reldoc verify good.apk broken.apk fixed.apk --policy policy.json --locale es --format markdown
+```
+
+### PowerShell
+
+```powershell
+reldoc demo --out ".\prueba local"
+Set-Location ".\prueba local"
+reldoc inspect good.apk
+reldoc compare good.apk broken.apk --policy policy.json --locale es
+if ($LASTEXITCODE -ne 1) { throw 'Se esperaba un fallo en ARMv7' }
+reldoc verify good.apk broken.apk fixed.apk --policy policy.json --locale es --format markdown
+if ($LASTEXITCODE -ne 0) { throw 'La verificación falló' }
+```
+
+## Interpretar el resultado
+
+- **0** — Las comprobaciones solicitadas terminaron sin bloqueos.
+- **1** — Se confirmó un incumplimiento de la política. Por defecto, las advertencias no bloquean la publicación. Puedes activar `--deny-warnings`.
+- **2** — Hay datos inválidos o faltan pruebas. Revisa los errores aunque también se haya identificado un fallo.
+
+En este ejemplo, `NATIVE_MISSING` indica que falta `lib/armeabi-v7a/libvoice.so`. El estado `resolved` confirma que el archivo volvió al paquete. Instala la versión real en un dispositivo representativo y prueba el inicio, la reproducción, la pausa y la reanudación.
+
+Para un APK de Flutter en modo de publicación, añade `--flutter` y comprueba `libapp.so` y `libflutter.so`. Para analizar la entrega de un AAB, configura Java 17 y la versión indicada de [bundletool](android.md). Desde la raíz del repositorio, con los archivos de esa guía disponibles, ejecuta lo siguiente en cualquiera de las dos terminales.
+
+```sh
+reldoc compare target/android/good.aab target/android/broken.aab --devices examples/devices --policy examples/android/policy.json --locale es-MX
+```
+
+La opción `--locale` elige el idioma de los mensajes. Los idiomas y las arquitecturas que se usan para seleccionar los APK proceden de cada perfil de dispositivo. Su orden se conserva. Los perfiles son ejemplos y no describen la cuota de mercado de ningún país.
+
+Los identificadores, los nombres de los campos JSON, las unidades en bytes y los códigos de salida son estables. La ayuda de la línea de comandos, los estados técnicos y algunos diagnósticos están en inglés. Consulta la [política](policy.md), los [ejemplos de MCP](mcp.md) y la [guía de incidencias](troubleshooting.md).
+
+## Añadir un idioma
+
+1. Copia [el catálogo inglés](../locales/en.json) a un archivo UTF-8 en `locales`. Usa el código del idioma en el nombre del archivo.
+2. Conserva las claves de cada regla. Traduce el mensaje, la acción recomendada y la prueba. Mantén los identificadores de las bibliotecas, las rutas y los comandos.
+3. Registra el catálogo en [messages.rs](../src/messages.rs) y añade los encabezados correspondientes en [render.rs](../src/render.rs). Para una variante regional como `es-MX`, busca primero el idioma principal y después usa el inglés cuando falte una traducción.
+4. Amplía las pruebas de [CLI](../tests/cli.rs) y [MCP](../tests/mcp.rs) para confirmar que las traducciones conservan el resultado, el orden, los números y las pruebas. Ejecuta `node scripts/verify.mjs --offline` después de descargar las dependencias.
+
+[Volver a la guía principal](../README.md)

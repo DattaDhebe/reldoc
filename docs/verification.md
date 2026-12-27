@@ -1,0 +1,80 @@
+# Reproduce the release checks
+
+Use the root of a clean local checkout. The [workflow](../.github/workflows/ci.yml) separates provisioning from analysis. The offline demo and normal use of the installed CLI do not require Node, a Gradle distribution, a Flutter SDK or an account.
+
+## One verification command
+
+1. Install Rust with rustup, a platform linker and Node.js 24. This project pins Rust 1.101.0 with rustfmt and Clippy. Run `cargo fetch --locked` once to fill the local cache.
+2. Follow [the Android instructions](android.md) to install the three Android target libraries, Java 17 and the pinned JAR. Set `RELDOC_BUNDLETOOL` to the absolute JAR path. Set `RELDOC_JAVA` to the absolute executable if Java is outside PATH. A writable, executable temporary directory is required. The suite builds the sample from source.
+3. To repeat the additional Gradle and Flutter checks, supply the two inputs described below. The main CI Android job supplies both and fails on any error.
+4. Run the following in PowerShell or a POSIX shell.
+
+```sh
+node scripts/verify.mjs
+```
+
+The script runs the following steps in order, stops on failure and checks the expected demo exit codes. The first test pass intentionally defers the four tests with external prerequisites. The later commands run them explicitly. To repeat just the portable checks on a provisioned machine, use `node scripts/verify.mjs --offline`. This explicitly omits the real Android suite.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo build --locked --release
+```
+
+The release CLI regenerates all six schema documents and the example reports in memory and checks them against the tracked files. The demo runs in a fresh directory with spaces, Japanese and Arabic characters. The external tests can also be run separately.
+
+```sh
+cargo test --locked --test android -- --ignored --nocapture
+cargo test --locked --test mcp j_l_real_bundletool_over_stdio -- --ignored --nocapture
+cargo test --locked --test flutter -- --ignored --nocapture
+cargo test --locked --test ownership real_gradle -- --ignored --nocapture
+```
+
+For the standalone MCP command, first build the source sample and point `RELDOC_SAMPLE_DIR` at its output per [the client guide](mcp.md). The verification script handles this automatically. The regular tests already drive all eight tools through stdio with a real client and validate the input and output schemas.
+
+### Additional inputs used by CI
+
+- Set `RELDOC_GRADLE` to the absolute directory of an unpacked [Gradle 8.14.3 binary distribution](https://downloads.gradle.org/distributions/gradle-8.14.3-bin.zip). SHA-256 is `bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531`. The integration uses an isolated Gradle home, a local test AAR and the original [export task](../examples/ownership/export.gradle). The analyzer itself never invokes Gradle.
+- Set `RELDOC_FLUTTER_APK` to the absolute path of `LocalSend-1.17.0-android-arm64v8.apk` from [LocalSend 1.17.0](https://github.com/localsend/localsend/releases/tag/v1.17.0). Its measured SHA-256 is `2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e`. The test checks the file size and digest before reading its packaging, then omits the AOT library in a disposable local copy. It never installs, signs, executes or redistributes the app. Refer to the [upstream license](https://github.com/localsend/localsend/blob/v1.17.0/LICENSE).
+
+The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
+
+## Acceptance evidence
+
+The following observations come from Windows x86-64 GNU runs on 2026-12-27 with Rust and Cargo 1.101.0, Node 24.22.3, the official rmcp 3.17.0 SDK, Temurin 17.0.21.1+2, bundletool 1.18.3 and Gradle 8.14.3. The [test sources](../tests) assert the results against the compiled executable.
+
+| Case | Observed result | Reproduction |
+| --- | --- | --- |
+| A | Identical demo inputs gave the same JSON on repeat, zero deltas and no ownership claims. Two independent Android sample builds matched by SHA-256 and repeated analysis matched | `tests/cli.rs` and `tests/android.rs` |
+| B | Only `armv7-es` lost `lib/armeabi-v7a/libvoice.so` from the set containing `base-armeabi_v7a.apk` and `base-master.apk`. Exit 1 | Android and CLI |
+| C | Pure Java and optional removal passed. Promoting the optional warning failed. A real Flutter APK passed with both release libraries, and the copy missing `libapp.so` failed | CLI and `tests/flutter.rs` |
+| D | Raising minSdk to 29 on an API 28 profile reported support loss without a missing-file diagnosis | CLI |
+| E | Both ARM64 estimates grew from 5,729 to 72,125 bytes. x86-64 stayed at 5,679 and ARMv7 at 9,253. A 66,396-byte budget passed and 66,395 failed | Android and the engine upper-bound unit test |
+| F | Absent, stale or ambiguous evidence never selected an owner. A Gradle resolution and the matching shipped bytes verified `org.example:voice@1.2.3` | `tests/ownership.rs` and CLI |
+| G | Restoring the library resolved the original finding. Persistent, newly introduced and lost-coverage cases rejected the rebuild | CLI and Android |
+| H | Missing Java or JAR, malformed configuration sent to real bundletool, corruption, application mismatch and an isolated master split returned 2. A budget without estimates preserved the native failure | Android, CLI and archive tests |
+| I | UTF-8 and right-to-left names worked. English, Spanish regional fallback and an untranslated locale preserved IDs, ordering, numbers and verdicts | CLI and MCP |
+| J | A subprocess client initialized the server, discovered eight tools and matched paged results to CLI JSON. Invalid requests, cancellation and UTF-8 fragments were exercised. Genuine AAB selection and verification also matched | `tests/mcp.rs` |
+| K | Boundary, oversized input, unsafe ZIP and decompression checks rejected inputs without mutation. A Windows junction to a sibling directory was also rejected in a local check | MCP, CLI and archive tests |
+| L | Compiled native ELF payloads and Android protobuf manifests produced real AABs. Device extraction confirmed the ARMv7 regression and three-build verification returned 0 | `tests/android.rs` |
+
+The Windows sandbox initially denied Java access to the staged JAR during AAPT2 extraction. The analyzer correctly returned 2. The real checks then ran with normal OS temporary-directory access. This run used a local source checkout with cached dependencies. No repository publication or hosted workflow execution was performed.
+
+## Build and platform scope
+
+The release build uses a locked graph, the pinned stable compiler and deterministic Windows linker timestamp options. Compare executable hashes using the same compiler, Cargo home, host, linker, flags and directory layout. With GNU binutils on Windows, placing the target directory on the other side of the Rust installation in lexical path order changed the PE import table ordering. The resulting programs behaved identically but their bytes differed. Keep build directories under the same parent for the repeat check. Cross-platform byte identity is outside this measurement.
+
+On Windows the independent build can use `cargo build --locked --release --target-dir target/repro` followed by `Get-FileHash target/release/reldoc.exe, target/repro/release/reldoc.exe`. On Linux use `sha256sum target/release/reldoc target/repro/release/reldoc` after the same build command. On macOS use `shasum -a 256` with the same two paths.
+
+Use `node scripts/package.mjs` at the root of a clean Git checkout for a native ZIP. The script builds the CLI, reads the active dependency graph, collects license files and runs `git archive` against HEAD. It prints the ZIP path and SHA-256 and never uploads the archive. Use the default native Cargo target and a recent Git with `--add-file` support.
+
+The Linux x86-64 and macOS ARM64 Rust targets also passed the following compilation check after installing their standard libraries.
+
+```sh
+cargo check --offline --locked --workspace --all-targets --target x86_64-unknown-linux-gnu --target aarch64-apple-darwin
+```
+
+The native Linux and macOS tests remain for their CI runners. The workflow declares a separate unconditional Linux Android integration job. A repository administrator can select its check in branch protection. The CLI never uses personal signing keys, runs the inspected app or measures runtime behavior. Play Store delivery and real device performance need independent verification.
+
+To refresh generated files after a reviewed change, run `cargo build --release --locked`, `node scripts/samples.mjs` and `node scripts/notices.mjs`. Review diffs before committing. Keep private builds out of the repository.
