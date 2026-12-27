@@ -1,0 +1,29 @@
+# Rust build output. Keep Cargo.lock for the application.
+/target/
+**/*.rs.bk
+
+# Local builds, device outputs and reports
+*.apk
+*.apks
+*.aab
+*.aar
+*.so
+*.dSYM/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+local.properties
+.gradle/
+.reldoc/
+reports/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
