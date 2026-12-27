@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="436" viewBox="0 0 1280 436" role="img" aria-labelledby="title desc" fill="#32112e">
+  <title id="title">Estimated download sizes for good.aab and growth.aab</title>
+  <desc id="desc">Two ARM64 profiles grow from 5,729 to 72,125 bytes, a gain of 66,396 bytes each. ARMv7 stays at 9,253 bytes and x86-64 at 5,679.</desc>
+  <style>text {font-family:Arial,"Liberation Sans",sans-serif}</style>
+  <rect x="1" y="1" width="1278" height="434" rx="14" fill="#fff6f9" stroke="#ebd3df" stroke-width="2"/>
+  <text x="44" y="62" font-size="39" font-weight="bold" letter-spacing="-1.1">Estimated download size</text>
+  <g font-size="25" font-weight="bold">
+    <rect x="682" y="37" width="24" height="24" fill="#421333"/>
+    <text x="719" y="58">Baseline</text>
+    <rect x="897" y="37" width="24" height="24" fill="#e03275"/>
+    <text x="934" y="58">Added in growth.aab</text>
+  </g>
+  <g font-size="23" fill="#6a4059" font-weight="bold">
+    <text x="45" y="117">Profile</text>
+    <text x="406" y="117">Bytes</text>
+    <text x="1107" y="117" text-anchor="end">Total</text>
+    <text x="1236" y="117" text-anchor="end">Change</text>
+  </g>
+  <path d="M45 131H1236M406 131V407" stroke="#ccb2c1" stroke-width="2"/>
+  <g transform="translate(0 167)">
+    <text x="45" y="10" font-size="28" font-weight="bold">ARM64 · Arabic</text>
+    <rect x="406" y="-18" width="44.88" height="36" fill="#421333"/>
+    <rect x="450.88" y="-18" width="520.12" height="36" fill="#e03275"/>
+    <text x="1107" y="10" font-size="29" font-weight="bold" text-anchor="end">72,125</text>
+    <text x="1236" y="9" font-size="25" font-weight="bold" text-anchor="end" fill="#a8094d">+66,396</text>
+  </g>
+  <g transform="translate(0 236)">
+    <text x="45" y="10" font-size="28" font-weight="bold">ARM64 · English, French</text>
+    <rect x="406" y="-18" width="44.88" height="36" fill="#421333"/>
+    <rect x="450.88" y="-18" width="520.12" height="36" fill="#e03275"/>
+    <text x="1107" y="10" font-size="29" font-weight="bold" text-anchor="end">72,125</text>
+    <text x="1236" y="9" font-size="25" font-weight="bold" text-anchor="end" fill="#a8094d">+66,396</text>
+  </g>
+  <g transform="translate(0 305)">
+    <text x="45" y="10" font-size="28" font-weight="bold">ARMv7 · Spanish</text>
+    <rect x="406" y="-18" width="72.48" height="36" fill="#421333"/>
+    <path d="M492.48 0H970" stroke="#bca7af" stroke-width="1.6" stroke-dasharray="3 9"/>
+    <text x="1107" y="10" font-size="29" font-weight="bold" text-anchor="end">9,253</text>
+    <text x="1236" y="9" font-size="25" font-weight="bold" text-anchor="end" fill="#65525c">0</text>
+  </g>
+  <g transform="translate(0 374)">
+    <text x="45" y="10" font-size="28" font-weight="bold">x86-64 · Japanese</text>
+    <rect x="406" y="-18" width="44.49" height="36" fill="#421333"/>
+    <path d="M464.49 0H970" stroke="#bca7af" stroke-width="1.6" stroke-dasharray="3 9"/>
+    <text x="1107" y="10" font-size="29" font-weight="bold" text-anchor="end">5,679</text>
+    <text x="1236" y="9" font-size="25" font-weight="bold" text-anchor="end" fill="#65525c">0</text>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 356" width="1280" height="356" role="img" aria-labelledby="title desc">
+  <title id="title">RelDoc — Release checks for Android and Flutter</title>
+  <desc id="desc">APK and AAB files on the left lead to a phone with a check mark on the right.</desc>
+  <defs>
+    <path id="spark" d="M0 -28C4 -7 7 -4 25 0C7 4 4 7 0 28C-4 7 -7 4 -25 0C-7 -4 -4 -7 0 -28Z"/>
+    <path id="page" d="M12 0H110L158 48V190Q158 202 146 202H12Q0 202 0 190V12Q0 0 12 0Z"/>
+    <path id="fold" d="M110 0V37Q110 48 121 48H158Z"/>
+    <style>text{font-family:Arial,'Liberation Sans',sans-serif;font-weight:bold;fill:#32112e}</style>
+  </defs>
+  <rect width="1280" height="356" rx="14" fill="#ffdae7"/>
+  <g fill="none" stroke="#f586ac" stroke-width="4">
+    <path d="M-8 105Q106 99 185 196T408 319Q612 356 817 319T1126 171Q1216 59 1290 94"/>
+    <path d="M-8 118Q106 112 185 209T408 332Q612 369 817 332T1126 184Q1216 72 1290 107"/>
+  </g>
+  <g fill="#32112e">
+    <use href="#spark" transform="translate(330 64) scale(.8)"/>
+    <use href="#spark" transform="translate(975 241) scale(.72)"/>
+    <use href="#spark" transform="translate(1241 211) scale(.65)"/>
+    <use href="#spark" transform="translate(60 289) scale(.53)"/>
+  </g>
+  <g fill="#ec377d">
+    <use href="#spark" transform="translate(1004 71) scale(.63)"/>
+    <use href="#spark" transform="translate(315 103) scale(.38)"/>
+    <use href="#spark" transform="translate(960 270) scale(.38)"/>
+  </g>
+  <g stroke="#32112e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(32 96) rotate(-17)">
+      <use href="#page" x="3" y="8" fill="#32112e"/>
+      <use href="#page" fill="#fffdf4"/>
+      <use href="#fold" fill="#ffa7c5"/>
+      <text x="11" y="83" stroke="none" font-size="41" letter-spacing="-1.6" textLength="82" lengthAdjust="spacingAndGlyphs">APK</text>
+      <path d="M19 111H115M19 128H85M19 145H63" stroke-width="6"/>
+      <circle cx="25" cy="177" r="5" fill="#32112e" stroke="none"/>
+      <circle cx="43" cy="177" r="5" fill="#32112e" stroke="none"/>
+      <circle cx="61" cy="177" r="5" fill="#32112e" stroke="none"/>
+    </g>
+    <g transform="translate(161 92) rotate(10)">
+      <use href="#page" x="6" y="8" fill="#32112e"/>
+      <use href="#page" fill="#ff76a9"/>
+      <use href="#fold" fill="#fffdf4"/>
+      <g fill="#32112e" stroke="none">
+        <path d="M19 31L44 18L69 31L44 44ZM19 37L41 49V73L19 61ZM47 49L69 37V61L47 73Z"/>
+        <path d="M20 153h5v25h-5zM30 153h2v25h-2zM36 153h7v25h-7zM47 153h4v25h-4zM55 153h3v25h-3zM63 153h9v25h-9zM76 153h2v25h-2zM83 153h6v25h-6zM93 153h3v25h-3zM100 153h4v25h-4zM109 153h8v25h-8zM121 153h2v25h-2zM128 153h8v25h-8z"/>
+      </g>
+      <text x="16" y="133" stroke="none" font-size="58" letter-spacing="-3">AAB</text>
+    </g>
+  </g>
+  <!-- Custom RelDoc lettering -->
+  <g transform="translate(352 78)" fill="#32112e" fill-rule="evenodd">
+    <path d="M0 131V1H52C84 1 100 17 100 44Q100 73 74 83L105 131H70L43 88H31V131ZM31 27V62H50Q69 62 69 44Q69 27 50 27Z"/>
+    <path d="M200 90H134Q136 111 157 111Q171 111 177 100L199 110Q187 134 156 134Q104 134 104 83Q104 60 119 45Q133 31 154 31Q177 31 190 46Q202 61 200 90ZM134 72H171Q169 54 153 54Q138 54 134 72Z"/>
+    <path d="M211 0H241V131H211Z"/>
+    <path d="M259 131V1H305Q369 1 369 66Q369 131 305 131ZM291 29V103H304Q336 103 336 66Q336 29 304 29Z"/>
+    <path d="M375 82Q375 59 390 45Q405 31 428 31Q450 31 465 45Q480 59 480 82Q480 105 465 120Q450 134 428 134Q405 134 390 120Q375 105 375 82Z"/>
+    <circle cx="427.5" cy="82.5" r="30" fill="#d5fb63"/>
+    <path d="M412 83L423 94L443 71" fill="none" stroke="#32112e" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M584 66L556 74Q551 57 537 57Q516 57 516 83Q516 108 537 108Q551 108 557 91L584 99Q574 134 537 134Q513 134 499 120Q485 106 485 83Q485 59 499 45Q513 31 537 31Q574 31 584 66Z"/>
+  </g>
+  <text x="644" y="269" text-anchor="middle" font-size="34" letter-spacing="-.9" textLength="580" lengthAdjust="spacingAndGlyphs">Release checks for Android &amp; Flutter</text>
+  <g transform="translate(1062 32) rotate(12)" stroke="#32112e" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="6" width="151" height="260" rx="26" fill="#32112e" stroke-width="6"/>
+    <rect width="151" height="260" rx="26" fill="#d5fb63" stroke-width="6"/>
+    <rect x="10" y="10" width="131" height="240" rx="17" fill="#fffdf4" stroke-width="4"/>
+    <path d="M57 23H94M55 236H96" stroke-width="7"/>
+    <path d="M-4 60V83M-4 99V122M153 77V109" stroke-width="5"/>
+    <g transform="translate(76 115)" stroke-width="4.5">
+      <path d="M-43 -19L0 -42L43 -19V28L0 51L-43 28Z" fill="#ff78a9"/>
+      <path d="M-43 -19L0 4L43 -19L0 -42Z" fill="#ffbdd5"/>
+      <path d="M0 4V51M-21 -30L22 -7V10" fill="none"/>
+    </g>
+    <path d="M37 190H113M54 204H96" stroke-width="5"/>
+  </g>
+  <g transform="translate(1168 245) rotate(-10)" stroke="#32112e">
+    <circle cx="3" cy="6" r="54" fill="#32112e" stroke-width="5"/>
+    <circle r="54" fill="#d5fb63" stroke-width="5"/>
+    <path d="M-24 0L-7 17L26 -18" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

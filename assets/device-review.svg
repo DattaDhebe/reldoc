@@ -1,0 +1,109 @@
+<svg fill="#fff8fa" xmlns="http://www.w3.org/2000/svg" width="1280" height="568" viewBox="0 0 1280 568" role="img" aria-labelledby="title desc">
+  <title id="title">RelDoc compares the APKs selected for each device</title>
+  <desc id="desc">All four profiles receive libvoice.so from good.aab. Only ARMv7 Spanish loses it in broken.aab. The comparison fails with exit 1. All four receive it again in fixed.aab and verification passes with exit 0.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, "Liberation Sans", sans-serif }
+      .first, .second { stroke-dasharray: 312; stroke-dashoffset: 0 }
+      @keyframes compare { 0%,12% {stroke-dashoffset:312} 32%,94% {stroke-dashoffset:0} 100% {stroke-dashoffset:312} }
+      @keyframes verify { 0%,49% {stroke-dashoffset:312} 69%,94% {stroke-dashoffset:0} 100% {stroke-dashoffset:312} }
+      @keyframes focus { 0%,12% {transform:translateX(0)} 32%,49% {transform:translateX(312px)} 69%,94% {transform:translateX(624px)} 0%,94% {opacity:1} 98%,100% {opacity:0;transform:translateX(624px)} }
+      @keyframes found { 0%,28%,54%,100% {opacity:0} 32%,49% {opacity:1} }
+      @keyframes resolved { 0%,65%,99%,100% {opacity:0} 69%,94% {opacity:1} }
+      @media (prefers-reduced-motion: no-preference) {
+        .first {animation:compare 10s ease-in-out infinite}
+        .second {animation:verify 10s ease-in-out infinite}
+        .focus {animation:focus 10s ease-in-out infinite}
+        .found {animation:found 10s ease-in-out infinite}
+        .resolved {animation:resolved 10s ease-in-out infinite}
+      }
+    </style>
+    <g id="ok">
+      <circle r="21" fill="#d5fb63"/>
+      <path d="M-9 0L-2 7L10 -7" fill="none" stroke="#32112e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g id="lost">
+      <circle r="24" fill="#ff88b0"/>
+      <path d="M-8 -8L8 8M-8 8L8 -8" stroke="#32112e" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1280" height="568" rx="14" fill="#32112e"/>
+  <rect x="18" y="301" width="1244" height="74" rx="10" fill="#5c1a42"/>
+  <g class="focus" opacity="0">
+    <rect x="425" y="140" width="92" height="320" rx="42" fill="#fff0f6" opacity=".08"/>
+    <path d="M446 133H496" stroke="#ffabc8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="46" y="74" font-size="39" font-weight="bold" fill="#ffabca">libvoice.so</text>
+  <text x="46" y="112" font-size="25" fill="#efcede">Device profile</text>
+  <g text-anchor="middle">
+    <text x="471" y="74" font-size="33" font-weight="bold">good.aab</text>
+    <text x="471" y="112" font-size="25" fill="#efcede">Baseline</text>
+    <text x="783" y="74" font-size="33" font-weight="bold">broken.aab</text>
+    <text x="783" y="112" font-size="25" fill="#efcede">Candidate</text>
+    <text x="1095" y="74" font-size="33" font-weight="bold">fixed.aab</text>
+    <text x="1095" y="112" font-size="25" fill="#efcede">Rebuild</text>
+  </g>
+  <path d="M46 134H1234" stroke="#b887a3" stroke-width="1.4" opacity=".65"/>
+  <g transform="translate(0 184)">
+    <text x="46" y="10" font-size="32" font-weight="bold">ARM64</text>
+    <text x="193" y="9" font-size="26" fill="#efdbe4">Arabic</text>
+    <path d="M471 0H1095" fill="none" stroke="#936582" stroke-width="4"/>
+    <g class="progress">
+      <path d="M471 0H783" stroke="#d5fb63" class="first" stroke-width="5" opacity=".85"/>
+      <path d="M783 0H1095" stroke="#d5fb63" class="second" stroke-width="5" opacity=".85"/>
+    </g>
+    <use href="#ok" x="471"/>
+    <use href="#ok" x="783"/>
+    <use href="#ok" x="1095"/>
+    
+  </g>
+  <g transform="translate(0 261)">
+    <text x="46" y="10" font-size="32" font-weight="bold">ARM64</text>
+    <text x="193" y="9" font-size="26" fill="#efdbe4">English, French</text>
+    <path d="M471 0H1095" fill="none" stroke="#936582" stroke-width="4"/>
+    <g class="progress">
+      <path d="M471 0H783" stroke="#d5fb63" class="first" stroke-width="5" opacity=".85"/>
+      <path d="M783 0H1095" stroke="#d5fb63" class="second" stroke-width="5" opacity=".85"/>
+    </g>
+    <use href="#ok" x="471"/>
+    <use href="#ok" x="783"/>
+    <use href="#ok" x="1095"/>
+    
+  </g>
+  <g transform="translate(0 338)">
+    <text x="46" y="10" font-size="32" font-weight="bold">ARMv7</text>
+    <text x="193" y="9" font-size="26" fill="#efdbe4">Spanish</text>
+    <path d="M471 0H1095" fill="none" stroke="#936582" stroke-width="4"/>
+    <g class="progress">
+      <path d="M471 0H783" stroke="#ff88b0" class="first" stroke-width="5" opacity=".85"/>
+      <path d="M783 0H1095" stroke="#d5fb63" class="second" stroke-width="5" opacity=".85"/>
+    </g>
+    <use href="#ok" x="471"/>
+    <use href="#lost" x="783"/>
+    <use href="#ok" x="1095"/>
+    <g font-size="25" font-weight="bold"><rect x="631" y="-22" width="119" height="44" fill="#5c1a42"/><text x="641" y="9" fill="#ffadca">Missing</text><text x="1132" y="9" fill="#d5fb63">Restored</text></g>
+  </g>
+  <g transform="translate(0 415)">
+    <text x="46" y="10" font-size="32" font-weight="bold">x86-64</text>
+    <text x="193" y="9" font-size="26" fill="#efdbe4">Japanese</text>
+    <path d="M471 0H1095" fill="none" stroke="#936582" stroke-width="4"/>
+    <g class="progress">
+      <path d="M471 0H783" stroke="#d5fb63" class="first" stroke-width="5" opacity=".85"/>
+      <path d="M783 0H1095" stroke="#d5fb63" class="second" stroke-width="5" opacity=".85"/>
+    </g>
+    <use href="#ok" x="471"/>
+    <use href="#ok" x="783"/>
+    <use href="#ok" x="1095"/>
+    
+  </g>
+  <circle class="found" cx="783" cy="338" r="31" stroke="#ff88b0" stroke-width="3.5" fill="none" opacity="0"/>
+  <circle class="resolved" cx="1095" cy="338" r="29" stroke="#d5fb63" stroke-width="3.5" fill="none" opacity="0"/>
+  <path d="M46 467H1234" stroke="#b887a3" stroke-width="1.4" opacity=".65"/>
+  <g font-size="29" font-weight="bold">
+    <use href="#lost" transform="translate(65 517) scale(.78)"/>
+    <text x="100" y="527">Policy check failed <tspan fill="#ffabca" dx="9">·  exit 1</tspan></text>
+    <path d="M560 517H711M695 502L711 517L695 532" stroke="#f0c3d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <use href="#ok" transform="translate(911 517) scale(.88)"/>
+    <text x="946" y="527">Fix verified <tspan fill="#d5fb63" dx="9">·  exit 0</tspan></text>
+  </g>
+</svg>
