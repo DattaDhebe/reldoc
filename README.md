@@ -6,7 +6,7 @@
 
 [**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
 
-[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md) · [♡ Sponsor RelDoc](https://github.com/sponsors/DattaDhebe)
+[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md) · [♡ Sponsor RelDoc](https://github.com/sponsors/DattaDhebe) · [Brave Rewards](https://github.com/DattaDhebe#brave-rewards)
 
 ## Why use RelDoc?
 
@@ -176,4 +176,4 @@ Keep reproductions small and redistributable. Exclude private app builds, signin
 
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [MVP specification](docs/MVP.md) · [Datta Dhebe](https://github.com/DattaDhebe)
 
-**Sponsor RelDoc** · [Monthly](https://github.com/sponsors/DattaDhebe) · [One-time](https://github.com/sponsors/DattaDhebe?frequency=one-time)
+**Sponsor RelDoc** · [Monthly](https://github.com/sponsors/DattaDhebe) · [One-time](https://github.com/sponsors/DattaDhebe?frequency=one-time) · [Brave Rewards (BAT)](https://github.com/DattaDhebe#brave-rewards)
