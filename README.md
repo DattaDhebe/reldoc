@@ -1,59 +1,21 @@
-<h1 align="center" id="reldoc">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/reldoc-header-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/reldoc-header-light.svg">
-  <img width="100%" src="./assets/reldoc-header-dark.svg" alt="RelDoc · Android and Flutter release checks · Rust CLI and MCP server">
-</picture>
-</h1>
+<img src="./assets/reldoc.svg" width="100%" alt="RelDoc — Release checks for Android and Flutter. Compare APKs or app bundles and check what reaches each device.">
 
-<div align="center">
+**RelDoc compares two Android builds and verifies the fix in a third.** Use the local Rust CLI or an MCP client to find missing native libraries and check download sizes for each device profile.
 
-**Which devices could lose a working feature after this update?**
-
-Compare APKs or Android App Bundles locally. Find missing native libraries, check download budgets and verify a fix.
-
-**[Install RelDoc](#install-from-source)** · [See a release review](#what-a-review-tells-you) · [Inicio rápido en español](docs/es.md)
-
-[![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [CI setup](#use-in-ci) · [MIT license](LICENSE) · [Created by Datta Dhebe](https://github.com/DattaDhebe)
-
-</div>
-
-## `// START_HERE`
-
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <code>01 / CLI</code>
-      <h3><a href="#five-minute-offline-demo">Run the demo</a></h3>
-      Create three sample APKs and verify a fix offline. No phone required.
-    </td>
-    <td width="33%" valign="top">
-      <code>02 / BUILDS</code>
-      <h3><a href="#check-real-releases">Check a release</a></h3>
-      See which files each device gets from an Android or Flutter build.
-    </td>
-    <td width="33%" valign="top">
-      <code>03 / MCP</code>
-      <h3><a href="#connect-an-agent">Connect an agent</a></h3>
-      Ask Codex or VS Code what changed and which tests to run.
-    </td>
-  </tr>
-</table>
+[**Install RelDoc**](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md)
 
 ## What a review tells you
 
-**The bundle contains `libvoice.so`. Will every device get it?** In the [Android sample](examples/android), the APKs selected for the ARMv7 profile lose the library. The other three profiles still receive it.
+### Which device lost a library?
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/armv7-review-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/armv7-review-light.svg">
-  <img width="100%" src="./assets/armv7-review-dark.svg" alt="The ARMv7 Spanish profile receives libvoice.so from good.aab, loses it in broken.aab and gets it back in fixed.aab.">
-</picture>
+In the [Android example](docs/android.md), the estimated ARMv7 download shrank by **446 bytes**. The new bundle still contains `libvoice.so`, but the APKs selected for that device no longer include it.
 
-[Reproduce the review](docs/android.md) · [Inspect the device profile](examples/devices/armv7-es.json) · [Read the policy](examples/android/policy.json)
+<img src="./assets/device-review.svg" width="100%" alt="All four profiles receive libvoice.so in good.aab. Only ARMv7 Spanish loses it in broken.aab, so compare exits 1. The library returns in fixed.aab and verify exits 0.">
+
+`reldoc compare` flags **`NATIVE_MISSING`** for [`armv7-es`](examples/devices/armv7-es.json). After the developer restores the library and rebuilds, `reldoc verify` marks the finding **resolved**.
 
 <details>
-<summary>Compare all four device profiles and inspect the missing file</summary>
+<summary>Inspect the selected APKs and the result for each profile</summary>
 
 | Synthetic profile | Baseline | Candidate | Rebuilt fix |
 | --- | --- | --- | --- |
@@ -62,11 +24,21 @@ Compare APKs or Android App Bundles locally. Find missing native libraries, chec
 | ARMv7, Spanish | Present | **Missing** | Present |
 | x86-64, Japanese | Present | Present | Present |
 
-For `armv7-es`, RelDoc identifies the selected files `base-master.apk` and `base-armeabi_v7a.apk` and the missing path `lib/armeabi-v7a/libvoice.so`. The profiles are synthetic and do not measure market coverage.
+RelDoc checks `base-master.apk` and `base-armeabi_v7a.apk` for `lib/armeabi-v7a/libvoice.so`. The estimated download falls from 9,253 to 8,807 bytes. These four synthetic profiles demonstrate delivery behavior and do not measure market coverage.
+
+[Build the example](examples/android) · [Read the policy](examples/android/policy.json) · [Inspect the verification log](docs/evidence/windows-2026-12-27.txt)
 
 </details>
 
-RelDoc confirms that the rebuilt package restores the file. Test startup, native loading and playback on a device to check runtime behavior.
+Verification covers packaging. On a real app, test startup, native loading and playback on a device.
+
+### Which downloads grew?
+
+In a separate test, `growth.aab` adds a data table to the ARM64 build. Each ARM64 profile gains **66,396 bytes**. The other two downloads stay the same size.
+
+<img src="./assets/download-size.svg" width="100%" alt="Estimated downloads for the two ARM64 profiles grow from 5,729 to 72,125 bytes. ARMv7 stays at 9,253 bytes and x86-64 stays at 5,679 bytes.">
+
+A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by one byte and the check fails. [See the measurements](docs/evidence/windows-2026-12-27.txt) or [reproduce both tests](docs/android.md#read-the-evidence).
 
 ## Install from source
 
@@ -116,21 +88,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
 
 Use `--locale es-MX` for Spanish findings or `--format markdown` to generate a report. English is the fallback. Locale selection never changes the device specifications.
 
----
-
-## `// TOOLS`
+## Check real releases
 
 The Rust CLI and all eight [MCP tools](docs/mcp.md) use the same analysis. Read the results in the terminal or export JSON or Markdown.
-
-| Task | Start here | What to check |
-| --- | --- | --- |
-| Compare builds | [APK and AAB guide](docs/archive.md) | Which libraries, modules and files changed? |
-| Check delivery | [Android walkthrough](docs/android.md) | Which APKs does each device profile receive? |
-| Review download size | [Release policy](docs/policy.md) | Does estimated growth exceed the budget? |
-| Trace a change | [Gradle and Flutter evidence](docs/ownership.md) | Which dependency supplied the file? |
-| Verify a fix | [Three-build demo](#five-minute-offline-demo) | Which findings did the rebuild resolve? |
-
-## Check real releases
 
 - **APKs** — Compare standalone builds using `reldoc compare old.apk new.apk --devices examples/devices --policy policy.json`. Partial split installations need the original AAB.
 - **AABs** — Follow the [JDK 17 and bundletool 1.18.3 guide](docs/android.md) to build genuine bundles from source, inspect their manifests and select matched splits. Without `--devices` an AAB comparison covers the archive alone. A requested check with unavailable tools returns 2.
@@ -164,20 +124,12 @@ exit "$status"
 
 Inspect the [policy defaults, warning handling and verification states](docs/policy.md), [archive limits](docs/archive.md) and [versioned schemas](schemas/v1). Exact archive bytes, compressed entry changes and estimated device downloads answer different questions. A download budget compares the two upper bounds. Equality passes.
 
----
-
 ## Verify or contribute
+
+[![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 
 Run `node scripts/verify.mjs` from a provisioned checkout. The [verification guide](docs/verification.md) covers prerequisites, optional external fixtures, clean builds and results. [CI](.github/workflows/ci.yml) runs checks on Windows, Linux and macOS plus a separate Linux Android job.
 
 Keep reproductions small and redistributable. Exclude private app builds, signing material, user data and logs. RelDoc does not execute the inspected app or run its build scripts. Analysis uses no telemetry or upload.
 
-[Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma) · [Third-party notices](THIRD_PARTY.md) · [MVP specification](docs/MVP.md)
-
-<p align="center">
-  <a href="#install-from-source"><strong>Install RelDoc</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/DattaDhebe">Datta Dhebe</a>
-  &nbsp; · &nbsp;
-  <a href="LICENSE">MIT license</a>
-</p>
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY.md) · [MVP specification](docs/MVP.md) · [Datta Dhebe](https://github.com/DattaDhebe)
