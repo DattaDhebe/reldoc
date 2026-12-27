@@ -220,17 +220,37 @@ pub(super) fn required_aab(root: &Path) {
         cmd
     };
     with_rules(root, &[PROFILE]);
-    let input = json!({"baseline":"good.aab","candidate":"broken.aab","policy":"rules.json","devices":"armv7-es.json"});
+    let mut input = json!({"baseline":"good.aab","candidate":"broken.aab","policy":"rules.json","devices":"armv7-es.json"});
     let mut unavailable = Client::start(root, missing());
     let report = compare_wire(&mut unavailable, root, missing(), &input, 2);
     gap(&report["comparison"], PROFILE);
     unavailable.finish();
+    // ARM64 makes this profile eligible. The pinned bundletool rejects the
+    // unknown first ABI during extract-apks, while ARMv7 still gets real splits.
+    fs::create_dir(root.join("devices")).unwrap();
+    fs::copy(
+        root.join("armv7-es.json"),
+        root.join("devices/armv7-es.json"),
+    )
+    .unwrap();
+    let tablet = json!({
+        "supportedAbis":["custom-device","arm64-v8a"], "supportedLocales":["ar"],
+        "screenDensity":420,"sdkVersion":34
+    });
+    fs::write(root.join("devices/tablet.json"), tablet.to_string()).unwrap();
+    input["devices"] = json!("devices");
     with_rules(root, &[PROFILE, "tablet"]);
     let mut client = Client::connect(root);
     client.response_timeout = Duration::from_secs(610);
     let report = compare_wire(&mut client, root, Command::new(BIN), &input, 2);
     let c = &report["comparison"];
     gap(c, "tablet");
+    let rejected = &c["devices"][1];
+    assert_eq!(rejected["profile"], "tablet");
+    assert_eq!(rejected["sdk_version"], 34);
+    assert_eq!(rejected["candidate"]["tool_version"], "1.18.3");
+    assert_eq!(rejected["candidate"]["status"], "unknown");
+    assert_eq!(rejected["candidate"]["splits"], json!([]));
     assert!(
         c["findings"]
             .as_array()
