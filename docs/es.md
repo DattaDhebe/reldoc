@@ -2,7 +2,7 @@
 
 **¿Qué dispositivos podrían perder una función después de la actualización?** RelDoc compara dos versiones de una aplicación Android o Flutter y comprueba si una tercera versión corrige el problema. Puedes revisar los archivos localmente sin teléfono, cuenta ni conexión a internet una vez instaladas las herramientas.
 
-[**Resolver el reto de RelDoc →**](https://dattadhebe.github.io/reldoc/challenge/?lang=es) Identifica el dispositivo afectado, verifica la corrección y ajusta el límite de descarga.
+[**Resolver el reto de RelDoc →**](https://dattadhebe.github.io/reldoc/challenge/?lang=es) Identifica el dispositivo afectado, verifica la corrección y ajusta el límite de descarga. Al completar los tres pasos puedes descargar una tarjeta PNG o copiar el resultado y el enlace sin revelar las respuestas.
 
 [**Probar la demo en el navegador →**](https://dattadhebe.github.io/reldoc/?lang=es) Localiza una biblioteca ausente, verifica la corrección y cambia el límite de descarga sin instalar nada ni subir archivos.
 
@@ -83,6 +83,8 @@ La opción `--locale` elige el idioma de los mensajes. Los idiomas y las arquite
 Los identificadores, los nombres de los campos JSON, las unidades en bytes y los códigos de salida son estables. La ayuda de la línea de comandos, los estados técnicos y algunos diagnósticos están en inglés. Consulta la [política](policy.md), los [ejemplos de MCP](mcp.md) y la [guía de incidencias](troubleshooting.md).
 
 Si se desconoce la entrega de una biblioteca solicitada, incluso si es opcional, el análisis queda incompleto y devuelve 2. La pérdida confirmada de una biblioteca opcional genera una advertencia. Consulta los [resultados y límites de la evaluación](benchmark.md).
+
+¿Quieres contribuir por primera vez? [Explica en español cómo cambia el resultado con un byte menos](https://github.com/DattaDhebe/reldoc/issues/1). Solo necesitas revisar los datos publicados.
 
 ## Añadir un idioma
 

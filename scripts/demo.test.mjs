@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { profiles, review, exportDemo, cli, measures, requiredLimit } from '../docs/demo/model.js'
 import { check } from '../docs/challenge/check.js'
+import { completion } from '../docs/challenge/card.js'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 const log = read('docs/evidence/windows-2026-12-27.txt').split(/\r?\n/)
@@ -102,6 +103,19 @@ test('challenge accepts only the affected profile and a packaging-only conclusio
   assert.equal(check('verify', 'blocked'), 'oldBuild')
   assert.equal(check('verify', ''), 'select')
   assert.equal(check('verify', 'delivery'), 'correct')
+})
+
+test('completion cards link to a fresh localized challenge without revealing answers', () => {
+  const url = 'https://dattadhebe.github.io/reldoc/challenge/'
+  for (const spanish of [false, true]) {
+    const card = completion(spanish)
+    assert.equal(card.url, spanish ? url + '?lang=es' : url)
+    assert.equal(card.result, spanish ? '3 de 3 resueltos' : '3 of 3 solved')
+    assert.equal(card.title, spanish ? 'Reto de lanzamiento' : 'Release challenge')
+    assert.ok(card.message.startsWith(spanish ? 'He resuelto' : 'I solved'))
+    assert.ok(card.message.endsWith('\n' + card.url))
+    assert.doesNotMatch(card.message, /armv7|libvoice|66[., ]?396|playback|reproducción/i)
+  }
 })
 
 test('challenge separates invalid answers, overly strict budgets and passing limits with slack', () => {

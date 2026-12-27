@@ -2,7 +2,9 @@
 
 **Catch Android and Flutter packaging regressions before you ship.** RelDoc compares a known-good release with a candidate, shows which devices are affected and verifies the fix in a third build.
 
-[**Try the RelDoc challenge →**](https://dattadhebe.github.io/reldoc/challenge/) Find the affected device, check the fix and set the tightest passing size limit.
+**Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es)
+
+Find the affected device, verify the fix and set the smallest passing download limit. Finish all three steps to save a PNG or copy your result and a link to the challenge. Both leave the answers out.
 
 [**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
 
@@ -187,6 +189,8 @@ exit "$status"
 Inspect the [policy defaults, warning handling and verification states](docs/policy.md), [archive limits](docs/archive.md) and [versioned schemas](schemas/v1). Exact archive bytes, compressed entry changes and estimated device downloads answer different questions. A download budget compares the two upper bounds. Equality passes.
 
 ## Verify or contribute
+
+**First contribution** · [Explain the one-byte limit in Spanish](https://github.com/DattaDhebe/reldoc/issues/1) using the recorded build results. No Android setup needed. [See the project roadmap](https://github.com/DattaDhebe/DattaDhebe/blob/main/ROADMAP.md).
 
 [![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 

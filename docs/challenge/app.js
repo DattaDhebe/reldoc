@@ -1,5 +1,6 @@
 import { review, defaultLimit, measures, requiredLimit } from '../demo/model.js'
 import { check } from './check.js'
+import { completion, drawCard } from './card.js'
 
 const $ = id => document.getElementById(id)
 const steps = ['inspect', 'verify', 'budget']
@@ -122,13 +123,51 @@ function size () {
 }
 
 function complete () {
+  const card = completion(spanish)
   $('exhibit').innerHTML = heading(tr('Your release review', 'Tu revisión')) +
+    '<canvas id="card" width="1200" height="630" role="img" hidden></canvas>' +
     [tr('ARMv7 lost libvoice.so', 'ARMv7 perdió libvoice.so'), tr('The rebuild restored the file', 'La nueva compilación restauró el archivo'),
       tr('Minimum growth limit', 'Límite mínimo') + ' · ' + fmt(requiredLimit) + ' B'].map(text =>
       `<div class="summary-line"><span>${text}</span><b>✓</b></div>`).join('')
-  $('question').textContent = tr('3 of 3 solved', '3 de 3 resueltos')
+  $('question').textContent = card.result
   $('ask').textContent = tr('You caught the missing library, checked the fix and set the exact budget. Next, test loading and playback on a real device before shipping.', 'Detectaste la biblioteca ausente, verificaste la corrección y fijaste el límite exacto. Prueba la carga y la reproducción en un dispositivo real antes de publicar.')
-  $('controls').replaceChildren()
+  $('controls').innerHTML = `<div class="share">
+    <button type="button" id="downloadCard" hidden>${tr('Download PNG', 'Descargar PNG')}</button>
+    <button type="button" id="copyResult">${tr('Copy result and link', 'Copiar resultado y enlace')}</button>
+  </div>
+  <p id="shareNotice" role="status"></p>
+  <p id="shareText" hidden></p>`
+  const notice = $('shareNotice')
+  const fallback = $('shareText')
+  $('copyResult').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(card.message)
+      fallback.hidden = true
+      notice.textContent = tr('Copied. No answers included.', 'Copiado sin las respuestas.')
+    } catch {
+      notice.textContent = tr('Copy this text to share your result.', 'Copia el texto para compartir tu resultado.')
+      fallback.textContent = card.message
+      fallback.hidden = false
+      if (fallback.isConnected) window.getSelection()?.selectAllChildren(fallback)
+    }
+  })
+
+  const canvas = $('card')
+  const ctx = canvas.getContext('2d')
+  if (!ctx?.roundRect) return
+  drawCard(ctx, card)
+  canvas.setAttribute('aria-label', `RelDoc · Android · ${card.title} · ${card.result} · ${card.url}`)
+  canvas.hidden = $('downloadCard').hidden = false
+  $('downloadCard').addEventListener('click', () => {
+    try {
+      const link = document.createElement('a')
+      link.href = canvas.toDataURL('image/png')
+      link.download = tr('reldoc-challenge.png', 'reto-reldoc.png')
+      link.click()
+    } catch {
+      notice.textContent = tr('PNG unavailable. Copy the result instead.', 'PNG no disponible. Copia el resultado.')
+    }
+  })
 }
 
 function feedback () {
