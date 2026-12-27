@@ -42,6 +42,8 @@ The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and
 
 ## Acceptance evidence
 
+The [Windows verification log](evidence/windows-2026-12-27.txt) records 31 passing tests, the four AAB hashes, measurements and CLI/MCP results. The clean source checkout and a separate empty build directory under `target/repro` produced the same release executable SHA-256 of `57eaa0ed25a7bbde3175f42d7872e13dcd691462d0714ae2365b6507010cfa4d`. Installation, demo and removal were checked with a temporary Cargo installation prefix. The GitHub Actions workflow passed actionlint 1.7.12.
+
 The following observations come from Windows x86-64 GNU runs on 2026-12-27 with Rust and Cargo 1.101.0, Node 24.22.3, the official rmcp 3.17.0 SDK, Temurin 17.0.21.1+2, bundletool 1.18.3 and Gradle 8.14.3. The [test sources](../tests) assert the results against the compiled executable.
 
 | Case | Observed result | Reproduction |
