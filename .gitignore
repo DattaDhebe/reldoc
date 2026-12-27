@@ -12,6 +12,8 @@
 *.jks
 *.keystore
 *.p12
+# Deliberately public, original RelDoc signing fixture for local size measurements.
+!/examples/android/public-test-only.p12
 *.pem
 *.key
 local.properties

@@ -1,0 +1,28 @@
+{
+  "NATIVE_MISSING": {
+    "playback": "Start audio playback, pause and resume. Verify sound output.",
+    "message": "Required native library missing",
+    "next_step": "Restore the file in this module and check ABI filters and packaging exclusions.",
+    "test": "Install the release on this ABI, start the app and exercise the feature that loads the library."
+  },
+  "NATIVE_OPTIONAL": {
+    "message": "Optional library removed",
+    "next_step": "Confirm the feature has a fallback on this ABI.",
+    "test": "Run the affected feature without the optional library and check the fallback."
+  },
+  "SUPPORT_LOST": {
+    "message": "Previously supported profile lost",
+    "next_step": "Review the minimum SDK and native architecture filters.",
+    "test": "Install the update on this profile and verify cold startup and saved data."
+  },
+  "DOWNLOAD_GROWTH": {
+    "message": "Download growth exceeds the budget",
+    "next_step": "Review the largest entry deltas and remove unnecessary data, then measure again.",
+    "test": "Repeat the device-specific download measurement and check a fresh install."
+  },
+  "EVIDENCE_MISSING": {
+    "message": "Required evidence unavailable",
+    "next_step": "Check the local tool configuration, module delivery conditions and device profile.",
+    "test": "Repeat the check with complete delivery evidence for this profile."
+  }
+}

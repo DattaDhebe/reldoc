@@ -1,0 +1,48 @@
+// Apply only inside a trusted build. RelDoc itself never invokes Gradle.
+import groovy.json.JsonOutput
+import java.nio.file.Files
+import java.security.MessageDigest
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+def fileDigest = { File file ->
+    def digest = MessageDigest.getInstance("SHA-256")
+    file.withInputStream { input ->
+        byte[] buffer = new byte[65536]
+        int count
+        while ((count = input.read(buffer)) != -1) {
+            digest.update(buffer, 0, count)
+        }
+    }
+    digest.digest().encodeHex().toString()
+}
+
+def app = providers.gradleProperty('reldocApp')
+def configName = providers.gradleProperty('reldocClasspath').orElse('releaseRuntimeClasspath')
+def moduleName = providers.gradleProperty('reldocModule').orElse('base')
+def buildFolder = layout.buildDirectory.dir('reldoc')
+def projectFolder = layout.projectDirectory
+def classpaths = configurations
+tasks.register('exportRelDoc') {
+    def resolved = classpaths.named(configName.get()).flatMap { it.incoming.artifacts.resolvedArtifacts }
+    doLast {
+        File artifact = projectFolder.file(app.get()).asFile
+        def components = resolved.get()
+            .findAll { it.id.componentIdentifier instanceof ModuleComponentIdentifier && it.file.name.endsWith('.aar') }
+            .sort { it.id.displayName }
+        if (components.size() > 512) throw new GradleException('Too many AARs for this example')
+        File output = buildFolder.get().asFile
+        Files.createDirectories(output.parentFile.toPath())
+        Files.createDirectory(output.toPath())
+        def report = [schema_version: 1, artifact_sha256: fileDigest(artifact),
+                      module: moduleName.get(), components: []]
+        components.eachWithIndex { result, number ->
+            def id = result.id.componentIdentifier
+            File aar = new File(output, number + '.aar')
+            Files.copy(result.file.toPath(), aar.toPath())
+            report.components << [component: id.group + ':' + id.module, version: id.version,
+                                  file: aar.name, aar_sha256: fileDigest(aar)]
+        }
+        new File(output, 'report.json').setText(JsonOutput.toJson(report), 'UTF-8')
+        logger.lifecycle("Exported ${components.size()} resolved Android libraries to build/reldoc")
+    }
+}

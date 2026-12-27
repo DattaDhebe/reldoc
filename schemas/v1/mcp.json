@@ -1,0 +1,2151 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compare release coverage, archive growth and findings. Page by finding.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "compare_builds",
+      "outputSchema": {
+        "$defs": {
+          "Finding": {
+            "properties": {
+              "abi": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "string"
+              },
+              "candidate": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "test": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "severity",
+              "profile",
+              "module",
+              "abi",
+              "path",
+              "baseline",
+              "candidate",
+              "message",
+              "evidence",
+              "next_step",
+              "test"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Finding"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Review profile support and selected APK evidence. Supply devices for AAB delivery.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "check_device_compatibility",
+      "outputSchema": {
+        "$defs": {
+          "DeviceResult": {
+            "properties": {
+              "baseline": {
+                "$ref": "#/$defs/Observation"
+              },
+              "budget": {
+                "type": "string"
+              },
+              "candidate": {
+                "$ref": "#/$defs/Observation"
+              },
+              "download_delta": {
+                "format": "int64",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "max_download_growth_bytes": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "profile": {
+                "type": "string"
+              },
+              "screen_density": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sdk_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "supported_abis": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "supported_locales": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "profile",
+              "supported_abis",
+              "supported_locales",
+              "baseline",
+              "candidate",
+              "budget"
+            ],
+            "type": "object"
+          },
+          "Observation": {
+            "properties": {
+              "abi": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "download": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Range"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "modules": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "splits": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "status": {
+                "type": "string"
+              },
+              "tool_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unknown_modules": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "status",
+              "modules",
+              "unknown_modules",
+              "splits"
+            ],
+            "type": "object"
+          },
+          "Range": {
+            "properties": {
+              "max": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "min": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/DeviceResult"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Check required and optional native libraries by profile, ABI and module.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "check_native_libraries",
+      "outputSchema": {
+        "$defs": {
+          "Library": {
+            "properties": {
+              "abi": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "string"
+              },
+              "candidate": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "profile",
+              "module",
+              "abi",
+              "path",
+              "required",
+              "baseline",
+              "candidate",
+              "evidence"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Library"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Review device download ranges and budgets, then archive categories and largest entry changes in bytes.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "explain_size_growth",
+      "outputSchema": {
+        "$defs": {
+          "Category": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "compressed_delta": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "uncompressed_delta": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "category",
+              "compressed_delta",
+              "uncompressed_delta"
+            ],
+            "type": "object"
+          },
+          "Delta": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "compressed_delta": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "path": {
+                "type": "string"
+              },
+              "uncompressed_delta": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "category",
+              "compressed_delta",
+              "uncompressed_delta"
+            ],
+            "type": "object"
+          },
+          "DeviceResult": {
+            "properties": {
+              "baseline": {
+                "$ref": "#/$defs/Observation"
+              },
+              "budget": {
+                "type": "string"
+              },
+              "candidate": {
+                "$ref": "#/$defs/Observation"
+              },
+              "download_delta": {
+                "format": "int64",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "max_download_growth_bytes": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "profile": {
+                "type": "string"
+              },
+              "screen_density": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sdk_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "supported_abis": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "supported_locales": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "profile",
+              "supported_abis",
+              "supported_locales",
+              "baseline",
+              "candidate",
+              "budget"
+            ],
+            "type": "object"
+          },
+          "Observation": {
+            "properties": {
+              "abi": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "download": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Range"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "modules": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "splits": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "status": {
+                "type": "string"
+              },
+              "tool_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unknown_modules": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "status",
+              "modules",
+              "unknown_modules",
+              "splits"
+            ],
+            "type": "object"
+          },
+          "Range": {
+            "properties": {
+              "max": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "min": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "type": "object"
+          },
+          "SizeItem": {
+            "oneOf": [
+              {
+                "properties": {
+                  "kind": {
+                    "const": "device",
+                    "type": "string"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/DeviceResult"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "category",
+                    "type": "string"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Category"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "entry",
+                    "type": "string"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Delta"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/SizeItem"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Trace changed files to verified build evidence or unresolved ownership candidates.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "trace_dependency_change",
+      "outputSchema": {
+        "$defs": {
+          "Attribution": {
+            "properties": {
+              "artifact_sha256": {
+                "type": "string"
+              },
+              "build": {
+                "type": "string"
+              },
+              "candidates": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "component": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry_sha256": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "build",
+              "status",
+              "candidates",
+              "artifact_sha256",
+              "entry_sha256"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Attribution"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Get one targeted regression test per finding.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "suggest_regression_tests",
+      "outputSchema": {
+        "$defs": {
+          "Regression": {
+            "properties": {
+              "abi": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              },
+              "test": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "profile",
+              "module",
+              "abi",
+              "path",
+              "test"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Regression"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Check a rebuilt fix for resolved, persistent, new or unverified findings.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fix": {
+            "description": "Rebuilt fix relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 25,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate",
+          "fix"
+        ],
+        "type": "object"
+      },
+      "name": "verify_fix",
+      "outputSchema": {
+        "$defs": {
+          "Finding": {
+            "properties": {
+              "abi": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "string"
+              },
+              "candidate": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "test": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "severity",
+              "profile",
+              "module",
+              "abi",
+              "path",
+              "baseline",
+              "candidate",
+              "message",
+              "evidence",
+              "next_step",
+              "test"
+            ],
+            "type": "object"
+          },
+          "Resolution": {
+            "properties": {
+              "finding": {
+                "$ref": "#/$defs/Finding"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "finding"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Resolution"
+            },
+            "type": "array"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return a JSON or Markdown report in memory. Concatenate text by next_offset. Report offsets and limits are UTF-8 bytes.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "description": "Known-good APK or AAB relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "candidate": {
+            "description": "Candidate of the same kind relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "deny_warnings": {
+            "default": false,
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Device profile JSON file or directory relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "fix": {
+            "description": "Rebuilt fix relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "flutter": {
+            "default": false,
+            "description": "Require the Flutter release libraries",
+            "type": "boolean"
+          },
+          "format": {
+            "default": "json",
+            "enum": [
+              "json",
+              "markdown"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "default": 8192,
+            "maximum": 8192,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at zero, then pass next_offset",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ownership": {
+            "description": "Build evidence map JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "policy": {
+            "description": "Versioned policy JSON relative to --root",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "generate_release_report",
+      "outputSchema": {
+        "$defs": {
+          "Format": {
+            "enum": [
+              "json",
+              "markdown"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "archive_delta": {
+            "description": "Candidate archive length minus baseline archive length in bytes.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "device_profiles_requested": {
+            "description": "False means the rows are archive-only ABI checks.",
+            "type": "boolean"
+          },
+          "error_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "exit_code": {
+            "description": "0 pass, 1 confirmed policy failure, 2 incomplete evidence.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "finding_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "first_error": {
+            "description": "Retrieve generate_release_report for all evidence gaps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "$ref": "#/$defs/Format"
+          },
+          "library_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "next_offset": {
+            "description": "Repeat with offset set to this value. Null marks the final page.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "description": "UTF-8 fragment. Concatenate in offset order. Discard pages if sha256 changes.",
+            "type": "string"
+          },
+          "total": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "exit_code",
+          "status",
+          "locale",
+          "simulated",
+          "device_profiles_requested",
+          "archive_delta",
+          "profile_count",
+          "library_count",
+          "finding_count",
+          "error_count",
+          "offset",
+          "total",
+          "format",
+          "text",
+          "sha256"
+        ],
+        "title": "ReportPage",
+        "type": "object"
+      }
+    }
+  ]
+}

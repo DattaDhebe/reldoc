@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "Identity": {
+      "properties": {
+        "abis": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "min_sdk": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "modules": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "package": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "simulated": {
+          "type": "boolean"
+        },
+        "target_sdk": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unknown_modules": {
+          "description": "Subset of modules whose initial delivery cannot be established.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version_code": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "version_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "package",
+        "version_code",
+        "min_sdk",
+        "target_sdk",
+        "modules",
+        "unknown_modules",
+        "abis",
+        "kind",
+        "simulated",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "identity": {
+      "$ref": "#/$defs/Identity"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "identity"
+  ],
+  "title": "Inspection",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "libraries": [
+    {
+      "module": "base",
+      "name": "libvoice.so",
+      "abis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+      "required": true
+    }
+  ]
+}

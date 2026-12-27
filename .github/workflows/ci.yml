@@ -1,0 +1,72 @@
+name: RelDoc
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  portable:
+    name: Offline checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Provision pinned Rust and locked dependencies
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+          cargo fetch --locked
+      - run: node scripts/verify.mjs --offline
+
+  android:
+    name: Required Android delivery (B, E, H, L)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RELDOC_BUNDLETOOL: ${{ github.workspace }}/.reldoc/bundletool.jar
+      RELDOC_JAVA: ${{ github.workspace }}/.reldoc/java/bin/java
+      RELDOC_SAMPLE_DIR: ${{ github.workspace }}/.reldoc/sample
+      RELDOC_FLUTTER_APK: ${{ github.workspace }}/.reldoc/localsend.apk
+      RELDOC_GRADLE: ${{ github.workspace }}/.reldoc/gradle-8.14.3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Provision Rust, Android standard libraries, Temurin and bundletool
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo fetch --locked
+          mkdir -p .reldoc/java
+          curl -fsSL --retry 3 https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz -o .reldoc/jdk.tar.gz
+          echo "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4  .reldoc/jdk.tar.gz" | sha256sum -c -
+          tar xzf .reldoc/jdk.tar.gz --strip-components=1 -C .reldoc/java
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$RELDOC_BUNDLETOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RELDOC_BUNDLETOOL" | sha256sum -c -
+          "$RELDOC_JAVA" -version
+      - name: Build real bundles twice and verify device delivery
+        run: cargo test --locked --offline --test android -- --ignored --nocapture
+      - name: Compare genuine device splits through MCP and CLI
+        run: |
+          "$RELDOC_JAVA" -cp "$RELDOC_BUNDLETOOL" examples/android/Build.java
+          cargo test --locked --offline --test mcp j_l_real_bundletool_over_stdio -- --ignored --nocapture
+      - name: Verify the Flutter preset against a real open-source APK
+        run: |
+          curl -fsSL --retry 3 https://github.com/localsend/localsend/releases/download/v1.17.0/LocalSend-1.17.0-android-arm64v8.apk -o "$RELDOC_FLUTTER_APK"
+          echo "2c7f5fd4872da25115bb8e5e62f92de94dda47b0f249ff387ac667b13871dc3e  $RELDOC_FLUTTER_APK" | sha256sum -c -
+          cargo test --locked --offline --test flutter -- --ignored --nocapture
+      - name: Resolve a real Gradle component and verify its shipped bytes
+        run: |
+          curl -fsSL --retry 3 https://downloads.gradle.org/distributions/gradle-8.14.3-bin.zip -o .reldoc/gradle.zip
+          echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  .reldoc/gradle.zip" | sha256sum -c -
+          unzip -q .reldoc/gradle.zip -d .reldoc
+          cargo test --locked --offline --test ownership real_gradle -- --ignored --nocapture

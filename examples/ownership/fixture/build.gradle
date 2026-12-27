@@ -1,0 +1,33 @@
+// A real offline Gradle resolution with an original simulated native payload.
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+plugins { id 'base' }
+
+def localRepo = layout.buildDirectory.dir('repo')
+repositories { flatDir { dirs localRepo.get().asFile } }
+configurations { releaseRuntimeClasspath }
+dependencies { releaseRuntimeClasspath 'org.example:voice:1.2.3@aar' }
+
+tasks.register('makeFixture') {
+    def aar = localRepo.map { it.file('voice-1.2.3.aar') }
+    outputs.file(aar)
+    doLast {
+        def entries = [
+            'AndroidManifest.xml': '<manifest package="org.example.voice" />',
+            'jni/armeabi-v7a/libvoice.so': 'simulated armeabi-v7a libvoice.so\n'
+        ]
+        new ZipOutputStream(aar.get().asFile.newOutputStream()).withCloseable { zip ->
+            entries.each { name, value ->
+                def entry = new ZipEntry(name)
+                entry.timeLocal = java.time.LocalDateTime.of(2000,1,1,0,0)
+                zip.putNextEntry(entry)
+                zip.write(value.getBytes('UTF-8'))
+                zip.closeEntry()
+            }
+        }
+    }
+}
+
+apply from: '../export.gradle'
+tasks.named('exportRelDoc') { dependsOn 'makeFixture' }

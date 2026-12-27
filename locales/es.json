@@ -1,0 +1,28 @@
+{
+  "NATIVE_MISSING": {
+    "playback": "Inicia la reproducción de audio, pausa y reanuda. Comprueba que se oye el sonido.",
+    "message": "Falta una biblioteca nativa obligatoria",
+    "next_step": "Restaura el archivo en este módulo y revisa los filtros de ABI y las exclusiones de empaquetado.",
+    "test": "Instala la versión en esta ABI, inicia la aplicación y prueba la función que carga la biblioteca."
+  },
+  "NATIVE_OPTIONAL": {
+    "message": "Se eliminó una biblioteca opcional",
+    "next_step": "Confirma que la función tenga una alternativa en esta ABI.",
+    "test": "Prueba la función sin la biblioteca opcional y comprueba la alternativa."
+  },
+  "SUPPORT_LOST": {
+    "message": "Se perdió la compatibilidad con un perfil",
+    "next_step": "Revisa el SDK mínimo y los filtros de arquitecturas nativas.",
+    "test": "Instala la actualización en este perfil y comprueba el arranque en frío y los datos guardados."
+  },
+  "DOWNLOAD_GROWTH": {
+    "message": "El aumento de la descarga supera el límite",
+    "next_step": "Revisa los mayores cambios de tamaño, elimina datos innecesarios y vuelve a medir.",
+    "test": "Repite la medición de descarga para el dispositivo y comprueba una instalación nueva."
+  },
+  "EVIDENCE_MISSING": {
+    "message": "Faltan pruebas necesarias",
+    "next_step": "Comprueba la configuración de las herramientas locales, las condiciones de entrega y el perfil.",
+    "test": "Repite la comprobación con pruebas completas de entrega para este perfil."
+  }
+}

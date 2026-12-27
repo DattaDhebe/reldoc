@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "exit_code": 1,
+  "locale": "en",
+  "baseline": {
+    "package": "org.example.reldoc",
+    "version_code": 1,
+    "version_name": "1.0",
+    "min_sdk": 23,
+    "target_sdk": 35,
+    "modules": [
+      "base"
+    ],
+    "unknown_modules": [],
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "kind": "apk",
+    "variant": "release",
+    "simulated": true,
+    "bytes": 2288,
+    "sha256": "7d2ec8c0e78ee568793e069ef3a6807d2990ecfbcf8019e2f6c9e7cf21e8c8ed"
+  },
+  "candidate": {
+    "package": "org.example.reldoc",
+    "version_code": 2,
+    "version_name": "2.0",
+    "min_sdk": 23,
+    "target_sdk": 35,
+    "modules": [
+      "base"
+    ],
+    "unknown_modules": [],
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "kind": "apk",
+    "variant": "release",
+    "simulated": true,
+    "bytes": 2124,
+    "sha256": "39dc3cc17db9ef89a7ded2643083c54e5b69287bbc256a284c42f7b5b80b54fc"
+  },
+  "fix": null,
+  "comparison": {
+    "findings": [
+      {
+        "id": "NATIVE_MISSING",
+        "severity": "error",
+        "profile": "armeabi-v7a",
+        "module": "base",
+        "abi": "armeabi-v7a",
+        "path": "lib/armeabi-v7a/libvoice.so",
+        "baseline": "present",
+        "candidate": "missing",
+        "message": "Required native library missing",
+        "evidence": "base / lib/armeabi-v7a/libvoice.so | standalone.apk",
+        "next_step": "Restore the file in this module and check ABI filters and packaging exclusions.",
+        "test": "armeabi-v7a / base / lib/armeabi-v7a/libvoice.so — Start audio playback, pause and resume. Verify sound output."
+      }
+    ],
+    "devices": [
+      {
+        "profile": "arm64-v8a",
+        "sdk_version": null,
+        "screen_density": null,
+        "supported_abis": [
+          "arm64-v8a"
+        ],
+        "supported_locales": [],
+        "baseline": {
+          "status": "archive_only",
+          "abi": "arm64-v8a",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "candidate": {
+          "status": "archive_only",
+          "abi": "arm64-v8a",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "download_delta": null,
+        "max_download_growth_bytes": null,
+        "budget": "not_configured"
+      },
+      {
+        "profile": "armeabi-v7a",
+        "sdk_version": null,
+        "screen_density": null,
+        "supported_abis": [
+          "armeabi-v7a"
+        ],
+        "supported_locales": [],
+        "baseline": {
+          "status": "archive_only",
+          "abi": "armeabi-v7a",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "candidate": {
+          "status": "archive_only",
+          "abi": "armeabi-v7a",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "download_delta": null,
+        "max_download_growth_bytes": null,
+        "budget": "not_configured"
+      },
+      {
+        "profile": "x86_64",
+        "sdk_version": null,
+        "screen_density": null,
+        "supported_abis": [
+          "x86_64"
+        ],
+        "supported_locales": [],
+        "baseline": {
+          "status": "archive_only",
+          "abi": "x86_64",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "candidate": {
+          "status": "archive_only",
+          "abi": "x86_64",
+          "modules": [
+            "base"
+          ],
+          "unknown_modules": [],
+          "splits": [
+            "standalone.apk"
+          ],
+          "download": null,
+          "tool_version": null,
+          "reason": null
+        },
+        "download_delta": null,
+        "max_download_growth_bytes": null,
+        "budget": "not_configured"
+      }
+    ],
+    "libraries": [
+      {
+        "profile": "arm64-v8a",
+        "module": "base",
+        "abi": "arm64-v8a",
+        "path": "lib/arm64-v8a/libvoice.so",
+        "required": true,
+        "baseline": "present",
+        "candidate": "present",
+        "evidence": "base / lib/arm64-v8a/libvoice.so | standalone.apk"
+      },
+      {
+        "profile": "armeabi-v7a",
+        "module": "base",
+        "abi": "armeabi-v7a",
+        "path": "lib/armeabi-v7a/libvoice.so",
+        "required": true,
+        "baseline": "present",
+        "candidate": "missing",
+        "evidence": "base / lib/armeabi-v7a/libvoice.so | standalone.apk"
+      },
+      {
+        "profile": "x86_64",
+        "module": "base",
+        "abi": "x86_64",
+        "path": "lib/x86_64/libvoice.so",
+        "required": true,
+        "baseline": "present",
+        "candidate": "present",
+        "evidence": "base / lib/x86_64/libvoice.so | standalone.apk"
+      }
+    ],
+    "sizes": {
+      "archive_delta": -164,
+      "categories": [
+        {
+          "category": "native",
+          "compressed_delta": -34,
+          "uncompressed_delta": -34
+        },
+        {
+          "category": "dex",
+          "compressed_delta": 0,
+          "uncompressed_delta": 0
+        },
+        {
+          "category": "resources",
+          "compressed_delta": 0,
+          "uncompressed_delta": 0
+        },
+        {
+          "category": "assets",
+          "compressed_delta": 0,
+          "uncompressed_delta": 0
+        },
+        {
+          "category": "other",
+          "compressed_delta": 0,
+          "uncompressed_delta": 0
+        }
+      ],
+      "entries": [
+        {
+          "path": "lib/armeabi-v7a/libvoice.so",
+          "category": "native",
+          "compressed_delta": -34,
+          "uncompressed_delta": -34
+        }
+      ]
+    },
+    "ownership": [
+      {
+        "path": "AndroidManifest.xml",
+        "build": "candidate",
+        "status": "unknown",
+        "component": null,
+        "version": null,
+        "candidates": [],
+        "artifact_sha256": "39dc3cc17db9ef89a7ded2643083c54e5b69287bbc256a284c42f7b5b80b54fc",
+        "entry_sha256": "7b8da16c17b3146754709715d112870511b0279076ac8acb4fbb35b6f2413aa4"
+      },
+      {
+        "path": "lib/armeabi-v7a/libvoice.so",
+        "build": "baseline",
+        "status": "unknown",
+        "component": null,
+        "version": null,
+        "candidates": [],
+        "artifact_sha256": "7d2ec8c0e78ee568793e069ef3a6807d2990ecfbcf8019e2f6c9e7cf21e8c8ed",
+        "entry_sha256": "bc0427ee0f9a54a3d8d9f6b684f9206e031028f406ffcd09bcd6dd11cb19189b"
+      }
+    ],
+    "errors": []
+  },
+  "verification": null,
+  "deny_warnings": false
+}
