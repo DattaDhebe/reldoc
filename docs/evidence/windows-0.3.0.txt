@@ -1,0 +1,154 @@
+RelDoc 0.3.0 | Windows x86_64-pc-windows-gnu | 2026-12-28
+Benchmark source 9d84a1f9c264a829435fb2bc1172cb041715ccb5
+Node v24.22.3, Temurin 17.0.21.1+2, bundletool 1.18.3, Gradle 8.14.3
+Selected output. Local paths and temporary directories omitted.
+The first sandboxed Android build-apks run failed. The rerun below used the same pinned tools outside that sandbox.
+
+> node scripts/verify.mjs
+> rustc -vV
+host: x86_64-pc-windows-gnu
+release: 1.101.0
+LLVM version: 23.1.8
+> cargo fmt --all -- --check
+> cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+> cargo test --locked --workspace --all-features
+test delivery::tests::java_version_is_checked_independently_of_bundletool ... ok
+test delivery::tests::size_ranges_must_be_machine_readable_and_unambiguous ... ok
+test engine::e_growth_uses_upper_bounds_and_allows_equality ... ok
+test delivery::tests::signing_fixture_must_match_before_staging ... ok
+test engine::tests::a_partial_selection_or_missing_estimate_never_passes ... ok
+test engine::tests::required_device_with_failed_selection_preserves_another_devices_missing_file ... ok
+test engine::tests::install_time_abi_and_unsupported_build_failures_are_distinct ... ok
+test engine::tests::required_unsupported_profile_needs_confirmed_rebuild_support ... ok
+test archive::tests::split_metadata_and_variant_declarations ... ok
+test archive::tests::protobuf_bundle_preserves_qualified_module_delivery ... ok
+test mcp::views::tests::report_windows_do_not_split_utf8 ... ok
+test messages::catalog_keys_cover_english_rules ... ok
+test input::tests::unavailable_required_file_does_not_hide_other_profiles ... ok
+test archive::tests::binary_xml_and_distinct_size_categories ... ok
+test mcp::inputs::a_locked_required_device_does_not_hide_a_readable_peer ... ok
+test archive::tests::zip_limit_checks_run_before_decompression ... ok
+test archive::tests::reject_invalid_paths_size_overruns_and_corruption_read_only ... ok
+test archive::tests::selected_splits_never_pass_as_standalone ... ok
+test archive::tests::cancellable_stream_and_malformed_manifest ... ok
+test input::tests::required_profile_names_are_optional_unique_and_case_sensitive ... ok
+test delivery::tests::cancels_running_children_and_rejects_excess_output ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test e_archive_categories_are_disjoint_and_download_is_never_guessed ... ok
+test d_minimum_sdk_and_prior_coverage ... ok
+test g_fix_classification_does_not_hide_regressions ... ok
+test localized_demo_and_inspection_preserve_machine_identity ... ok
+test c_optional_pure_java_flutter_and_specific_abi ... ok
+test f_ownership_needs_both_digests_and_unique_evidence ... ok
+test a_identical_and_repeatable_demo ... ok
+test summary_names_the_current_build_and_prioritizes_confirmed_findings ... ok
+test b_i_native_per_abi_unicode_and_locale_fallback ... ok
+test h_k_fail_closed_and_preserve_confirmed_findings ... ok
+test schemas_validate_live_outputs_and_examples ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+test verification_requires_both_comparisons_to_be_complete ... ok
+test only_install_time_libraries_restrict_abi_eligibility ... ok
+test explicit_optional_checks_need_delivery_evidence_even_without_promotion ... ok
+test rebuild_can_lose_support_introduced_by_the_candidate ... ok
+test switching_abis_explains_unverified_required_and_optional_files ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test standalone_needs_no_java_jar_or_scratch_space ... ok
+test missing_tools_and_changed_jar_are_private_and_localized ... ok
+test incompatible_executable_missing_jar_and_invalid_temp_directory ... ok
+test mode_is_required_and_signing_inputs_are_rejected ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test m_no_partial_setup_in_occupied_directory ... ok
+test m_new_project_is_editable_localized_and_usable ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+test j_invalid_arguments_and_cancellation_leave_session_usable ... ok
+test i_j_relative_unicode_paths_and_ordered_locales ... ok
+test all_eight_tools_preserve_incomplete_analysis_even_on_empty_pages ... ok
+test coverage::verify_fix_explains_a_different_abi_or_lost_candidate_support ... ok
+test k_capability_and_resource_limits_leave_inputs_unchanged ... ok
+test j_legacy_handshake_and_eight_schema_validated_tools_match_cli ... ok
+test coverage::o_named_profiles_across_cli_and_stdio ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.52s
+test stale_build_missing_aar_and_outside_paths_fail_closed ... ok
+test resolved_aar_evidence_and_ambiguity_reach_cli ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+> cargo build --locked --release
+> cargo metadata --locked --no-deps --format-version 1
+SHA-256 4647e8ccc60f9812f5e6a88441cfdd29460a89bb60d20d1fa98be6f6f2321ae3
+en 220 ms from init to verified fix. Simulated APKs, no intervention.
+es 232 ms from init to verified fix. Simulated APKs, no intervention.
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+ℹ skipped 0
+Offline demo passed. Expected exit codes 0, 1, 0.
+> cargo test --locked --test doctor -- --ignored --nocapture
+test provisioned_aab_setup ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 8.50s
+> cargo test --locked --test android -- --ignored --nocapture
+Built good.aab
+Built broken.aab
+Built fixed.aab
+Built growth.aab
+Built good.aab
+Built broken.aab
+Built fixed.aab
+Built growth.aab
+A matching runs on independently rebuilt bundles
+B {"abi":"armeabi-v7a","baseline":"present","candidate":"missing","evidence":"base / lib/armeabi-v7a/libvoice.so | base-armeabi_v7a.apk, base-master.apk","id":"NATIVE_MISSING","message":"Required native library missing","module":"base","next_step":"Restore the file in this module and check ABI filters and packaging exclusions.","path":"lib/armeabi-v7a/libvoice.so","profile":"armv7-es","severity":"error","test":"armv7-es / armeabi-v7a / base / lib/armeabi-v7a/libvoice.so — Start audio playback, pause and resume. Verify sound output."}
+L resolved ARMv7 packaging regression
+E arm64-en-fr {"max":5729,"min":5729} -> {"max":72125,"min":72125} (+66396 bytes)
+E arm64-ar {"max":5729,"min":5729} -> {"max":72125,"min":72125} (+66396 bytes)
+E armv7-es {"max":9253,"min":9253} -> {"max":9253,"min":9253} (+0 bytes)
+E x86_64-ja {"max":5679,"min":5679} -> {"max":5679,"min":5679} (+0 bytes)
+E 66396 bytes growth against 66396 bytes budget => pass
+E 66396 bytes growth against 66395 bytes budget => fail
+H genuine bundletool error returned exit 2
+test real_android_delivery ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 197.35s
+Built good.aab
+Built broken.aab
+Built fixed.aab
+Built growth.aab
+> cargo test --locked --test mcp j_l_real_bundletool_over_stdio -- --ignored --nocapture
+Real AAB selection {"archive_delta":-902,"device_profiles_requested":true,"error_count":0,"exit_code":1,"finding_count":1,"first_error":null,"items":[{"baseline":{"abi":"armeabi-v7a","download":{"max":9253,"min":9253},"modules":["base"],"reason":null,"splits":["base-armeabi_v7a.apk","base-master.apk"],"status":"supported","tool_version":"1.18.3","unknown_modules":[]},"budget":"not_configured","candidate":{"abi":"armeabi-v7a","download":{"max":8807,"min":8807},"modules":["base"],"reason":null,"splits":["base-armeabi_v7a.apk","base-master.apk"],"status":"supported","tool_version":"1.18.3","unknown_modules":[]},"download_delta":-446,"max_download_growth_bytes":null,"profile":"armv7-es","screen_density":320,"sdk_version":28,"supported_abis":["armeabi-v7a"],"supported_locales":["es"]}],"library_count":1,"locale":"es","next_offset":null,"offset":0,"profile_count":1,"schema_version":1,"simulated":false,"status":"fail","total":1}
+Real AAB verification {"archive_delta":-902,"device_profiles_requested":true,"error_count":0,"exit_code":0,"finding_count":1,"first_error":null,"items":[{"finding":{"abi":"armeabi-v7a","baseline":"present","candidate":"missing","evidence":"base / lib/armeabi-v7a/libvoice.so | base-armeabi_v7a.apk, base-master.apk","id":"NATIVE_MISSING","message":"Falta una biblioteca nativa obligatoria","module":"base","next_step":"Restaura el archivo en este módulo y revisa los filtros de ABI y las exclusiones de empaquetado.","path":"lib/armeabi-v7a/libvoice.so","profile":"armv7-es","severity":"error","test":"armv7-es / armeabi-v7a / base / lib/armeabi-v7a/libvoice.so — Inicia la reproducción de audio, pausa y reanuda. Comprueba que se oye el sonido."},"state":"resolved"}],"library_count":1,"locale":"es","next_offset":null,"offset":0,"profile_count":1,"schema_version":1,"simulated":false,"status":"pass","total":1}
+test j_l_real_bundletool_over_stdio ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 222.95s
+> cargo test --locked --test flutter -- --ignored --nocapture
+test flutter_release_preset_real_app_and_missing_aot ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.75s
+> cargo test --locked --test ownership real_gradle -- --ignored --nocapture
+F {"artifact_sha256":"7d2ec8c0e78ee568793e069ef3a6807d2990ecfbcf8019e2f6c9e7cf21e8c8ed","build":"baseline","candidates":["org.example:voice@1.2.3"],"component":"org.example:voice","entry_sha256":"bc0427ee0f9a54a3d8d9f6b684f9206e031028f406ffcd09bcd6dd11cb19189b","path":"lib/armeabi-v7a/libvoice.so","status":"verified","version":"1.2.3"}
+test real_gradle ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 50.67s
+
+> node --test scripts/demo.test.mjs benchmarks/score.test.mjs benchmarks/peers/validate.test.mjs benchmarks/v2/*.test.mjs
+ℹ tests 54
+ℹ pass 54
+ℹ fail 0
+ℹ skipped 0
+
+> cargo check --offline --locked --workspace --all-targets --target x86_64-unknown-linux-gnu --target aarch64-apple-darwin
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.35s
+
+> node benchmarks/check.mjs
+Verified published predictions and references 37a6696a357281871a56f01d366251f647d29adc96c2a0abad72df0cfe6cd773
+
+> node benchmarks/v2/run.mjs --development
+Evaluating development
+development 88 / 88 exact
+target/benchmark-v2-dev 88 exact matches, 51 repeat comparisons
+
+> node benchmarks/v2/run.mjs
+Evaluating development
+development 88 / 88 exact
+Evaluating held-out
+held-out 35 / 35 exact
+target/benchmark-v2 123 exact matches, 72 repeat comparisons
+predictions.jsonl SHA-256 17cf06e77fe8405e21b9f06d186b9aa6f56244ffde241f7c4d416b70eb42cff6
+repeats.jsonl SHA-256 740b95ddf636fa91b9a0a21c1f579b39a61254e84cb8b447a42bad241c23ff44
+summary.json SHA-256 f001dad3dac9e4a9a2a71d7764e7d9dacb25e1734ab2574d64ff7cf2b5057162

@@ -68,7 +68,7 @@ A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by on
 
 RelDoc caught two support changes in public releases. **NewPipe raised its minimum Android API from 21 to 23. Neo Store raised it from 24 to 26.** A check against the original baseline showed that both changes persisted in the third release. Teams supporting those devices can use this evidence to decide whether to adjust the build or change their support policy.
 
-The [v0.3 APK benchmark](docs/benchmark-v2.md) covers **21 upstream releases, 14 release pairs and five profiles**. RelDoc matched the expected verdict, blocking findings and verification states in 123 of 123 cases. All 72 repeated comparisons agreed. [See results by project, device policy and case type](benchmarks/v2/report.md).
+The [v0.3 APK benchmark](docs/benchmark-v2.md) covers **21 upstream releases, 14 release pairs and five profiles**. RelDoc matched the expected verdict, blocking findings and verification states in 123 of 123 cases. All 72 repeated comparisons agreed. [See results by project, evaluation group and case type](benchmarks/v2/report.md).
 
 <img src="./assets/benchmark-v2.svg" width="100%" alt="RelDoc matched 105 passes, 17 blocks and one incomplete outcome. Of 123 cases, 107 used unchanged upstream releases, eight used modified copies and eight used generated fixtures.">
 
@@ -158,7 +158,7 @@ RelDoc · Rebuild · pass · exit 0 · SIMULATED
 
 If a rebuild selects a different ABI, the original path may remain **unverified**. Read the explanation before retrying. Exit 2 can occur even with zero current blockers. See the [verification rules](docs/policy.md#verdict-and-verification). Use `--format text` or `--format markdown` for all evidence, `--format json` for automation and `--locale es` for Spanish.
 
-[Check the v0.2.1 verification results](docs/verification.md#release-021) · [Read the Spanish report](examples/output/verify-es.md)
+[Check the v0.3.0 verification results](docs/verification.md#release-030) · [Read the Spanish report](examples/output/verify-es.md)
 
 Before using your own builds, review all four device files, the [required profile names](docs/policy.md#require-device-support) and the library rules. Replace the example `libvoice.so` in `config/android.json` or use `config/flutter.json` for a Flutter release with `libflutter.so` and `libapp.so`. Keep the same configuration for comparison, verification and [CI](examples/ci).
 

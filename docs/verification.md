@@ -47,6 +47,10 @@ The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and
 
 The [v2 measurement](../benchmarks/v2/run.json) used the Windows x86-64 GNU release build at `9d84a1f` on 28 December 2026. Rust 1.101.0, Node 24.22.3, Temurin 17 and bundletool 1.18.3 were provisioned locally. The Rust analyzer and MIT license are unchanged from `v0.2.1`.
 
+The [Windows verification log](evidence/windows-0.3.0.txt) records **57 passing Rust tests and 69 passing Node tests**. The first sandboxed Android run failed at `build-apks`. Running the suite with access to the host's temporary directories passed all five external integrations with the same tools and inputs. The extracted Windows GNU ZIP also passed the English and Spanish first-use checks and the offline v2 audit.
+
+The [hosted run at `7b7d8a1`](https://github.com/DattaDhebe/reldoc/actions/runs/52259986976) passed on Windows x64, Linux x64 and macOS ARM64. The [Linux Android job](https://github.com/DattaDhebe/reldoc/actions/runs/52259986976/job/161611212427) measured all 1,555 v1 cases. It found 601 passes, 805 blocks and 149 incomplete outcomes. All 1,593 blocking findings matched, with no false positives or false negatives. The peer timings remain the original measurements.
+
 | Roadmap requirement | Measured result | Reproduction |
 | --- | --- | --- |
 | Whole-project coverage | Seven projects including two Flutter apps, 21 upstream releases, 14 pairs and five profiles. The two held-out projects contributed 35 cases. | [Sources and APK hashes](../benchmarks/v2/sources.json) and [case plan](../benchmarks/v2/cases.jsonl) |
