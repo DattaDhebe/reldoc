@@ -4,6 +4,12 @@
 
 Copy [release.yml](release.yml) to `.github/workflows/reldoc.yml` in a trusted RelDoc checkout. Choose **Run workflow → demo** to generate and verify simulated standalone APKs. The summary should show exit `0` and a resolved `NATIVE_MISSING` for `armv7-es`. The demo checks packaging only.
 
+## Summary language
+
+Choose `en` (default) or `es` in **Run workflow**. In an existing job or local shell, set `RELDOC_LOCALE` for [check.mjs](check.mjs). Spanish accepts `es`, `es-MX`, `es_AR` and other regional variants, ignoring case. Other languages fall back to English. The wrapper passes `--locale en` or `--locale es` to the CLI and includes the same flag in the verification command. The rule IDs, profile names, library paths, device selection and exit codes stay the same.
+
+When verification reports a persistent issue, the summary shows the rebuild's evidence. An unverified library was missing in the candidate and could not be checked again. Review the original ABI and device coverage. Exit `2` can also include confirmed blockers in the latest build. Fix those and complete the missing checks before release.
+
 ## Use your own APKs
 
 1. Keep a reviewed snapshot of RelDoc, including [check.mjs](check.mjs) and `Cargo.lock`, in your repository. For example, set `RELDOC_ROOT: tools/reldoc` if that directory holds the snapshot. The workflow checks out the run's commit with read-only repository permissions, pins both actions to full SHAs, installs Node 24.22.3 and Rust 1.101.0 and fetches locked dependencies. The build and analysis then work offline.
@@ -39,11 +45,17 @@ test "$status" -eq 1
 node examples/ci/check.mjs verify
 ```
 
-After the release build, run `node --test scripts/ci-example.test.mjs` in Bash or PowerShell to exercise all five scenarios with the real CLI and simulated inputs.
+For a Spanish summary using these files, run `RELDOC_LOCALE=es-MX node examples/ci/check.mjs verify` in Bash. After the release build, run `node --test scripts/ci-example.test.mjs` in Bash or PowerShell to exercise both languages and all five scenarios with the real CLI and simulated inputs.
 
 ## Comprobar una versión en GitHub Actions
 
 Copia [release.yml](release.yml) en `.github/workflows/reldoc.yml` en una copia de confianza de RelDoc. Elige **Run workflow → demo** para generar y verificar APK simulados. El resumen debe mostrar el código `0` y el hallazgo `NATIVE_MISSING` resuelto para `armv7-es`. La demostración solo comprueba el empaquetado.
+
+### Idioma del resumen
+
+Elige `es` en **Run workflow** para ver el resumen en español. El idioma predeterminado es el inglés. En un flujo existente o en la terminal, define `RELDOC_LOCALE` para [check.mjs](check.mjs). Puedes usar `es`, `es-MX`, `es_AR` y otras variantes regionales sin distinguir mayúsculas y minúsculas. Para los demás idiomas se usa el inglés. El script pasa `--locale es` o `--locale en` a la CLI e incluye la misma opción en el comando de verificación. Se conservan los identificadores de las reglas, los nombres de los perfiles, las rutas de las bibliotecas, la selección de dispositivos y los códigos de salida.
+
+Si el problema persiste, el resumen muestra las pruebas de la nueva compilación. Una biblioteca **sin verificar** faltaba en la versión candidata y no se pudo volver a comprobar. Revisa la ABI y la cobertura del dispositivo originales. El código `2` también puede indicar bloqueos confirmados en la última compilación. Corrígelos y completa las comprobaciones pendientes antes de publicar.
 
 ### Usar tus propios APK
 
@@ -62,4 +74,6 @@ El paso también falla si la CLI no arranca, el informe supera 64 MiB o no se pu
 
 ### Demostración local
 
-Usa los [comandos de Bash](#local-demo) desde la raíz del repositorio con las herramientas indicadas y un directorio `.reldoc/ci-demo` nuevo. La comparación debe devolver `1` y la verificación `0`. Después de compilar en modo release, ejecuta `node --test scripts/ci-example.test.mjs` en Bash o PowerShell para comprobar los cinco casos con la CLI real y entradas simuladas.
+Usa los [comandos de Bash](#local-demo) desde la raíz del repositorio con las herramientas indicadas y un directorio `.reldoc/ci-demo` nuevo. Añade `export RELDOC_LOCALE=es-MX` antes de la comparación. La comparación debe devolver `1` y la verificación `0`. Para repetir la verificación en español con los mismos archivos, ejecuta `RELDOC_LOCALE=es-MX node examples/ci/check.mjs verify` en Bash.
+
+Después de compilar en modo release, ejecuta `node --test scripts/ci-example.test.mjs` en Bash o PowerShell para comprobar ambos idiomas y los cinco casos con la CLI real y entradas simuladas.

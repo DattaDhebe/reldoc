@@ -144,15 +144,19 @@ fn verification_requires_both_comparisons_to_be_complete() {
     let change = &fix["verification"]["changes"][0];
     assert_eq!(change["finding"]["id"], "NATIVE_MISSING");
     assert_eq!(change["state"], "unverified");
+    assert_eq!(
+        fix["verification"]["comparison"]["errors"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
     let initial = run(dir, &["verify", "good.aab", "lazy.aab", "good.aab"], 2);
     assert_eq!(initial["verification"]["changes"][0]["state"], "unverified");
     assert_eq!(initial["verification"]["comparison"]["findings"], json!([]));
 }
 
-#[test]
-fn switching_abis_cannot_verify_an_optional_file() {
-    let tmp = tempfile::tempdir().unwrap();
-    let dir = tmp.path();
+fn multi_abi_profile(dir: &Path) {
     let apk = |name: &str, file: &str| {
         let mut zip = ZipWriter::new(File::create(dir.join(name)).unwrap());
         zip.start_file("AndroidManifest.xml", SimpleFileOptions::default())
@@ -166,25 +170,95 @@ fn switching_abis_cannot_verify_an_optional_file() {
     apk("good.apk", "lib/arm64-v8a/libvoice.so");
     apk("broken.apk", "lib/arm64-v8a/libcore.so");
     apk("changed.apk", "lib/armeabi-v7a/libvoice.so");
-    policy(dir, "base", "arm64-v8a", false, false);
+    apk("excluded.apk", "lib/x86_64/libcore.so");
     let device = json!({
         "sdkVersion": 35, "screenDensity": 320,
         "supportedAbis": ["arm64-v8a", "armeabi-v7a"], "supportedLocales":["fr"]
     });
     fs::write(dir.join("phone.json"), device.to_string()).unwrap();
-    let report = run(
-        dir,
-        &[
-            "verify",
-            "good.apk",
-            "broken.apk",
-            "changed.apk",
-            "--devices",
-            "phone.json",
-        ],
-        2,
-    );
-    let change = &report["verification"]["changes"][0];
-    assert_eq!(change["finding"]["id"], "NATIVE_OPTIONAL");
-    assert_eq!(change["state"], "unverified");
+}
+
+#[test]
+fn switching_abis_explains_unverified_required_and_optional_files() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    multi_abi_profile(dir);
+    for (required, id) in [(false, "NATIVE_OPTIONAL"), (true, "NATIVE_MISSING")] {
+        policy(dir, "base", "arm64-v8a", required, false);
+        for (locale, action) in [("en", "Repeat verify"), ("es-MX", "Repite verify")] {
+            let report = run(
+                dir,
+                &[
+                    "verify",
+                    "good.apk",
+                    "broken.apk",
+                    "changed.apk",
+                    "--devices",
+                    "phone.json",
+                    "--locale",
+                    locale,
+                ],
+                2,
+            );
+            assert_eq!(report["comparison"]["errors"], json!([]));
+            let verify = &report["verification"];
+            let change = &verify["changes"][0];
+            assert_eq!(change["finding"]["id"], id);
+            assert_eq!(change["state"], "unverified");
+            assert_eq!(verify["comparison"]["findings"], json!([]));
+            let errors = verify["comparison"]["errors"].as_array().unwrap();
+            assert_eq!(errors.len(), 1);
+            let message = errors[0].as_str().unwrap();
+            for token in [
+                "phone",
+                "base",
+                "lib/arm64-v8a/libvoice.so",
+                "armeabi-v7a",
+                action,
+            ] {
+                assert!(message.contains(token), "{message}");
+            }
+        }
+    }
+}
+
+#[test]
+fn rebuild_can_lose_support_introduced_by_the_candidate() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    multi_abi_profile(dir);
+    policy(dir, "base", "arm64-v8a", true, false);
+    for (baseline, status) in [("excluded.apk", "unsupported"), ("good.apk", "supported")] {
+        let report = run(
+            dir,
+            &[
+                "verify",
+                baseline,
+                "broken.apk",
+                "excluded.apk",
+                "--devices",
+                "phone.json",
+            ],
+            1,
+        );
+        let verify = &report["verification"];
+        assert_eq!(verify["changes"][0]["finding"]["id"], "NATIVE_MISSING");
+        assert_eq!(verify["changes"][0]["state"], "unverified");
+        let rebuilt = &verify["comparison"];
+        assert_eq!(rebuilt["errors"], json!([]));
+        assert_eq!(rebuilt["devices"][0]["baseline"]["status"], status);
+        let findings = rebuilt["findings"].as_array().unwrap();
+        assert_eq!(findings.len(), 1);
+        let loss = &findings[0];
+        assert_eq!(loss["id"], "SUPPORT_LOST");
+        assert_eq!(loss["baseline"], status);
+        assert_eq!(loss["candidate"], "unsupported");
+        assert_eq!(loss["abi"], "arm64-v8a");
+        let evidence = loss["evidence"].as_str().unwrap();
+        assert!(evidence.contains("No matching native ABI"));
+        assert_eq!(
+            evidence.contains("candidate supported arm64-v8a"),
+            status == "unsupported"
+        );
+    }
 }

@@ -80,6 +80,10 @@ An incomplete run takes precedence over a policy failure. Incomparable inputs st
 
 Both comparisons must have complete evidence. A rebuild that selects a different ABI can leave an earlier missing file unverified, even for an optional rule. This returns 2 unless the profile has a confirmed `SUPPORT_LOST` blocker, which returns 1 when the rest of the evidence is complete.
 
+When the original library cannot be checked because the selected ABI changed, `verification.comparison.errors` identifies the original path and the selected ABI. MCP exposes that reason through `first_error` when it is the first evidence gap. If only the candidate supported the device, `SUPPORT_LOST` preserves the actual baseline status and identifies the candidate's ABI in the evidence.
+
+For a short review use `--format summary`. The blocker count includes promoted warnings, which also appear in the warning count. The summary prioritizes current blockers, evidence gaps and unverified items before nonblocking warnings and resolved items. It displays at most eight details. The complete reports and exit codes are unaffected by this display limit. A profile can be SDK- and ABI-compatible yet still lack a required library.
+
 ## Machine contracts
 
 The [versioned schemas](../schemas/v1) are generated from Rust types. Use `reldoc schema policy`, `device`, `ownership`, `inspect`, `doctor` or `report` to read one. `reldoc schema mcp` lists the same eight input and output schemas as MCP discovery. Semantic checks such as overlapping ABI scopes also run in the engine. Configurations and ownership maps are limited to 1 MiB each, device profiles to 64 KiB each. Use UTF-8 JSON, including on Windows. RelDoc accepts a UTF-8 BOM.

@@ -31,18 +31,20 @@ function demo (t) {
 
 function invoke (mode, inputs) {
   return spawnSync(process.execPath, ['examples/ci/check.mjs', mode], {
-    env: { ...process.env, ...inputs }, encoding: 'utf8'
+    env: { ...process.env, RELDOC_LOCALE: undefined, ...inputs }, encoding: 'utf8'
   })
 }
 
-function check (mode, inputs, expected) {
+function check (mode, inputs, expected, locale = 'en') {
   const result = invoke(mode, inputs)
   assert.ifError(result.error)
   assert.equal(result.status, expected, result.stderr)
   assert.equal(result.stdout + result.stderr, '')
   const summary = readFileSync(inputs.GITHUB_STEP_SUMMARY, 'utf8')
-  assert.ok(summary.includes('## RelDoc ' + mode + ' · CLI exit ' + expected))
-  assert.ok(summary.includes('"$RELDOC" verify "$BASELINE" "$CANDIDATE" "$REBUILD" --devices "$DEVICES" --policy "$POLICY"'))
+  const title = locale === 'en' ? mode + ' · CLI exit '
+    : (mode === 'verify' ? 'verificación' : 'comparación') + ' · código de salida de la CLI '
+  assert.ok(summary.startsWith('## RelDoc ' + title + expected), summary)
+  assert.ok(summary.includes('"$RELDOC" verify "$BASELINE" "$CANDIDATE" "$REBUILD" --devices "$DEVICES" --policy "$POLICY" --locale ' + locale + '\n'))
   assert.doesNotMatch(summary, /ci-private|\.apk|\.p12|\.keystore|META-INF|\.RSA|[a-f0-9]{64}|[\u0000-\u0009\u2028-\u202e]/iu)
   assert.ok(!summary.includes(devices) && !summary.includes(bin))
   return summary
@@ -67,6 +69,76 @@ test('P repaired APK verifies against the original baseline and candidate', t =>
   assert.ok(summary.includes(arm))
 })
 
+test('P Spanish failure and repair preserve the device, rule, path and exits', t => {
+  const env = demo(t)
+  const failure = check('compare', { ...env, RELDOC_LOCALE: 'es-MX' }, 1, 'es')
+  assert.match(failure, /Detén la publicación/)
+  assert.match(failure, /Datos simulados.*4 compatibles/)
+  assert.match(failure, /Perfil.*Regla.*Estado.*Pruebas/)
+  assert.match(failure, /armv7-es.*NATIVE_MISSING.*ausente/)
+  const fixed = check('verify', {
+    ...env, RELDOC_LOCALE: 'ES_ar', GITHUB_STEP_SUMMARY: env.GITHUB_STEP_SUMMARY + '.fixed'
+  }, 0, 'es')
+  assert.match(fixed, /Se superaron las comprobaciones/)
+  assert.match(fixed, /armv7-es.*NATIVE_MISSING.*resuelto.*restaurada/)
+  for (const summary of [failure, fixed]) {
+    assert.ok(summary.includes(arm))
+    assert.match(summary, /Verifica la corrección/)
+    assert.doesNotMatch(summary, /CLI exit|restored|missing|es-MX|ES_ar/)
+  }
+})
+
+test('P language fallback never inserts untrusted locale text in the command', t => {
+  const env = demo(t)
+  const original = check('compare', env, 1)
+  const fallback = check('compare', {
+    ...env, RELDOC_LOCALE: 'est-EE', GITHUB_STEP_SUMMARY: env.GITHUB_STEP_SUMMARY + '.fallback'
+  }, 1)
+  assert.equal(fallback, original)
+  env.CANDIDATE += '.keystore'
+  env.GITHUB_STEP_SUMMARY += '.invalid'
+  const invalid = check('compare', { ...env, RELDOC_LOCALE: 'es-$(private)\n```' }, 2, 'es')
+  assert.match(invalid, /No hay un informe v1 válido/)
+  assert.doesNotMatch(invalid, /private/)
+})
+
+test('P a different selected ABI leaves the original file unverified, not a current blocker', t => {
+  const env = demo(t)
+  const device = JSON.parse(readFileSync(join(devices, 'armv7-es.json'), 'utf8'))
+  env.DEVICES = join(dirname(env.POLICY), 'dual.json')
+  writeFileSync(env.DEVICES, JSON.stringify({ ...device, supportedAbis: ['armeabi-v7a', 'arm64-v8a'] }))
+  writeFileSync(env.REBUILD, synthesize({
+    package: 'org.example.reldoc', minSdk: 23, files: ['lib/arm64-v8a/libvoice.so']
+  }, 3))
+  const summary = check('verify', env, 2)
+  assert.match(summary, /dual.*NATIVE_MISSING.*unverified.*missing in candidate, unverified in rebuild/)
+  assert.ok(summary.includes(arm))
+  assert.doesNotMatch(summary, /Confirmed blockers|restored/)
+})
+
+test('P persistent support loss uses the reason from the rebuild', t => {
+  const env = demo(t)
+  env.DEVICES = join(devices, 'armv7-es.json')
+  writeFileSync(env.CANDIDATE, synthesize({ package: 'org.example.reldoc', minSdk: 29, files: [arm] }, 2))
+  writeFileSync(env.REBUILD, synthesize({
+    package: 'org.example.reldoc', minSdk: 23, files: ['lib/arm64-v8a/libvoice.so']
+  }, 3))
+  const summary = check('verify', { ...env, RELDOC_LOCALE: 'es' }, 1, 'es')
+  assert.match(summary, /armv7-es.*SUPPORT_LOST.*persistente.*Ninguna ABI nativa compatible/)
+  assert.doesNotMatch(summary, /minSdk 29/)
+})
+
+test('P rebuilding without candidate-only support names the original ABI', t => {
+  const env = demo(t)
+  env.DEVICES = join(devices, 'armv7-es.json')
+  const excluded = { package: 'org.example.reldoc', minSdk: 23, files: ['lib/arm64-v8a/libvoice.so'] }
+  writeFileSync(env.BASELINE, synthesize(excluded, 1))
+  writeFileSync(env.REBUILD, synthesize(excluded, 3))
+  const result = check('verify', env, 1)
+  assert.match(result, /SUPPORT_LOST.*Only the candidate supported .*armeabi-v7a/)
+  assert.match(result, /NATIVE_MISSING.*unverified/)
+})
+
 test('P restored ARMv7 with a new x86-64 support loss still fails', t => {
   const env = demo(t)
   writeFileSync(env.REBUILD, synthesize({
@@ -83,9 +155,17 @@ test('P incomplete budget check preserves the confirmed blocker and returns 2', 
   const policy = JSON.parse(readFileSync(env.POLICY, 'utf8'))
   writeFileSync(env.POLICY, JSON.stringify({ ...policy, max_download_growth_bytes: 0 }))
   const summary = check('compare', env, 2)
+  assert.match(summary, /Confirmed blockers remain/)
   assert.match(summary, /EVIDENCE_MISSING.*Budget needs two AABs/)
   assert.match(summary, /armv7-es.*NATIVE_MISSING/)
   assert.ok(summary.includes(arm))
+  const verify = check('verify', {
+    ...env, REBUILD: env.CANDIDATE, RELDOC_LOCALE: 'es', GITHUB_STEP_SUMMARY: env.GITHUB_STEP_SUMMARY + '.es'
+  }, 2, 'es')
+  assert.match(verify, /Quedan bloqueos confirmados/)
+  assert.match(verify, /armv7-es.*NATIVE_MISSING.*persistente.*ausente/)
+  assert.match(verify, /EVIDENCE_MISSING.*sin verificar.*dos AAB/)
+  assert.ok(verify.indexOf('NATIVE_MISSING') < verify.indexOf('EVIDENCE_MISSING'))
 })
 
 test('P distinguish an incompatible required device from an absent profile', t => {
@@ -118,6 +198,8 @@ test('P example pins tools, reads the checkout and lets the check determine step
   const workflow = readFileSync('examples/ci/release.yml', 'utf8')
   assert.match(workflow, /^permissions:\s+contents: read\s+jobs:/m)
   assert.match(workflow, /persist-credentials: false/)
+  assert.match(workflow, /options: \[en, es\]/)
+  assert.ok(workflow.includes('RELDOC_LOCALE: ${{ inputs.locale }}'))
   const actions = workflow.match(/uses: .+/g)
   assert.ok(actions.length >= 2)
   for (const action of actions) assert.match(action, /@[0-9a-f]{40} /)

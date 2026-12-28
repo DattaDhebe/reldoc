@@ -2,7 +2,7 @@
 // The timer covers the five local commands after toolchain and CLI installation.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -17,12 +17,15 @@ for (const locale of ['en', 'es']) {
       if (result.error) throw result.error
       console.log('reldoc', ...args, '=>', result.status)
       assert.equal(result.status, status, result.stderr)
-      if (args.includes('--format')) return JSON.parse(result.stdout)
+      const format = args.indexOf('--format')
+      if (format >= 0 && args[format + 1] === 'json') return JSON.parse(result.stdout)
+      return result.stdout.trim()
     }
     const language = ['--locale', locale]
     const json = [...language, '--format', 'json']
     const inputs = ['demo/good.apk', 'demo/broken.apk']
-    const policy = ['--policy', 'config/android.json', '--devices', 'config/devices', ...json]
+    const config = ['--policy', 'config/android.json', '--devices', 'config/devices']
+    const policy = [...config, ...json]
     run(['init', '--out', 'config', ...language])
     const setup = run(['doctor', '--mode', 'apk', ...json])
     assert.equal(setup.ready, true)
@@ -41,6 +44,20 @@ for (const locale of ['en', 'es']) {
     assert.deepEqual(fix.verification.changes[0].finding, issue)
     const ms = Math.round(performance.now() - start)
     console.log(locale, ms, 'ms from init to verified fix. Simulated APKs, no intervention.')
+
+    // Keep the human-facing examples aligned with the machine results. These
+    // two extra commands are outside the original five-command timing.
+    const compact = [...config, '--format', 'summary', ...(locale === 'es' ? language : [])]
+    const before = run(['compare', ...inputs, ...compact], report.exit_code)
+    const after = run(['verify', ...inputs, 'demo/fixed.apk', ...compact], fix.exit_code)
+    for (const text of [before, after]) {
+      for (const field of ['id', 'profile', 'path']) assert.ok(text.includes(issue[field]), text)
+    }
+    assert.ok(after.includes(locale === 'es' ? 'Resueltas 1' : 'Resolved 1'))
+    if (locale === 'en') {
+      const doc = readFileSync(new URL('../README.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+      assert.ok(doc.includes(after.replaceAll('\r\n', '\n')), 'Update the README verification summary')
+    }
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }

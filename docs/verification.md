@@ -2,6 +2,8 @@
 
 Use the root of a clean local checkout. The [workflow](../.github/workflows/ci.yml) separates provisioning from analysis. The offline demo and normal use of the installed CLI do not require Node, a Gradle distribution, a Flutter SDK or an account.
 
+Give independent source checkouts separate Cargo target directories. If `CARGO_TARGET_DIR` is shared across checkouts, point it to a new directory for the current checkout or use Cargo's per-checkout default. The verification script checks the executable version against Cargo metadata before running release examples.
+
 ## One verification command
 
 1. Install Rust with rustup, a platform linker and Node.js 24. This project pins Rust 1.101.0 with rustfmt and Clippy. Run `cargo fetch --locked` once to fill the local cache.

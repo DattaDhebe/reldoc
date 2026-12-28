@@ -5,14 +5,22 @@ const PROFILE: &str = "armv7-es";
 const VOICE: &str = "lib/armeabi-v7a/libvoice.so";
 
 fn high_sdk(root: &Path) {
-    let mut zip = zip::ZipWriter::new(fs::File::create_new(root.join("high.apk")).unwrap());
+    single_abi(root, "high.apk", "armeabi-v7a", 35);
+}
+
+fn single_abi(root: &Path, name: &str, abi: &str, sdk: u32) {
+    let mut zip = zip::ZipWriter::new(fs::File::create_new(root.join(name)).unwrap());
     let options = zip::write::SimpleFileOptions::default();
     zip.start_file("AndroidManifest.xml", options).unwrap();
-    zip.write_all(&reldoc::archive::demo_manifest("org.example.reldoc", 3, 35))
-        .unwrap();
+    zip.write_all(&reldoc::archive::demo_manifest(
+        "org.example.reldoc",
+        3,
+        sdk,
+    ))
+    .unwrap();
     for entry in [
-        VOICE,
-        "lib/armeabi-v7a/libcore.so",
+        &format!("lib/{abi}/libvoice.so"),
+        &format!("lib/{abi}/libcore.so"),
         "assets/reldoc-simulated.txt",
     ] {
         zip.start_file(entry, options).unwrap();
@@ -59,6 +67,19 @@ fn compare_wire(
     let wire = client.success(tool, input);
     assert_eq!(wire["items"], *rows, "{input}");
     assert_eq!(wire["exit_code"], expected);
+    if verify {
+        let mut errors = report["comparison"]["errors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain(
+                report["verification"]["comparison"]["errors"]
+                    .as_array()
+                    .unwrap(),
+            );
+        assert_eq!(wire["error_count"], errors.clone().count());
+        assert_eq!(&wire["first_error"], errors.next().unwrap_or(&Value::Null));
+    }
     if !verify && input["devices"].is_string() {
         let devices = client.success("check_device_compatibility", input);
         assert_eq!(devices["items"], report["comparison"]["devices"]);
@@ -209,6 +230,48 @@ fn o_named_profiles_across_cli_and_stdio() {
     input.as_object_mut().unwrap().remove("devices");
     with_rules(root, &["armeabi-v7a"]);
     gap(&run(&input, 2)["comparison"], "armeabi-v7a");
+    client.finish();
+}
+
+#[test]
+fn verify_fix_explains_a_different_abi_or_lost_candidate_support() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    demo(root);
+    single_abi(root, "other.apk", "arm64-v8a", 23);
+    single_abi(root, "excluded.apk", "x86_64", 23);
+    fs::write(
+        root.join("phone.json"),
+        json!({
+            "sdkVersion": 30, "screenDensity": 320,
+            "supportedAbis": ["armeabi-v7a","arm64-v8a"], "supportedLocales": ["es"]
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let mut client = Client::connect(root);
+    let mut input = json!({"baseline":"good.apk","candidate":"broken.apk","fix":"other.apk",
+        "policy":"policy.json","devices":"phone.json","locale":"es-MX"});
+    let report = compare_wire(&mut client, root, Command::new(BIN), &input, 2);
+    let reason = report["verification"]["comparison"]["errors"][0]
+        .as_str()
+        .unwrap();
+    for word in [VOICE, "arm64-v8a", "Repite verify"] {
+        assert!(reason.contains(word));
+    }
+    let mut args = input.clone();
+    args["format"] = json!("markdown");
+    let markdown = client.success("generate_release_report", &args);
+    let text = markdown["text"].as_str().unwrap();
+    assert!(text.contains("Versión corregida · incompleto · salida 2"));
+    assert!(text.contains("Repite verify"));
+    input["baseline"] = json!("excluded.apk");
+    input["fix"] = json!("excluded.apk");
+    let loss = compare_wire(&mut client, root, Command::new(BIN), &input, 1);
+    let finding = &loss["verification"]["comparison"]["findings"][0];
+    assert_eq!(finding["baseline"], "unsupported");
+    assert_eq!(finding["abi"], "armeabi-v7a");
+    assert_eq!(finding["id"], "SUPPORT_LOST");
     client.finish();
 }
 

@@ -7,6 +7,11 @@ on:
         type: choice
         required: true
         options: [compare, verify, demo]
+      locale:
+        description: Summary language / Idioma del resumen
+        type: choice
+        default: en
+        options: [en, es]
 
 permissions:
   contents: read
@@ -19,6 +24,7 @@ jobs:
       # Build the reviewed RelDoc source and Cargo.lock at this checkout's SHA.
       # For a vendored snapshot change this to e.g. tools/reldoc.
       RELDOC_ROOT: .
+      RELDOC_LOCALE: ${{ inputs.locale }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

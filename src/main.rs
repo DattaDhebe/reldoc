@@ -36,12 +36,16 @@ enum Command {
     Demo {
         #[arg(long)]
         out: PathBuf,
+        #[arg(long, default_value = "en")]
+        locale: String,
     },
     /// Read manifest identity and archive metadata.
     Inspect {
         file: PathBuf,
         #[arg(long, value_enum, default_value = "text")]
-        format: Format,
+        format: InspectFormat,
+        #[arg(long, default_value = "en")]
+        locale: String,
     },
     /// Compare a known-good baseline with a candidate.
     Compare(Compare),
@@ -92,10 +96,18 @@ enum DiagnosticFormat {
     Json,
 }
 #[derive(Clone, Copy, ValueEnum)]
+enum InspectFormat {
+    Text,
+    Json,
+    Markdown,
+}
+#[derive(Clone, Copy, ValueEnum)]
 enum Format {
     Text,
     Json,
     Markdown,
+    /// Brief decision, current coverage and up to eight prioritized findings.
+    Summary,
 }
 #[derive(Clone, Copy, ValueEnum)]
 enum Schema {
@@ -147,6 +159,7 @@ impl Compare {
         let report = rd::analyze(&req, &self.tools.into(), &AtomicBool::new(false))?;
         match self.format {
             Format::Text => print!("{}", rd::text(&report)),
+            Format::Summary => print!("{}", rd::summary(&report)),
             Format::Markdown => print!("{}", rd::markdown(&report)),
             Format::Json => println!("{}", serde_json::to_string_pretty(&report)?),
         }
@@ -177,17 +190,30 @@ fn run() -> Result<u8> {
             }
             return Ok(diagnostic.exit_code);
         }
-        Command::Demo { out } => {
-            rd::demo::create(&out)
-                .context("Cannot create demo. Choose a new or empty writable directory")?;
+        Command::Demo { out, locale } => {
+            let es = rd::language(&locale) == "es";
+            rd::demo::create(&out).context(if es {
+                "No se pudo crear la demostración. Elige una carpeta nueva o vacía con permiso de escritura."
+            } else {
+                "Cannot create demo. Choose a new or empty writable directory"
+            })?;
             println!(
-                "Simulated APKs created. Compare good.apk with broken.apk, then verify fixed.apk using policy.json."
+                "{}",
+                if es {
+                    "Se crearon APK simulados. Compara good.apk con broken.apk y verifica fixed.apk con policy.json."
+                } else {
+                    "Simulated APKs created. Compare good.apk with broken.apk, then verify fixed.apk using policy.json."
+                }
             );
         }
-        Command::Inspect { file, format } => {
+        Command::Inspect {
+            file,
+            format,
+            locale,
+        } => {
             let identity = rd::archive::read(&file)?.identity;
             match format {
-                Format::Json => println!(
+                InspectFormat::Json => println!(
                     "{}",
                     serde_json::to_string_pretty(&rd::Inspection {
                         schema_version: 1,
@@ -196,7 +222,11 @@ fn run() -> Result<u8> {
                 ),
                 _ => print!(
                     "{}",
-                    rd::inspect_text(&identity, matches!(format, Format::Markdown))
+                    rd::inspect_localized(
+                        &identity,
+                        matches!(format, InspectFormat::Markdown),
+                        &locale
+                    )
                 ),
             }
         }

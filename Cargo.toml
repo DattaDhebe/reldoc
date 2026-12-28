@@ -1,6 +1,6 @@
 [package]
 name = "reldoc"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Local Android and Flutter release evidence for the terminal and MCP"
 license = "MIT"

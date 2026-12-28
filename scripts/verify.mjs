@@ -26,6 +26,8 @@ run('cargo', ['test', '--locked', '--workspace', '--all-features'])
 run('cargo', ['build', '--locked', '--release'])
 const meta = JSON.parse(run('cargo', ['metadata', '--locked', '--no-deps', '--format-version', '1'], 0, true))
 const bin = resolve(meta.target_directory, 'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
+const version = meta.packages.find(p => p.name === 'reldoc').version
+assert.equal(run(bin, ['--version'], 0, true).trim(), 'reldoc ' + version, 'Rebuild RelDoc in a separate Cargo target directory for each checkout')
 console.log('SHA-256', createHash('sha256').update(readFileSync(bin)).digest('hex'))
 run(process.execPath, ['scripts/samples.mjs', bin, '--check'])
 env.RELDOC_TEST_BIN = bin

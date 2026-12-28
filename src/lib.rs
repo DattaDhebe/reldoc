@@ -12,7 +12,8 @@ mod render;
 use archive::{Identity, Sizes};
 pub use engine::analyze;
 pub use input::{Device, Mapping, Ownership, Policy, Requirement};
-pub use render::{inspect_text, markdown, text};
+pub use messages::language;
+pub use render::{inspect_localized, inspect_text, markdown, summary, text};
 use schemars::JsonSchema;
 use serde::Serialize;
 use std::path::PathBuf;
@@ -63,6 +64,16 @@ pub struct Comparison {
     pub errors: Vec<String>,
 }
 
+impl Comparison {
+    pub(crate) fn device_profiles_requested(&self) -> bool {
+        // Missing required profiles have no spec. Synthetic archive rows
+        // always have exactly one ABI and never have an SDK.
+        self.devices
+            .iter()
+            .any(|d| d.sdk_version.is_some() || d.supported_abis.is_empty())
+    }
+}
+
 #[derive(Debug, Clone, Serialize, JsonSchema)]
 pub struct Finding {
     pub id: String,
@@ -77,6 +88,12 @@ pub struct Finding {
     pub evidence: String,
     pub next_step: String,
     pub test: String,
+}
+
+impl Finding {
+    pub(crate) fn blocks(&self, deny_warnings: bool) -> bool {
+        self.severity == "error" || (deny_warnings && self.severity == "warning")
+    }
 }
 
 #[derive(Debug, Clone, Serialize, JsonSchema)]

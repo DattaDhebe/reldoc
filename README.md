@@ -116,6 +116,28 @@ reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/andro
 
 Look for `NATIVE_MISSING` on `armv7-es` at `lib/armeabi-v7a/libvoice.so`, then `resolved` in `verification.changes`. Remove `--format json` for text. `init` requires a new or empty directory and refuses to overwrite your edits.
 
+### Read the release decision at a glance
+
+With the files from the quick start, run the following commands separately. The first returns 1 and the second returns 0.
+
+```sh
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --format summary
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --format summary
+```
+
+`--format summary` shows current blockers first, with up to eight details. In verification, the counts and ZIP size change describe the **rebuild against the original baseline**. The change counts show what happened to the candidate's findings. A successful repair of the simulated APKs gives this result.
+
+```text
+RelDoc · Rebuild · pass · exit 0 · SIMULATED
+
+- Blockers 0 · Warnings 0 · Δ ZIP +0 bytes
+- Supported profiles 4 · Unsupported 0 · Unknown 0
+- Resolved 1 · Persistent 0 · New 0 · Unverified 0
+- [resolved] NATIVE_MISSING · armv7-es · base / lib/armeabi-v7a/libvoice.so
+```
+
+If a rebuild selects a different ABI, the original path may remain **unverified**. Read the explanation before retrying. Exit 2 can occur even with zero current blockers. See the [verification rules](docs/policy.md#verdict-and-verification). Use `--format text` or `--format markdown` for all evidence, `--format json` for automation and `--locale es` for Spanish.
+
 Before using your own builds, review all four device files, the [required profile names](docs/policy.md#require-device-support) and the library rules. Replace the example `libvoice.so` in `config/android.json` or use `config/flutter.json` for a Flutter release with `libflutter.so` and `libapp.so`. Keep the same configuration for comparison, verification and [CI](examples/ci).
 
 `doctor` only checks setup. Standalone APKs need no Java. For genuine bundle selection, [provision Java and bundletool](docs/android.md) and run `reldoc doctor --mode aab-device` first. Correct any reported issue and repeat before comparing AABs.
@@ -169,7 +191,7 @@ The server waits for stdio requests, reads files under the configured root and r
 
 ## Use in CI
 
-The [copyable GitHub Actions workflow](examples/ci) checks prebuilt APKs and writes the affected profiles, evidence, original exit code and a verification command to the job summary. Codes `1` and `2` both stop the job.
+The [copyable GitHub Actions workflow](examples/ci) checks prebuilt APKs and writes the affected profiles, evidence, original exit code and a verification command to the job summary. Choose English or Spanish in the workflow or set [`RELDOC_LOCALE`](examples/ci/README.md#summary-language) in an existing job. Codes `1` and `2` both stop the job.
 
 After provisioning the [Android tools](docs/android.md), a POSIX step can preserve the report and forward the original status.
 

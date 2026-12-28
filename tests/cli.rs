@@ -80,6 +80,91 @@ fn package(path: &Path, app: &str, sdk: u32, files: &[&str]) {
 }
 
 #[test]
+fn summary_names_the_current_build_and_prioritizes_confirmed_findings() {
+    let d = Demo::new();
+    let failure = d.run(&[PAIR, &["--format", "summary"]].concat(), 1);
+    for word in [
+        "Candidate · fail · exit 1",
+        "SIMULATED",
+        "Blockers 1",
+        "Archive only",
+        "NATIVE_MISSING",
+        VOICE,
+    ] {
+        assert!(failure.contains(word), "{failure}");
+    }
+    let verify = [
+        "verify",
+        "good.apk",
+        "broken.apk",
+        "fixed.apk",
+        "--policy",
+        "policy.json",
+        "--locale",
+        "es_MX",
+    ];
+    let summary = d.run(&[&verify[..], &["--format", "summary"]].concat(), 0);
+    assert!(summary.contains("Versión corregida · aprobado · salida 0"));
+    assert!(summary.contains("Bloqueos 0") && summary.contains("Resueltas 1"));
+    assert!(summary.contains("[resuelta] NATIVE_MISSING") && summary.contains(VOICE));
+    assert!(!summary.contains("Restaura") && !summary.contains("SHA-256"));
+    let markdown = d.run(&[&verify[..], &["--format", "markdown"]].concat(), 0);
+    assert!(markdown.starts_with(&format!("# {}", summary.lines().next().unwrap())));
+    assert!(markdown.contains("presente → ausente") && markdown.contains("solo archivo"));
+    let mut policy = json!({"schema_version":1, "libraries":[{"module":"base","name":"libvoice.so","required":false}]});
+    d.write("policy.json", &policy);
+    let warning = d.run(&[PAIR, &["--format", "summary"]].concat(), 0);
+    assert!(warning.contains("Blockers 0 · Warnings 1"));
+    let denied = d.run(
+        &[PAIR, &["--format", "summary", "--deny-warnings"]].concat(),
+        1,
+    );
+    assert!(denied.contains("Blockers 1 · Warnings 1 (included in blockers)"));
+    assert_eq!(denied.matches("NATIVE_OPTIONAL").count(), 1);
+    d.profile();
+    policy["libraries"][0]["required"] = json!(true);
+    policy["required_profiles"] = json!((0..10).map(|i| format!("perfil-{i}")).collect::<Vec<_>>());
+    d.write("policy.json", &policy);
+    let mixed = d.run(
+        &[PAIR, &["--devices", "España.json", "--format", "summary"]].concat(),
+        2,
+    );
+    assert!(mixed.contains("Blockers 1") && mixed.contains("Unknown 10"));
+    assert_eq!(mixed.matches("EVIDENCE_MISSING").count(), 7);
+    assert!(mixed.find("NATIVE_MISSING").unwrap() < mixed.find("EVIDENCE_MISSING").unwrap());
+    assert!(mixed.contains("3 more") && mixed.contains("--format text"));
+}
+
+#[test]
+fn localized_demo_and_inspection_preserve_machine_identity() {
+    let d = Demo::new();
+    let generated = d.run(&["demo", "--out", "ejemplo", "--locale", "es-MX"], 0);
+    assert!(generated.contains("APK simulados"));
+    let inspect = ["inspect", "ejemplo/good.apk"];
+    let localized = d.run(&[&inspect[..], &["--locale", "es"]].concat(), 0);
+    assert!(localized.contains("SIMULACIÓN") && localized.contains("módulos base"));
+    assert_eq!(
+        d.json(&inspect, 0),
+        d.json(&[&inspect[..], &["--locale", "es"]].concat(), 0)
+    );
+    d.apk("old.apk", 35, &[VOICE]);
+    d.profile();
+    let unsupported = d.run(
+        &[
+            "compare",
+            "old.apk",
+            "old.apk",
+            "--devices",
+            "España.json",
+            "--format",
+            "summary",
+        ],
+        0,
+    );
+    assert!(unsupported.contains("Unsupported 1") && unsupported.contains("required_profiles"));
+}
+
+#[test]
 fn a_identical_and_repeatable_demo() {
     let d = Demo::new();
     let args = [

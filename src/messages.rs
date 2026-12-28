@@ -15,7 +15,7 @@ static EN: LazyLock<Catalog> = LazyLock::new(|| {
 static ES: LazyLock<Catalog> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../locales/es.json")).expect("Spanish catalog")
 });
-pub(crate) fn language(locale: &str) -> &'static str {
+pub fn language(locale: &str) -> &'static str {
     if locale
         .split(['-', '_'])
         .next()

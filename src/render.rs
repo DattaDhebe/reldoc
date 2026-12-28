@@ -1,5 +1,43 @@
 use crate::{Comparison, Observation, Report, archive::Identity};
 use std::fmt::Write;
+mod summary;
+pub use summary::summary;
+
+// Translate controlled vocabulary only. IDs, user names, paths, archive
+// evidence and the serialized v1 report keep their original spelling.
+fn label(value: &str, es: bool) -> &str {
+    if !es {
+        return value;
+    }
+    match value {
+        "pass" => "aprobado",
+        "fail" => "fallo",
+        "incomplete" => "incompleto",
+        "warning" => "advertencia",
+        "supported" => "compatible",
+        "unsupported" => "incompatible",
+        "unknown" => "sin confirmar",
+        "archive_only" => "solo archivo",
+        "not_applicable" => "no corresponde",
+        "present" => "presente",
+        "missing" => "ausente",
+        "different_abi" => "otra ABI",
+        "resolved" => "resuelta",
+        "persistent" => "persistente",
+        "unverified" => "sin verificar",
+        "newly_introduced" => "nueva",
+        "native" => "bibliotecas nativas",
+        "resources" => "recursos",
+        "assets" => "archivos de assets",
+        "other" => "otros",
+        "baseline" => "versión de referencia",
+        "candidate" => "versión candidata",
+        "fix" => "versión corregida",
+        "possible" => "posible",
+        "verified" => "verificada",
+        _ => value,
+    }
+}
 
 // Keep script direction and ordinary international text intact. Escape
 // formatting controls and isolate inline data from Markdown syntax.
@@ -21,6 +59,11 @@ fn safe(s: &str, md: bool) -> String {
 }
 
 pub fn inspect_text(id: &Identity, md: bool) -> String {
+    inspect_localized(id, md, "en")
+}
+
+pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
+    let es = crate::language(locale) == "es";
     let e = |v: &str| safe(v, md);
     let label = if md { "### " } else { "" };
     let mut s = format!(
@@ -29,28 +72,41 @@ pub fn inspect_text(id: &Identity, md: bool) -> String {
         id.kind,
         e(id.version_name.as_deref().unwrap_or("?")),
         id.version_code,
-        if id.simulated { " · SIMULATED" } else { "" }
+        if !id.simulated {
+            ""
+        } else if es {
+            " · SIMULACIÓN"
+        } else {
+            " · SIMULATED"
+        }
     );
     writeln!(
         s,
-        "- SDK {} → {} · {} bytes · variant {}",
+        "- SDK {} → {} · {} bytes · {} {}",
         id.min_sdk,
         id.target_sdk,
         id.bytes,
+        if es { "variante" } else { "variant" },
         e(id.variant.as_deref().unwrap_or("—"))
     )
     .unwrap();
     writeln!(
         s,
-        "- ABI {} · modules {}",
+        "- ABI {} · {} {}",
         e(&id.abis.join(", ")),
+        if es { "módulos" } else { "modules" },
         e(&id.modules.join(", "))
     )
     .unwrap();
     if !id.unknown_modules.is_empty() {
         writeln!(
             s,
-            "- Unknown delivery {}",
+            "- {} {}",
+            if es {
+                "Entrega sin confirmar"
+            } else {
+                "Unknown delivery"
+            },
             e(&id.unknown_modules.join(", "))
         )
         .unwrap();
@@ -59,8 +115,12 @@ pub fn inspect_text(id: &Identity, md: bool) -> String {
     s
 }
 
-fn observation(obs: &Observation) -> String {
-    let mut row = format!("{} ({})", obs.status, obs.abi.as_deref().unwrap_or("—"));
+fn observation(obs: &Observation, es: bool) -> String {
+    let mut row = format!(
+        "{} ({})",
+        label(&obs.status, es),
+        obs.abi.as_deref().unwrap_or("—")
+    );
     if let Some(r) = &obs.download {
         write!(row, " [{}–{} bytes]", r.min, r.max).unwrap();
     }
@@ -83,7 +143,7 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         writeln!(out, "\n{h}{}\n", if es { sp } else { en }).unwrap()
     };
     section(out, "Findings", "Resultados");
-    if c.findings.is_empty() {
+    if c.findings.is_empty() && c.errors.is_empty() {
         writeln!(
             out,
             "{}",
@@ -99,19 +159,25 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         writeln!(
             out,
             "- [{}] {} · {} · {} / {} / {} · {} → {}\n  - {}\n  - {}\n  - {}",
-            f.severity,
+            label(&f.severity, es),
             f.id,
             e(&f.message),
             e(&f.profile),
             e(&f.module),
             e(&f.abi),
-            e(&f.baseline),
-            e(&f.candidate),
+            e(label(&f.baseline, es)),
+            e(label(&f.candidate, es)),
             e(&f.evidence),
             e(&f.next_step),
             e(&f.test)
         )
         .unwrap();
+    }
+    if !c.errors.is_empty() {
+        section(out, "Incomplete checks", "Comprobaciones incompletas");
+        for error in &c.errors {
+            writeln!(out, "- {}", e(error)).unwrap();
+        }
     }
     section(
         out,
@@ -132,8 +198,8 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         writeln!(
             out,
             "- {name} · {} → {}",
-            e(&observation(&d.baseline)),
-            e(&observation(&d.candidate))
+            e(&observation(&d.baseline, es)),
+            e(&observation(&d.candidate, es))
         )
         .unwrap();
         if let Some(delta) = d.download_delta {
@@ -144,7 +210,7 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
                 out,
                 "  - {} {limit} bytes · {}",
                 if es { "Límite" } else { "Budget" },
-                d.budget
+                label(&d.budget, es)
             )
             .unwrap();
         }
@@ -164,8 +230,8 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
                 },
                 e(&lib.module),
                 e(&lib.path),
-                lib.baseline,
-                lib.candidate
+                label(&lib.baseline, es),
+                label(&lib.candidate, es)
             )
             .unwrap();
         }
@@ -180,7 +246,9 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         writeln!(
             out,
             "- {} {:+} / {:+}",
-            group.category, group.compressed_delta, group.uncompressed_delta
+            label(&group.category, es),
+            group.compressed_delta,
+            group.uncompressed_delta
         )
         .unwrap();
     }
@@ -204,7 +272,14 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
     if !c.ownership.is_empty() {
         section(out, "Ownership evidence", "Pruebas de procedencia");
         for row in &c.ownership {
-            write!(out, "- {} · {} · {}", e(&row.path), row.build, row.status).unwrap();
+            write!(
+                out,
+                "- {} · {} · {}",
+                e(&row.path),
+                label(&row.build, es),
+                label(&row.status, es)
+            )
+            .unwrap();
             if !row.candidates.is_empty() {
                 write!(out, " {}", e(&row.candidates.join(", "))).unwrap();
             }
@@ -227,24 +302,30 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
 fn render(report: &Report, md: bool) -> String {
     let es = report.locale == "es";
     let h = if md { "## " } else { "" };
-    let mut out = format!(
-        "{}RelDoc · {} · exit {}\n\n",
-        if md { "# " } else { "" },
-        report.status,
-        report.exit_code
-    );
-    out.push_str(&inspect_text(&report.baseline, md));
+    let mut out = summary::overview(report, md);
     writeln!(
         out,
         "\n{h}{}\n",
         if es {
-            "Versión candidata"
+            "Versión de referencia"
         } else {
-            "Candidate"
+            "Baseline"
         }
     )
     .unwrap();
-    out.push_str(&inspect_text(&report.candidate, md));
+    out.push_str(&inspect_localized(&report.baseline, md, &report.locale));
+    writeln!(
+        out,
+        "\n{h}{}\n",
+        match (report.verification.is_some(), es) {
+            (true, true) => "Versión candidata original",
+            (true, false) => "Original candidate",
+            (false, true) => "Versión candidata",
+            (false, false) => "Candidate",
+        }
+    )
+    .unwrap();
+    out.push_str(&inspect_localized(&report.candidate, md, &report.locale));
     review(&mut out, &report.comparison, md, es);
     if let (Some(fix), Some(v)) = (&report.fix, &report.verification) {
         writeln!(
@@ -253,13 +334,13 @@ fn render(report: &Report, md: bool) -> String {
             if es { "Verificación" } else { "Verification" }
         )
         .unwrap();
-        out.push_str(&inspect_text(fix, md));
+        out.push_str(&inspect_localized(fix, md, &report.locale));
         for r in &v.changes {
             let f = &r.finding;
             writeln!(
                 out,
                 "- {} · {} · {} / {} / {}",
-                r.state,
+                label(&r.state, es),
                 f.id,
                 safe(&f.profile, md),
                 safe(&f.module, md),

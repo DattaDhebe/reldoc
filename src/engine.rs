@@ -223,11 +223,19 @@ impl Plan {
                 );
             }
             if b.status == "unsupported" {
-                let before = if supported(a) { a } else { former.unwrap_or(a) };
-                let lost = supported(before);
+                let candidate_only = former.filter(|o| !supported(a) && supported(o));
+                let lost = supported(a) || candidate_only.is_some();
                 let required = self.real && self.policy.required_profiles.contains(&device.name);
                 if lost || (required && a.status == "unsupported") {
-                    result.findings.push(scope.finding(
+                    // A rebuild can drop support introduced by the candidate.
+                    // Keep the baseline observation tied to the original build.
+                    let reason = b.reason.as_deref().unwrap_or_default();
+                    let (abi, evidence) = match candidate_only.and_then(|o| o.abi.as_deref()) {
+                        Some(abi) => (abi, format!("candidate supported {abi}. {reason}")),
+                        None => (scope.abi, reason.to_owned()),
+                    };
+                    let support = Scope { abi, ..scope };
+                    result.findings.push(support.finding(
                         if lost {
                             "SUPPORT_LOST"
                         } else {
@@ -235,9 +243,9 @@ impl Plan {
                         },
                         "base",
                         "",
-                        if lost { &before.status } else { &a.status },
+                        &a.status,
                         &b.status,
-                        b.reason.clone().unwrap_or_default(),
+                        evidence,
                     ));
                 }
             }
@@ -643,6 +651,32 @@ fn classify(first: &Comparison, second: &Comparison) -> Vec<Resolution> {
     changes
 }
 
+// A valid selection can still leave the original ABI-specific path unchecked.
+// Unknown selections and actual support losses already have their own findings.
+pub(crate) fn abi_switch(rebuild: &Comparison, f: &Finding, locale: &str) -> Option<String> {
+    if !matches!(f.id.as_str(), "NATIVE_MISSING" | "NATIVE_OPTIONAL") {
+        return None;
+    }
+    let abi = rebuild
+        .devices
+        .iter()
+        .find(|d| d.profile == f.profile && d.candidate.status == "supported")
+        .and_then(|d| d.candidate.abi.as_deref())
+        .filter(|abi| *abi != f.abi)?;
+    let file = format!("{} / {} / {}", f.profile, f.module, f.path);
+    Some(if locale == "es" {
+        format!(
+            "{file} — La nueva compilación seleccionó la ABI {abi}. Repite verify con el mismo perfil y una compilación que seleccione {}.",
+            f.abi
+        )
+    } else {
+        format!(
+            "{file} — The rebuild selected ABI {abi}. Repeat verify with the same profile and a build that selects {}.",
+            f.abi
+        )
+    })
+}
+
 fn profiles(artifacts: &[Artifact], policy: &Policy) -> Result<Vec<Device>> {
     let mut abis: BTreeSet<_> = artifacts
         .iter()
@@ -750,16 +784,20 @@ pub fn analyze(req: &Request, tools: &Tools, cancel: &AtomicBool) -> Result<Repo
     check()?;
     let comparison = plan.compare(&artifacts, 1, None);
     let verification = req.fix.as_ref().map(|_| {
-        let next = plan.compare(&artifacts, 2, Some(&comparison));
+        let mut next = plan.compare(&artifacts, 2, Some(&comparison));
         let changes = classify(&comparison, &next);
+        for change in changes.iter().filter(|r| r.state == "unverified") {
+            if let Some(reason) = abi_switch(&next, &change.finding, plan.locale) {
+                next.errors.push(reason);
+            }
+        }
         Verification {
             comparison: next,
             changes,
         }
     });
     let final_run = verification.as_ref().map_or(&comparison, |v| &v.comparison);
-    let blocks = |f: &Finding| f.severity == "error" || (deny_warnings && f.severity == "warning");
-    let failure = final_run.findings.iter().any(blocks);
+    let failure = final_run.findings.iter().any(|f| f.blocks(deny_warnings));
     let incomplete = incomplete(&comparison)
         || verification.as_ref().is_some_and(|v| {
             incomplete(&v.comparison)

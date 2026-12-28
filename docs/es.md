@@ -38,6 +38,19 @@ Revisa los cuatro perfiles y sustituye `libvoice.so` en `config/android.json` po
 
 `doctor` solo comprueba los requisitos. Para APK independientes no hace falta Java. Para seleccionar APK de un AAB, [instala Java 17 y bundletool](android.md) y ejecuta `reldoc doctor --mode aab-device --locale es`. Corrige los errores antes de comparar. Usa la misma configuración en local y en [GitHub Actions](../examples/ci/README.md#comprobar-una-versión-en-github-actions). [Pruebas de v0.2](v0.2.md) · [Seguridad y firma de prueba](../SECURITY.md#informar-de-un-problema-de-seguridad)
 
+### Lee la decisión en la terminal
+
+Con los archivos de la prueba anterior, ejecuta cada línea por separado. La primera devuelve 1 y la segunda, 0.
+
+```sh
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --format summary --locale es
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --format summary --locale es
+```
+
+El resumen muestra hasta ocho incidencias, primero las que bloquean la entrega. En `verify`, los bloqueos, la compatibilidad y la diferencia de tamaño del ZIP corresponden a la corrección frente a la versión de referencia. Las incidencias se clasifican como resueltas, persistentes, nuevas o sin verificar. El informe completo está disponible con `--format text` o `--format markdown`.
+
+Si la nueva compilación selecciona otra ABI, el archivo original puede quedar sin verificar. El código 2 indica que faltan pruebas, aunque no haya bloqueos confirmados. Revisa la ruta y las dos ABI antes de repetir el análisis. Para activar el [resumen en español en GitHub Actions](../examples/ci/README.md#idioma-del-resumen), selecciona `es` o configura `RELDOC_LOCALE=es` en tu flujo de trabajo.
+
 ## Demostración sin perfiles
 
 La demostración genera APK **simulados** en un directorio nuevo. El primer informe debe indicar un fallo en ARMv7. La verificación debe terminar con éxito. Puedes consultar un [informe de ejemplo](../examples/output/verify-es.md).
@@ -45,9 +58,9 @@ La demostración genera APK **simulados** en un directorio nuevo. El primer info
 ### Terminal POSIX
 
 ```sh
-reldoc demo --out "./prueba local"
+reldoc demo --out "./prueba local" --locale es
 cd "./prueba local"
-reldoc inspect good.apk
+reldoc inspect good.apk --locale es
 reldoc compare good.apk broken.apk --policy policy.json --locale es || test "$?" -eq 1
 reldoc verify good.apk broken.apk fixed.apk --policy policy.json --locale es --format markdown
 ```
@@ -55,9 +68,9 @@ reldoc verify good.apk broken.apk fixed.apk --policy policy.json --locale es --f
 ### PowerShell
 
 ```powershell
-reldoc demo --out ".\prueba local"
+reldoc demo --out ".\prueba local" --locale es
 Set-Location ".\prueba local"
-reldoc inspect good.apk
+reldoc inspect good.apk --locale es
 reldoc compare good.apk broken.apk --policy policy.json --locale es
 if ($LASTEXITCODE -ne 1) { throw 'Se esperaba un fallo en ARMv7' }
 reldoc verify good.apk broken.apk fixed.apk --policy policy.json --locale es --format markdown
