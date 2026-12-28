@@ -54,7 +54,8 @@
     "locale": {
       "enum": [
         "en",
-        "es"
+        "es",
+        "ar"
       ],
       "type": "string"
     },

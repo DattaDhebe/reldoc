@@ -43,6 +43,10 @@ For the standalone MCP command, first build the source sample and point `RELDOC_
 
 The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
 
+## Release 0.4.0
+
+Use the [multilingual verification record](v0.4.md) to reproduce the CLI, MCP, device delivery and browser checks. Follow the [original benchmark](benchmark.md) and the [public APK benchmark](benchmark-v2.md) to repeat the frozen evaluations. The browser checks have separate development dependencies and run in the Linux job. Windows and macOS also exercise genuine device splits with the pinned Android tools.
+
 ## Release 0.3.1
 
 The v0.3.0 Windows MSVC ZIP passed on the hosted development runner. On a Windows host without `VCRUNTIME140.dll`, the same verified executable failed to start with code `0xC0000135`. Its import table contained that library. The v0.3.1 packaging command builds for the explicit MSVC target with Rust's [static C runtime option](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes). This affects the portable package only.

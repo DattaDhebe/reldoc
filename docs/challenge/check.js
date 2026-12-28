@@ -1,4 +1,5 @@
 import { review, requiredLimit } from '../demo/model.js'
+import { readLimit } from '../demo/language.js'
 
 // Return a reason as well as a verdict so a retry can teach the relevant rule.
 export function check (step, value) {
@@ -14,8 +15,8 @@ export function check (step, value) {
     return review('verify').exitCode === 0 ? 'correct' : 'blocked'
   }
   if (step !== 'budget') throw new Error('Unknown challenge step')
-  if (!/^[0-9]+$/.test(value) || Number(value) > 100000) return 'invalid'
-  const limit = Number(value)
+  const limit = readLimit(value)
+  if (limit === null) return 'invalid'
   if (review('size', limit).exitCode !== 0) return 'low'
   return limit === requiredLimit ? 'correct' : 'high'
 }

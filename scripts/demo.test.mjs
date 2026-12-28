@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { profiles, review, exportDemo, cli, measures, requiredLimit } from '../docs/demo/model.js'
+import { readLimit, resolveLocale, translations } from '../docs/demo/language.js'
 import { check } from '../docs/challenge/check.js'
-import { completion } from '../docs/challenge/card.js'
+import { completion, drawCard } from '../docs/challenge/card.js'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 const log = read('docs/evidence/windows-2026-12-27.txt').split(/\r?\n/)
@@ -105,17 +106,89 @@ test('challenge accepts only the affected profile and a packaging-only conclusio
   assert.equal(check('verify', 'delivery'), 'correct')
 })
 
+test('display locale falls back by language and missing messages fall back to English', () => {
+  for (const [requested, expected] of [
+    ['es-MX', 'es'], ['ES_ar', 'es'], ['AR-eg', 'ar'], ['ar_SA', 'ar'],
+    ['en-GB', 'en'], ['fr', 'en'], ['arabic', 'en'], ['', 'en'], [null, 'en']
+  ]) {
+    assert.equal(resolveLocale(requested), expected)
+    const { tr, dir, lang, query } = translations(requested)
+    assert.equal(lang, expected)
+    assert.equal(dir, expected === 'ar' ? 'rtl' : 'ltr')
+    assert.equal(query, expected === 'en' ? '' : '?lang=' + expected)
+    assert.equal(tr('en', 'es', 'ar'), expected)
+    assert.equal(tr('Missing', undefined, ''), 'Missing')
+  }
+})
+
+test('both pages provide all static translations and a native language selector', () => {
+  for (const file of ['docs/index.html', 'docs/challenge/index.html']) {
+    const page = read(file)
+    assert.match(page, /<select id="language" aria-label="Language">/)
+    assert.deepEqual([...page.matchAll(/<option value="(\w+)"/g)].map(m => m[1]), ['en', 'es', 'ar'])
+    assert.match(page, /id="preview" hidden data-es="[^"]+" data-ar="[^"]+"/)
+    for (const [tag] of page.matchAll(/<[^>]*\bdata-(?:es|ar)=[^>]+>/g)) {
+      assert.match(tag, /data-es="[^"]+"/)
+      assert.match(tag, /data-ar="[^"]*\p{Script=Arabic}[^"]*"/u)
+    }
+  }
+})
+
+test('localized display names keep device locale order and byte input preserves machine evidence', () => {
+  const row = profiles.find(p => p.id === 'arm64-en-fr')
+  const report = JSON.stringify(exportDemo('size', requiredLimit))
+  for (const [locale, label, digits] of [
+    ['en', 'English + French', '66396'],
+    ['es-MX', 'Inglés + Francés', '66396'],
+    ['ar-EG', 'الإنجليزية + الفرنسية', '٦٦٣٩٦'],
+    ['ar', 'الإنجليزية + الفرنسية', '۶۶۳۹۶']
+  ]) {
+    assert.equal(translations(locale).language(row), label)
+    assert.deepEqual(row.locales, ['en', 'fr'])
+    const limit = readLimit(digits)
+    assert.equal(limit, requiredLimit)
+    assert.equal(JSON.stringify(exportDemo('size', limit)), report)
+    assert.equal(check('budget', digits), 'correct')
+  }
+  assert.equal(check('budget', '٦٦٣٩٥'), 'low')
+  assert.equal(check('budget', '٦٦٣٩٧'), 'high')
+  for (const text of ['٦٦٬٣٩٦', '٦٦٣٩٦٫٠', '١٠٠٠٠١', '٠xFF', '٦٦\u202e٣٩٦']) {
+    assert.equal(readLimit(text), null)
+    assert.equal(check('budget', text), 'invalid')
+  }
+})
+
 test('completion cards link to a fresh localized challenge without revealing answers', () => {
   const url = 'https://dattadhebe.github.io/reldoc/challenge/'
-  for (const spanish of [false, true]) {
-    const card = completion(spanish)
-    assert.equal(card.url, spanish ? url + '?lang=es' : url)
-    assert.equal(card.result, spanish ? '3 de 3 resueltos' : '3 of 3 solved')
-    assert.equal(card.title, spanish ? 'Reto de lanzamiento' : 'Release challenge')
-    assert.ok(card.message.startsWith(spanish ? 'He resuelto' : 'I solved'))
+  for (const [locale, query, result, title, opening] of [
+    ['en', '', '3 of 3 solved', 'Release challenge', 'I solved'],
+    ['es-MX', '?lang=es', '3 de 3 resueltos', 'Reto de lanzamiento', 'He resuelto'],
+    ['ar-EG', '?lang=ar', 'أكملت ٣ من ٣ خطوات', 'تحدّي الإصدار', 'أكملت']
+  ]) {
+    const card = completion(locale)
+    assert.equal(card.url, url + query)
+    assert.equal(card.result, result)
+    assert.equal(card.title, title)
+    assert.ok(card.message.startsWith(opening))
     assert.ok(card.message.endsWith('\n' + card.url))
-    assert.doesNotMatch(card.message, /armv7|libvoice|66[., ]?396|playback|reproducción/i)
+    assert.doesNotMatch(card.message, /armv7|libvoice|66[., ]?396|٦٦[٬ ]?٣٩٦|playback|reproducción|تشغيل الصوت/i)
   }
+  assert.equal(completion('unknown?debug=1').url, url)
+})
+
+test('Arabic card aligns its title on the right and preserves the LTR brand and URL', () => {
+  const card = completion('ar')
+  const printed = []
+  const noop = () => {}
+  drawCard({
+    save: noop, restore: noop, beginPath: noop, moveTo: noop, lineTo: noop, fill: noop,
+    stroke: noop, roundRect: noop, translate: noop, rotate: noop, quadraticCurveTo: noop,
+    fillText (text) { printed.push([text, this.direction, this.textAlign]) }
+  }, card)
+  assert.deepEqual(printed, [
+    ['RelDoc', 'ltr', 'right'], ['ANDROID', 'ltr', 'right'], [card.title, 'rtl', 'right'],
+    ['٣/٣', 'ltr', 'right'], [card.url.slice('https://'.length), 'ltr', 'right']
+  ])
 })
 
 test('challenge separates invalid answers, overly strict budgets and passing limits with slack', () => {

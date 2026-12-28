@@ -194,18 +194,26 @@ impl ServerHandler for Server {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
+        let arguments = request.arguments.unwrap_or_default();
+        let locale = crate::language(
+            arguments
+                .get("locale")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
+        );
+        let local = |message: &str| crate::diagnostic(locale, message);
         let &(view, _, _) = View::ALL
             .iter()
             .find(|(_, name, _)| *name == request.name)
             .ok_or_else(|| {
-                ErrorData::invalid_params("Unknown RelDoc tool. Check tools/list", None)
+                ErrorData::invalid_params(local("Unknown RelDoc tool. Check tools/list"), None)
             })?;
-        let args = Arguments::parse(view, request.arguments.unwrap_or_default())
-            .map_err(|e| ErrorData::invalid_params(e.to_string(), None))?;
+        let args = Arguments::parse(view, arguments)
+            .map_err(|e| ErrorData::invalid_params(local(&e.to_string()), None))?;
         let Ok(permit) = self.slot.clone().try_acquire_owned() else {
-            return Ok(failure(
+            return Ok(failure(local(
                 "Analysis already running. Retry after it completes",
-            ));
+            )));
         };
         let root = self.root.clone();
         let tools = self.tools.clone();
@@ -221,13 +229,13 @@ impl ServerHandler for Server {
         });
         tokio::select! {
             biased;
-            _ = context.ct.cancelled() => Ok(failure("Request cancelled")),
-            _ = tokio::time::sleep(DEADLINE) => Ok(failure("Analysis timed out. Try fewer devices")),
+            _ = context.ct.cancelled() => Ok(failure(local("Request cancelled"))),
+            _ = tokio::time::sleep(DEADLINE) => Ok(failure(local("Analysis timed out. Try fewer devices"))),
             result = worker => match result {
                 Ok(Ok(data)) => Ok(CallToolResult::structured(data).into()),
                 // Display only the public context, never the underlying I/O error or app contents.
-                Ok(Err(e)) => Ok(failure(e.to_string())),
-                Err(_) => Err(ErrorData::internal_error("Analysis worker failed", None)),
+                Ok(Err(e)) => Ok(failure(local(&e.to_string()))),
+                Err(_) => Err(ErrorData::internal_error(local("Analysis worker failed"), None)),
             },
         }
     }

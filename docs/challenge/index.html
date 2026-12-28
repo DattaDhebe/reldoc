@@ -16,17 +16,22 @@
   <header>
     <nav class="wrap">
       <a class="brand" href="../"><img src="../demo/wordmark.svg" width="142" height="33" alt="RelDoc"></a>
-      <span class="demo-label" data-es="Reto de lanzamiento">Release challenge</span>
-      <button id="language" lang="es" aria-label="Español">ES</button>
-      <a id="demo" href="../" data-es="Demo">Live demo</a>
+      <span class="demo-label" data-es="Reto de lanzamiento" data-ar="تحدّي الإصدار">Release challenge</span>
+      <select id="language" aria-label="Language">
+        <option value="en" lang="en" dir="ltr">English</option>
+        <option value="es" lang="es" dir="ltr">Español</option>
+        <option value="ar" lang="ar" dir="rtl">العربية</option>
+      </select>
+      <a id="demo" href="../" data-es="Demo" data-ar="العرض">Live demo</a>
       <a class="github" href="https://github.com/DattaDhebe/reldoc">GitHub</a>
     </nav>
   </header>
   <main class="wrap">
     <div class="intro">
       <div>
-        <h1 data-es="¿Listo para publicar?">Ready to ship?</h1>
-        <p data-es="Tres decisiones con resultados reales de Android. Sin instalar ni subir archivos.">Make three decisions using recorded Android build results. No installs or uploads.</p>
+        <h1 data-es="¿Listo para publicar?" data-ar="هل أنت مستعد للنشر؟">Ready to ship?</h1>
+        <p data-es="Tres decisiones con resultados reales de Android. Sin instalar ni subir archivos." data-ar="اتخذ ثلاثة قرارات بناءً على نتائج مسجّلة لإصدارات Android حقيقية. لا حاجة إلى تثبيت أي برنامج أو رفع أي ملف.">Make three decisions using recorded Android build results. No installs or uploads.</p>
+        <p id="preview" hidden data-es="Traducción preliminar pendiente de revisión humana." data-ar="ترجمة تجريبية لم تخضع بعد لمراجعة بشرية."></p>
       </div>
       <img class="art" src="../demo/flow.svg" alt="" width="711" height="350">
     </div>
@@ -34,29 +39,29 @@
     <div id="workspace" hidden>
       <div class="steps">
         <ol id="progress"></ol>
-        <button id="restart" data-es="Reiniciar">Restart</button>
+        <button id="restart" data-es="Reiniciar" data-ar="البدء من جديد">Restart</button>
       </div>
       <form id="task" novalidate>
         <section id="exhibit" aria-labelledby="exhibitTitle"></section>
         <section id="decision" aria-labelledby="question">
-          <h2 id="question" tabindex="-1"></h2>
+          <h2 id="question"></h2>
           <p id="ask"></p>
           <div id="controls"></div>
           <p id="response" role="status" aria-live="polite"></p>
-          <button id="submit" type="submit"></button>
+          <button id="submit" type="submit" aria-describedby="response"></button>
         </section>
       </form>
     </div>
     <details id="coach">
-      <summary data-es="Resolver con un agente de programación">Try it with a coding agent</summary>
+      <summary data-es="Resolver con un agente de programación" data-ar="جرّب التحدّي مع وكيل برمجة">Try it with a coding agent</summary>
       <p id="prompt"></p>
-      <button id="copy" data-es="Copiar instrucciones">Copy prompt</button>
+      <button id="copy" data-es="Copiar instrucciones" data-ar="نسخ التعليمات">Copy prompt</button>
       <span role="status" id="notice"></span>
     </details>
     <footer>
-      <p><a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/evidence/windows-2026-12-27.txt" data-es="Registro de compilación">Build log</a> ·
-      <a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/android.md" data-es="Reproducir las pruebas">Reproduce the checks</a></p>
-      <a class="install" href="https://github.com/sponsors/DattaDhebe" data-es="♡ Patrocinar RelDoc">♡ Sponsor RelDoc</a>
+      <p><a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/evidence/windows-2026-12-27.txt" data-es="Registro de compilación" data-ar="سجلّ البناء">Build log</a> ·
+      <a href="https://github.com/DattaDhebe/reldoc/blob/main/docs/android.md" data-es="Reproducir las pruebas" data-ar="إعادة الفحوص">Reproduce the checks</a></p>
+      <a class="install" href="https://github.com/sponsors/DattaDhebe" data-es="♡ Patrocinar RelDoc" data-ar="♡ ادعم RelDoc">♡ Sponsor RelDoc</a>
     </footer>
   </main>
 </body>

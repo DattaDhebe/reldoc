@@ -1,4 +1,4 @@
-// Reproduce the English and Spanish quick starts from an empty working directory.
+// Reproduce all three quick starts from empty working directories.
 // The timer covers the five local commands after toolchain and CLI installation.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 
 const bin = process.env.RELDOC_TEST_BIN ?? resolve(process.env.CARGO_TARGET_DIR || 'target',
   'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
-for (const locale of ['en', 'es']) {
+for (const locale of ['en', 'es', 'ar']) {
   const cwd = mkdtempSync(join(tmpdir(), 'RelDoc 試験 خطط '))
   try {
     const start = performance.now()
@@ -30,7 +30,7 @@ for (const locale of ['en', 'es']) {
     const setup = run(['doctor', '--mode', 'apk', ...json])
     assert.equal(setup.ready, true)
     assert.equal(setup.locale, locale)
-    run(['demo', '--out', 'demo'])
+    run(['demo', '--out', 'demo', ...language])
     const report = run(['compare', ...inputs, ...policy], 1)
     assert.equal(report.locale, locale)
     assert.equal(report.comparison.devices.length, 4)
@@ -47,13 +47,13 @@ for (const locale of ['en', 'es']) {
 
     // Keep the human-facing examples aligned with the machine results. These
     // two extra commands are outside the original five-command timing.
-    const compact = [...config, '--format', 'summary', ...(locale === 'es' ? language : [])]
+    const compact = [...config, '--format', 'summary', ...language]
     const before = run(['compare', ...inputs, ...compact], report.exit_code)
     const after = run(['verify', ...inputs, 'demo/fixed.apk', ...compact], fix.exit_code)
     for (const text of [before, after]) {
       for (const field of ['id', 'profile', 'path']) assert.ok(text.includes(issue[field]), text)
     }
-    assert.ok(after.includes(locale === 'es' ? 'Resueltas 1' : 'Resolved 1'))
+    assert.ok(after.includes({ en: 'Resolved 1', es: 'Resueltas 1', ar: 'تم حلها 1' }[locale]), after)
     if (locale === 'en') {
       const doc = readFileSync(new URL('../README.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
       assert.ok(doc.includes(after.replaceAll('\r\n', '\n')), 'Update the README verification summary')

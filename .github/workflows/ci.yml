@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   portable:
-    name: Offline checks (${{ matrix.os }})
+    name: Release checks (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +40,47 @@ jobs:
         run: |
           node --test scripts/demo.test.mjs scripts/windows-runtime.test.mjs benchmarks/peers/validate.test.mjs
           node benchmarks/peers/charts.mjs
+      - name: Check keyboard navigation, labels and layout in all three languages
+        if: runner.os == 'Linux'
+        working-directory: scripts/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+      # The Linux Android job below runs this test with the same JDK and JAR.
+      - name: Verify multilingual CLI and MCP split selection on Windows and macOS
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          RELDOC_BUNDLETOOL: ${{ github.workspace }}/.reldoc/bundletool.jar
+          RELDOC_SAMPLE_DIR: ${{ github.workspace }}/.reldoc/sample
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          mkdir -p .reldoc/java
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            archive=OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip
+            digest=eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87
+            java_path=bin/java.exe
+            tar_cmd="$SYSTEMROOT/System32/tar.exe"
+          else
+            archive=OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.21.1_2.tar.gz
+            digest=2a88ccb044a8fb00957be93245da6357c11b55717511509d147cbcc5d93b2109
+            java_path=Contents/Home/bin/java
+            tar_cmd=tar
+          fi
+          curl -fsSL --retry 3 "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/$archive" -o ".reldoc/$archive"
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o .reldoc/bundletool.jar
+          verify_digest() {
+            node -e 'require("node:assert/strict").equal(require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(process.argv[1])).digest("hex"), process.argv[2])' "$1" "$2"
+          }
+          verify_digest ".reldoc/$archive" "$digest"
+          verify_digest .reldoc/bundletool.jar a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+          "$tar_cmd" -xf ".reldoc/$archive" --strip-components=1 -C .reldoc/java
+          RELDOC_JAVA=$(node -p 'require("node:path").resolve(process.argv[1])' ".reldoc/java/$java_path" | tr -d '\r')
+          export RELDOC_JAVA
+          "$RELDOC_JAVA" -version
+          "$RELDOC_JAVA" -cp "$RELDOC_BUNDLETOOL" examples/android/Build.java
+          cargo test --locked --offline --test mcp j_l_real_bundletool_over_stdio -- --ignored --nocapture
       - name: Package and smoke-test the tagged build
         id: package
         if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')

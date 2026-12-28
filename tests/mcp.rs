@@ -19,6 +19,8 @@ const TIMEOUT: Duration = Duration::from_secs(20);
 
 #[path = "mcp/coverage.rs"]
 mod coverage;
+#[path = "mcp/locales.rs"]
+mod locales;
 
 struct Client {
     child: Child,
@@ -141,32 +143,43 @@ fn demo(root: &Path) {
     );
 }
 
-fn cli(root: &Path, verify: bool, format: &str) -> String {
-    let mut cmd = Command::new(BIN);
+fn analysis_command(root: &Path, mut cmd: Command, input: &Value) -> Command {
+    let verify = input["fix"].is_string();
     cmd.current_dir(root)
         .arg(if verify { "verify" } else { "compare" })
-        .args(["good.apk", "broken.apk"]);
-    if verify {
-        cmd.arg("fixed.apk");
+        .arg(input["baseline"].as_str().unwrap())
+        .arg(input["candidate"].as_str().unwrap());
+    if let Some(fix) = input["fix"].as_str() {
+        cmd.arg(fix);
     }
-    let output = cmd
-        .args([
-            "--policy",
-            "policy.json",
-            "--format",
-            format,
-            "--locale",
-            "es-MX",
-        ])
+    for field in ["policy", "devices", "locale"] {
+        if let Some(v) = input[field].as_str() {
+            cmd.arg(format!("--{field}")).arg(v);
+        }
+    }
+    cmd
+}
+
+fn cli(root: &Path, cmd: Command, input: &Value, format: &str, expected: i32) -> String {
+    let output = analysis_command(root, cmd, input)
+        .args(["--format", format])
         .output()
         .unwrap();
     assert_eq!(
         output.status.code(),
-        Some(if verify { 0 } else { 1 }),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
+        Some(expected),
+        "{input}: {}{}",
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&output.stdout)
     );
     String::from_utf8(output.stdout).unwrap()
+}
+
+fn cli_json(root: &Path, cmd: Command, input: &Value, expected: i32) -> Value {
+    let report: Value = serde_json::from_str(&cli(root, cmd, input, "json", expected)).unwrap();
+    assert_eq!(report["exit_code"], expected);
+    assert_eq!(report["schema_version"], 1);
+    report
 }
 
 fn args() -> Value {
@@ -212,32 +225,55 @@ fn j_legacy_handshake_and_eight_schema_validated_tools_match_cli() {
     assert!(schema.status.success());
     let published: Value = serde_json::from_slice(&schema.stdout).unwrap();
     assert_eq!(published["tools"], listed["result"]["tools"]);
+    let mut input = args();
+    input["locale"] = json!("es-MX");
+    assert_demo_tools(&mut client, &root, tools, &input, "fixed.apk");
+    client.finish();
+}
+
+fn assert_demo_tools(
+    client: &mut Client,
+    root: &Path,
+    tools: &[Value],
+    pair: &Value,
+    fix: &str,
+) -> (Value, Value) {
     let mut names = BTreeSet::new();
-    let compare: Value = serde_json::from_str(&cli(&root, false, "json")).unwrap();
-    let verify: Value = serde_json::from_str(&cli(&root, true, "json")).unwrap();
+    let compare = cli_json(root, Command::new(BIN), pair, 1);
+    let mut triple = pair.clone();
+    triple["fix"] = json!(fix);
+    let verify = cli_json(root, Command::new(BIN), &triple, 0);
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
         assert!(names.insert(name));
         assert_eq!(tool["annotations"]["readOnlyHint"], true);
-        let mut input = args();
-        input["locale"] = json!("es-MX");
-        let expected = if name == "verify_fix" {
-            input["fix"] = json!("fixed.apk");
-            &verify
+        let (mut input, expected) = if name == "verify_fix" {
+            (triple.clone(), &verify)
         } else {
-            &compare
+            (pair.clone(), &compare)
         };
         jsonschema::validator_for(&tool["inputSchema"])
             .unwrap()
             .validate(&input)
             .unwrap();
         if name == "generate_release_report" {
-            let bytes = report(&mut client, input.clone(), &tool["outputSchema"]);
+            let bytes = report(client, input, &tool["outputSchema"]);
             assert_eq!(serde_json::from_str::<Value>(&bytes).unwrap(), compare);
-            input["format"] = json!("markdown");
-            input["fix"] = json!("fixed.apk");
-            let markdown = report(&mut client, input, &tool["outputSchema"]);
-            assert_eq!(markdown.trim_end(), cli(&root, true, "markdown").trim_end());
+            let mut md = triple.clone();
+            md["format"] = json!("markdown");
+            let markdown = report(client, md, &tool["outputSchema"]);
+            assert_eq!(
+                markdown.trim_end(),
+                cli(root, Command::new(BIN), &triple, "markdown", 0).trim_end()
+            );
+            if verify["locale"] == "ar" {
+                assert!(markdown.contains("التحقق"));
+                assert!(markdown.contains("\u{2066}lib/armeabi-v7a/libvoice\\.so\u{2069}"));
+                assert_eq!(
+                    markdown.matches('\u{2066}').count(),
+                    markdown.matches('\u{2069}').count()
+                );
+            }
             continue;
         }
         let validator = jsonschema::validator_for(&tool["outputSchema"]).unwrap();
@@ -247,7 +283,10 @@ fn j_legacy_handshake_and_eight_schema_validated_tools_match_cli() {
             let result = client.success(name, &input);
             validator.validate(&result).unwrap();
             assert_eq!(result["simulated"], true);
-            assert_eq!(result["device_profiles_requested"], false);
+            assert_eq!(
+                result["device_profiles_requested"],
+                pair["devices"].is_string()
+            );
             for field in ["status", "exit_code", "schema_version", "locale"] {
                 assert_eq!(result[field], expected[field]);
             }
@@ -294,7 +333,7 @@ fn j_legacy_handshake_and_eight_schema_validated_tools_match_cli() {
         };
         assert_eq!(Value::Array(rows), wanted, "{name}");
     }
-    client.finish();
+    (compare, verify)
 }
 
 #[test]
@@ -538,40 +577,52 @@ fn j_l_real_bundletool_over_stdio() {
     fs::copy("examples/android/policy.json", root.join("policy.json")).unwrap();
     fs::copy("examples/devices/armv7-es.json", root.join("armv7-es.json")).unwrap();
     coverage::required_aab(root);
-    let output = Command::new(BIN)
-        .arg("compare")
-        .arg(root.join("good.aab"))
-        .arg(root.join("broken.aab"))
-        .arg("--policy")
-        .arg(root.join("policy.json"))
-        .arg("--devices")
-        .arg(root.join("armv7-es.json"))
-        .args(["--locale", "es", "--format", "json"])
-        .output()
-        .unwrap();
-    assert_eq!(
-        output.status.code(),
-        Some(1),
-        "{}{}",
-        String::from_utf8_lossy(&output.stderr),
-        String::from_utf8_lossy(&output.stdout)
-    );
-    let cli: Value = serde_json::from_slice(&output.stdout).unwrap();
     let mut client = Client::connect(root);
     client.response_timeout = Duration::from_secs(610);
     let mut input = json!({
         "baseline":"good.aab", "candidate":"broken.aab", "devices":"armv7-es.json",
-        "policy":"policy.json", "locale":"es"
+        "policy":"policy.json"
     });
-    let device = client.success("check_device_compatibility", &input);
-    println!("Real AAB selection {device}");
-    assert_eq!(device["simulated"], false);
-    assert_eq!(device["exit_code"], 1);
-    assert_eq!(device["items"], cli["comparison"]["devices"]);
-    let selection = &device["items"][0]["candidate"];
-    assert_eq!(selection["tool_version"], "1.18.3");
-    assert!(selection["splits"].as_array().unwrap().len() >= 2);
-    assert!(selection["download"]["max"].as_u64().unwrap() > 0);
+    // One genuine selection on each interface per language. Each additional
+    // MCP request would rebuild and remeasure the APK sets.
+    let mut run = |tag: &str| {
+        input["locale"] = json!(tag);
+        let cli = cli_json(root, Command::new(BIN), &input, 1);
+        let device = client.success("check_device_compatibility", &input);
+        println!("Real AAB selection {tag} {device}");
+        assert_eq!(device["simulated"], false);
+        for key in ["locale", "status", "exit_code"] {
+            assert_eq!(device[key], cli[key]);
+        }
+        assert_eq!(
+            device["archive_delta"],
+            cli["comparison"]["sizes"]["archive_delta"]
+        );
+        assert_eq!(device["items"], cli["comparison"]["devices"]);
+        let row = &device["items"][0];
+        assert_eq!(row["profile"], "armv7-es");
+        assert_eq!(row["supported_locales"], json!(["es"]));
+        for side in ["baseline", "candidate"] {
+            let selection = &row[side];
+            assert_eq!(selection["tool_version"], "1.18.3");
+            assert_eq!(selection["abi"], "armeabi-v7a");
+            assert_eq!(
+                selection["splits"],
+                json!(["base-armeabi_v7a.apk", "base-master.apk"])
+            );
+            assert!(selection["download"]["min"].as_u64().unwrap() > 0);
+            assert!(selection["download"]["max"].as_u64().unwrap() > 0);
+        }
+        assert_eq!(
+            row["download_delta"],
+            row["candidate"]["download"]["max"].as_i64().unwrap()
+                - row["baseline"]["download"]["max"].as_i64().unwrap()
+        );
+        cli
+    };
+    let en = run("en");
+    locales::assert_translation(&en, run("ar-EG"), "ar");
+    let es = run("es-MX");
     input["fix"] = json!("fixed.aab");
     let verified = client.success("verify_fix", &input);
     println!("Real AAB verification {verified}");
@@ -580,6 +631,7 @@ fn j_l_real_bundletool_over_stdio() {
     let finding = &verified["items"][0]["finding"];
     assert_eq!(finding["id"], "NATIVE_MISSING");
     assert_eq!(finding["path"], "lib/armeabi-v7a/libvoice.so");
-    assert_eq!(finding, &cli["comparison"]["findings"][0]);
+    assert_eq!(finding, &es["comparison"]["findings"][0]);
+    locales::assert_translation(&en, es, "es");
     client.finish();
 }

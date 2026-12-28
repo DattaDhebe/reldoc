@@ -2,7 +2,7 @@
 
 **Product goal** — Before shipping an Android or Flutter update, a team can identify affected devices, understand the evidence, block an unsafe release and verify the repair using its own builds.
 
-The [v0.2 verification record](v0.2.md) covers the first milestone. The [v0.3 benchmark](benchmark-v2.md) covers seven additional projects. Versions from v0.4 onward describe proposed work in order, without release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
+The [v0.2 verification record](v0.2.md) covers the first milestone. The [v0.3 benchmark](benchmark-v2.md) covers seven additional projects. The [v0.4 verification record](v0.4.md) tracks language coverage, accessibility checks and pending review. Versions from v0.5 onward describe proposed work in order, without release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
 
 ## Starting point
 
@@ -80,7 +80,9 @@ Document supported inputs, schema evolution, CLI exit codes, MCP compatibility a
 
 ```sh
 node scripts/verify.mjs
-node --test scripts/demo.test.mjs benchmarks/score.test.mjs benchmarks/peers/validate.test.mjs
+node --test scripts/demo.test.mjs scripts/windows-runtime.test.mjs benchmarks/score.test.mjs benchmarks/peers/validate.test.mjs
+npm ci --prefix scripts/browser --ignore-scripts --no-audit --no-fund
+npm test --prefix scripts/browser
 node benchmarks/check.mjs
 node benchmarks/peers/charts.mjs
 node benchmarks/run.mjs

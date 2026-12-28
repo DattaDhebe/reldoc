@@ -1,12 +1,14 @@
 # Check a release in GitHub Actions
 
-[Español](#comprobar-una-versión-en-github-actions)
+[Español](#comprobar-una-versión-en-github-actions) · [العربية](#arabic)
 
 Copy [release.yml](release.yml) to `.github/workflows/reldoc.yml` in a trusted RelDoc checkout. Choose **Run workflow → demo** to generate and verify simulated standalone APKs. The summary should show exit `0` and a resolved `NATIVE_MISSING` for `armv7-es`. The demo checks packaging only.
 
 ## Summary language
 
-Choose `en` (default) or `es` in **Run workflow**. In an existing job or local shell, set `RELDOC_LOCALE` for [check.mjs](check.mjs). Spanish accepts `es`, `es-MX`, `es_AR` and other regional variants, ignoring case. Other languages fall back to English. The wrapper passes `--locale en` or `--locale es` to the CLI and includes the same flag in the verification command. The rule IDs, profile names, library paths, device selection and exit codes stay the same.
+Choose English (`en`, default), Spanish (`es`) or Arabic (`ar`) in **Run workflow**. The Spanish and Arabic translations are awaiting fluent review.
+
+In an existing job or local shell, set `RELDOC_LOCALE` for [check.mjs](check.mjs). Regional tags such as `es-MX`, `es_AR`, `ar-EG` and `AR_sa` use the base language, ignoring case. Other languages fall back to English. The wrapper passes only `--locale en`, `--locale es` or `--locale ar` to the CLI and includes the same flag in the verification command. Rule IDs, profile names, library paths, device selection and exit codes stay the same. The display language never replaces the device’s ordered `supportedLocales`.
 
 When verification reports a persistent issue, the summary shows the rebuild's evidence. An unverified library was missing in the candidate and could not be checked again. Review the original ABI and device coverage. Exit `2` can also include confirmed blockers in the latest build. Fix those and complete the missing checks before release.
 
@@ -45,15 +47,24 @@ test "$status" -eq 1
 node examples/ci/check.mjs verify
 ```
 
-For a Spanish summary using these files, run `RELDOC_LOCALE=es-MX node examples/ci/check.mjs verify` in Bash. After the release build, run `node --test scripts/ci-example.test.mjs` in Bash or PowerShell to exercise both languages and all five scenarios with the real CLI and simulated inputs.
+To repeat the verification in Spanish or Arabic, run the following commands in the same Bash session.
+
+```sh
+RELDOC_LOCALE=es-MX node examples/ci/check.mjs verify
+RELDOC_LOCALE=ar-EG node examples/ci/check.mjs verify
+```
+
+After the release build, run `node --test scripts/ci-example.test.mjs` in Bash or PowerShell to exercise all three languages with the real CLI and simulated inputs.
 
 ## Comprobar una versión en GitHub Actions
+
+**Traducción pendiente de revisión lingüística.**
 
 Copia [release.yml](release.yml) en `.github/workflows/reldoc.yml` en una copia de confianza de RelDoc. Elige **Run workflow → demo** para generar y verificar APK simulados. El resumen debe mostrar el código `0` y el hallazgo `NATIVE_MISSING` resuelto para `armv7-es`. La demostración solo comprueba el empaquetado.
 
 ### Idioma del resumen
 
-Elige `es` en **Run workflow** para ver el resumen en español. El idioma predeterminado es el inglés. En un flujo existente o en la terminal, define `RELDOC_LOCALE` para [check.mjs](check.mjs). Puedes usar `es`, `es-MX`, `es_AR` y otras variantes regionales sin distinguir mayúsculas y minúsculas. Para los demás idiomas se usa el inglés. El script pasa `--locale es` o `--locale en` a la CLI e incluye la misma opción en el comando de verificación. Se conservan los identificadores de las reglas, los nombres de los perfiles, las rutas de las bibliotecas, la selección de dispositivos y los códigos de salida.
+Elige español (`es`), árabe (`ar`) o inglés (`en`, predeterminado) en **Run workflow**. En un flujo existente o en la terminal, define `RELDOC_LOCALE` para [check.mjs](check.mjs). Se aceptan variantes regionales como `es-MX`, `es_AR`, `ar-EG` y `AR_sa` sin distinguir mayúsculas y minúsculas. Para los demás idiomas se usa el inglés. El script pasa `--locale es`, `--locale ar` o `--locale en` a la CLI e incluye la misma opción en el comando de verificación. Se conservan los identificadores de las reglas, los nombres de los perfiles, las rutas de las bibliotecas, la selección de dispositivos, el orden de `supportedLocales` y los códigos de salida.
 
 Si el problema persiste, el resumen muestra las pruebas de la nueva compilación. Una biblioteca **sin verificar** faltaba en la versión candidata y no se pudo volver a comprobar. Revisa la ABI y la cobertura del dispositivo originales. El código `2` también puede indicar bloqueos confirmados en la última compilación. Corrígelos y completa las comprobaciones pendientes antes de publicar.
 
@@ -76,4 +87,43 @@ El paso también falla si la CLI no arranca, el informe supera 64 MiB o no se pu
 
 Usa los [comandos de Bash](#local-demo) desde la raíz del repositorio con las herramientas indicadas y un directorio `.reldoc/ci-demo` nuevo. Añade `export RELDOC_LOCALE=es-MX` antes de la comparación. La comparación debe devolver `1` y la verificación `0`. Para repetir la verificación en español con los mismos archivos, ejecuta `RELDOC_LOCALE=es-MX node examples/ci/check.mjs verify` en Bash.
 
-Después de compilar en modo release, ejecuta `node --test scripts/ci-example.test.mjs` en Bash o PowerShell para comprobar ambos idiomas y los cinco casos con la CLI real y entradas simuladas.
+Después de compilar en modo release, ejecuta `node --test scripts/ci-example.test.mjs` en Bash o PowerShell para comprobar los tres idiomas con la CLI real y entradas simuladas.
+
+<a id="arabic"></a>
+<div dir="rtl" lang="ar">
+
+## فحص الإصدار في GitHub Actions
+
+**هذه ترجمة أولية بانتظار مراجعة لغوية من شخص يجيد العربية.**
+
+انسخ [release.yml](release.yml) إلى `.github/workflows/reldoc.yml` في نسخة موثوقة من مستودع RelDoc. اختر **Run workflow** ثم `demo` وحدّد اللغة `ar`. ينشئ المثال ملفات APK للمحاكاة ويتحقق من الإصلاح. يُفترض أن ترى رمز الخروج `0` وحلّ المشكلة `NATIVE_MISSING` للجهاز `armv7-es`. يفحص المثال محتويات الحزمة فقط، ويبقى اختبار التشغيل على الجهاز ضروريًا.
+
+### لغة الملخص
+
+يمكنك اختيار العربية `ar` أو الإسبانية `es` أو الإنجليزية `en`، وهي اللغة الافتراضية. في مهمة موجودة أو في الطرفية، اضبط `RELDOC_LOCALE` عند تشغيل [check.mjs](check.mjs). تعطي القيمتان `ar-EG` و`AR_sa` ملخصًا بالعربية وأمر تحقق يتضمن `--locale ar`. تستخدم اللغات الأخرى غير المتاحة الإنجليزية. تبقى معرّفات القواعد وأسماء الأجهزة ومسارات المكتبات ورموز الخروج كما هي. لا يغيّر اختيار اللغة ترتيب اللغات في `supportedLocales` أو أولوية المعماريات في `supportedAbis`.
+
+### استخدام ملفات APK الخاصة بك
+
+1. احفظ نسخة راجعتها من RelDoc مع ملفّي `check.mjs` و`Cargo.lock`. إذا كانت في `tools/reldoc` فاضبط `RELDOC_ROOT` على هذا المسار. يحتاج سير العمل إلى إذن قراءة المستودع فقط. يثبّت Node 24.22.3 وRust 1.101.0 وينزّل الاعتماديات المحددة ثم يبني الأداة ويحلّل الملفات دون اتصال.
+2. شغّل `reldoc init --out config --locale ar` مرة واحدة. راجع أسماء الأجهزة الإلزامية وملفاتها وقواعد المكتبات. اضبط `POLICY` على `config/android.json` أو `config/flutter.json` لإصدارات Flutter، واضبط `DEVICES` على `config/devices`. استخدم [السياسة والأجهزة نفسها](../../docs/policy.md) محليًا وفي الفحص الآلي.
+3. أضف الفحص بعد الخطوة التي تضع ملفات APK المبنية مسبقًا على المنفّذ نفسه. حدّد مسار الإصدار السابق في `BASELINE` والمرشح في `CANDIDATE` والمصحح في `REBUILD`. لا تضع ملفات APK أو مفاتيح التوقيع في Git. غياب الملفات المطلوبة يؤدي إلى الرمز `2`.
+4. لجعل الفحص إلزاميًا، احذف خطوة المحاكاة وشرط `if` من خطوة **Check supplied APKs**. اختر `compare` في `MODE` للمقارنة بين الإصدارين الأولين، أو `verify` للتحقق من الإصلاح باستخدام الإصدارات الثلاثة. اترك أمر Node في نهاية الخطوة. ظهور مشكلة مانعة جديدة يفشل التحقق حتى لو حُلت المشكلة السابقة.
+
+يتضمن `GITHUB_STEP_SUMMARY` رمز الخروج الأصلي وتغطية الأجهزة وما يصل إلى 12 نتيجة وأمر تحقق يمكن نسخه إلى Bash. استخدم أسماء علنية للأجهزة والوحدات والمكتبات. يحجب الملخص المسارات المحلية وسجلات التشغيل وبيانات التوقيع. لا يرفع البرنامج ملفات الإصدار أو التقارير. إذا لم تحدد ملفًا للملخص فستظهر النتيجة في الطرفية.
+
+- يعني `0` أن الفحوص المطلوبة نجحت. اختبر التطبيق على الأجهزة المستهدفة.
+- يعني `1` أن النشر يجب أن يتوقف. أصلح المشكلة وأعد البناء. إذا استمرت المشكلة فستظهر أدلة الإصدار المصحح.
+- يعني `2` أن الفحص غير مكتمل أو المدخلات غير صالحة. أوقف النشر وأكمل الأدلة وأصلح أي مشكلات مؤكدة. إذا تعذّر التحقق من مكتبة مفقودة، فراجع تغطية الجهاز ومعمارية ABI الأصلية.
+
+تفشل الخطوة أيضًا إذا تعذّر تشغيل الأداة أو تجاوز التقرير 64 MiB أو تعذّرت كتابة الملخص. لفحص تسليم حزم AAB للأجهزة، جهّز [Java وbundletool](../../docs/android.md) بشكل منفصل.
+
+### تجربة محلية
+
+اتبع [أوامر Bash](#local-demo) من جذر المستودع باستخدام مجلد جديد باسم `.reldoc/ci-demo`. شغّل `export RELDOC_LOCALE=ar-EG` قبل المقارنة. يجب أن تعيد المقارنة الرمز `1` والتحقق الرمز `0`. لإعادة التحقق بالعربية ثم اختبار اللغات الثلاث باستخدام الأداة الفعلية وملفات المحاكاة، شغّل الأمرين التاليين في جلسة Bash نفسها.
+
+</div>
+
+```sh
+RELDOC_LOCALE=ar-EG node examples/ci/check.mjs verify
+node --test scripts/ci-example.test.mjs
+```

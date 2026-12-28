@@ -1,61 +1,17 @@
 use crate::{Comparison, Observation, Report, archive::Identity};
+use display::Display;
 use std::fmt::Write;
+
+mod display;
 mod summary;
+#[cfg(test)]
+mod tests;
 pub use summary::summary;
 
-// Translate controlled vocabulary only. IDs, user names, paths, archive
-// evidence and the serialized v1 report keep their original spelling.
-fn label(value: &str, es: bool) -> &str {
-    if !es {
-        return value;
-    }
-    match value {
-        "pass" => "aprobado",
-        "fail" => "fallo",
-        "incomplete" => "incompleto",
-        "warning" => "advertencia",
-        "supported" => "compatible",
-        "unsupported" => "incompatible",
-        "unknown" => "sin confirmar",
-        "archive_only" => "solo archivo",
-        "not_applicable" => "no corresponde",
-        "present" => "presente",
-        "missing" => "ausente",
-        "different_abi" => "otra ABI",
-        "resolved" => "resuelta",
-        "persistent" => "persistente",
-        "unverified" => "sin verificar",
-        "newly_introduced" => "nueva",
-        "native" => "bibliotecas nativas",
-        "resources" => "recursos",
-        "assets" => "archivos de assets",
-        "other" => "otros",
-        "baseline" => "versión de referencia",
-        "candidate" => "versión candidata",
-        "fix" => "versión corregida",
-        "possible" => "posible",
-        "verified" => "verificada",
-        _ => value,
-    }
-}
-
-// Keep script direction and ordinary international text intact. Escape
-// formatting controls and isolate inline data from Markdown syntax.
-fn safe(s: &str, md: bool) -> String {
-    let mut out = String::new();
-    for c in s.chars() {
-        if c.is_control()
-            || matches!(c,'\u{2028}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{200e}'|'\u{200f}'|'\u{061c}')
-        {
-            write!(out, "\\u{{{:x}}}", c as u32).unwrap();
-        } else if md && "\\`*_{}[]<>()#+.!|~&".contains(c) {
-            out.push('\\');
-            out.push(c);
-        } else {
-            out.push(c)
-        }
-    }
-    out
+/// Format one translated line of prose for the terminal. Keep commands
+/// and machine-readable messages free of display-only direction markers.
+pub fn inline_prose(locale: &str, text: &str) -> String {
+    Display::new(locale, false).prose(text)
 }
 
 pub fn inspect_text(id: &Identity, md: bool) -> String {
@@ -63,30 +19,31 @@ pub fn inspect_text(id: &Identity, md: bool) -> String {
 }
 
 pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
-    let es = crate::language(locale) == "es";
-    let e = |v: &str| safe(v, md);
-    let label = if md { "### " } else { "" };
+    let view = Display::new(locale, md);
+    let e = |v: &str| view.data(v);
+    let heading = if md { "### " } else { "" };
     let mut s = format!(
-        "{label}{} · {} · {} ({}){}\n\n",
+        "{heading}{} · {} · {} ({}){}\n\n",
         e(&id.package),
         id.kind,
         e(id.version_name.as_deref().unwrap_or("?")),
         id.version_code,
-        if !id.simulated {
-            ""
-        } else if es {
-            " · SIMULACIÓN"
-        } else {
-            " · SIMULATED"
-        }
+        view.simulation(id.simulated)
     );
+    let sdk = if view.locale == "ar" {
+        format!(
+            "الحد الأدنى {} · المستوى المستهدف {}",
+            id.min_sdk, id.target_sdk
+        )
+    } else {
+        format!("{} → {}", id.min_sdk, id.target_sdk)
+    };
     writeln!(
         s,
-        "- SDK {} → {} · {} bytes · {} {}",
-        id.min_sdk,
-        id.target_sdk,
+        "- SDK {sdk} · {} {} · {} {}",
         id.bytes,
-        if es { "variante" } else { "variant" },
+        view.bytes(),
+        view.tr("variant", "variante", "نوع الإصدار"),
         e(id.variant.as_deref().unwrap_or("—"))
     )
     .unwrap();
@@ -94,7 +51,7 @@ pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
         s,
         "- ABI {} · {} {}",
         e(&id.abis.join(", ")),
-        if es { "módulos" } else { "modules" },
+        view.tr("modules", "módulos", "الوحدات"),
         e(&id.modules.join(", "))
     )
     .unwrap();
@@ -102,11 +59,11 @@ pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
         writeln!(
             s,
             "- {} {}",
-            if es {
-                "Entrega sin confirmar"
-            } else {
-                "Unknown delivery"
-            },
+            view.tr(
+                "Unknown delivery",
+                "Entrega sin confirmar",
+                "وحدات لم يتأكد تسليمها"
+            ),
             e(&id.unknown_modules.join(", "))
         )
         .unwrap();
@@ -115,74 +72,86 @@ pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
     s
 }
 
-fn observation(obs: &Observation, es: bool) -> String {
+fn observation(obs: &Observation, view: Display) -> String {
     let mut row = format!(
-        "{} ({})",
-        label(&obs.status, es),
-        obs.abi.as_deref().unwrap_or("—")
+        "{} {}",
+        view.label(&obs.status),
+        view.data(&format!("({})", obs.abi.as_deref().unwrap_or("—")))
     );
     if let Some(r) = &obs.download {
-        write!(row, " [{}–{} bytes]", r.min, r.max).unwrap();
+        write!(
+            row,
+            " {}{} {}{}",
+            view.escape("["),
+            view.number(format!("{}–{}", r.min, r.max)),
+            view.bytes(),
+            view.escape("]")
+        )
+        .unwrap();
     }
     if let Some(reason) = &obs.reason {
-        write!(row, " {reason}").unwrap();
+        write!(row, " {}", view.diagnostic(reason)).unwrap();
     }
     if !obs.splits.is_empty() {
-        write!(row, " {}", obs.splits.join(", ")).unwrap();
+        write!(row, " {}", view.data(&obs.splits.join(", "))).unwrap();
     }
     if let Some(tool) = &obs.tool_version {
-        write!(row, " (bundletool {tool})").unwrap();
+        write!(row, " {}", view.data(&format!("(bundletool {tool})"))).unwrap();
     }
     row
 }
 
-fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
-    let h = if md { "### " } else { "" };
-    let e = |v: &str| safe(v, md);
-    let section = |out: &mut String, en: &str, sp: &str| {
-        writeln!(out, "\n{h}{}\n", if es { sp } else { en }).unwrap()
+fn review(out: &mut String, c: &Comparison, view: Display) {
+    let h = if view.md { "### " } else { "" };
+    let e = |v: &str| view.data(v);
+    let section = |out: &mut String, en: &str, es: &str, ar: &str| {
+        writeln!(out, "\n{h}{}\n", view.tr(en, es, ar)).unwrap()
     };
-    section(out, "Findings", "Resultados");
+    let change = |from: &str, to: &str| {
+        view.transition(&view.escape(view.label(from)), &view.escape(view.label(to)))
+    };
+    section(out, "Findings", "Resultados", "النتائج");
     if c.findings.is_empty() && c.errors.is_empty() {
         writeln!(
             out,
             "{}",
-            if es {
-                "Sin incidencias."
-            } else {
-                "No findings."
-            }
+            view.tr("No findings.", "Sin incidencias.", "لم تُرصد أي مشكلات.")
         )
         .unwrap();
     }
     for f in &c.findings {
         writeln!(
             out,
-            "- [{}] {} · {} · {} / {} / {} · {} → {}\n  - {}\n  - {}\n  - {}",
-            label(&f.severity, es),
+            "- [{}] {} · {} · {} / {} / {} · {}\n  - {}\n  - {}\n  - {}",
+            view.label(&f.severity),
             f.id,
-            e(&f.message),
+            view.prose(&f.message),
             e(&f.profile),
             e(&f.module),
             e(&f.abi),
-            e(label(&f.baseline, es)),
-            e(label(&f.candidate, es)),
-            e(&f.evidence),
-            e(&f.next_step),
-            e(&f.test)
+            change(&f.baseline, &f.candidate),
+            view.evidence(f),
+            view.prose(&f.next_step),
+            view.targeted(&f.test)
         )
         .unwrap();
     }
     if !c.errors.is_empty() {
-        section(out, "Incomplete checks", "Comprobaciones incompletas");
+        section(
+            out,
+            "Incomplete checks",
+            "Comprobaciones incompletas",
+            "فحوص غير مكتملة",
+        );
         for error in &c.errors {
-            writeln!(out, "- {}", e(error)).unwrap();
+            writeln!(out, "- {}", view.error(c, error)).unwrap();
         }
     }
     section(
         out,
         "Coverage and estimated downloads",
         "Cobertura y descargas estimadas",
+        "تغطية الأجهزة وأحجام التنزيل المقدرة",
     );
     for d in &c.devices {
         let mut name = e(&d.profile);
@@ -197,41 +166,54 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         }
         writeln!(
             out,
-            "- {name} · {} → {}",
-            e(&observation(&d.baseline, es)),
-            e(&observation(&d.candidate, es))
+            "- {name} · {}",
+            view.transition(
+                &observation(&d.baseline, view),
+                &observation(&d.candidate, view)
+            )
         )
         .unwrap();
         if let Some(delta) = d.download_delta {
-            writeln!(out, "  - Δ max {delta:+} bytes").unwrap();
+            writeln!(
+                out,
+                "  - {} {} {}",
+                view.tr("Δ max", "Δ máx.", "تغير الحد الأقصى"),
+                view.number(format!("{delta:+}")),
+                view.bytes()
+            )
+            .unwrap();
         }
         if let Some(limit) = d.max_download_growth_bytes {
             writeln!(
                 out,
-                "  - {} {limit} bytes · {}",
-                if es { "Límite" } else { "Budget" },
-                label(&d.budget, es)
+                "  - {} {limit} {} · {}",
+                view.tr("Budget", "Límite", "حد الزيادة"),
+                view.bytes(),
+                view.label(&d.budget)
             )
             .unwrap();
         }
     }
     if !c.libraries.is_empty() {
-        section(out, "Native libraries", "Bibliotecas nativas");
+        section(
+            out,
+            "Native libraries",
+            "Bibliotecas nativas",
+            "المكتبات الأصلية",
+        );
         for lib in &c.libraries {
             writeln!(
                 out,
-                "- {} · {} · {} / {} · {} → {}",
+                "- {} · {} · {} / {} · {}",
                 e(&lib.profile),
-                match (es, lib.required) {
-                    (true, true) => "obligatoria",
-                    (true, false) => "opcional",
-                    (false, true) => "required",
-                    (false, false) => "optional",
+                if lib.required {
+                    view.tr("required", "obligatoria", "إلزامية")
+                } else {
+                    view.tr("optional", "opcional", "اختيارية")
                 },
                 e(&lib.module),
                 e(&lib.path),
-                label(&lib.baseline, es),
-                label(&lib.candidate, es)
+                change(&lib.baseline, &lib.candidate)
             )
             .unwrap();
         }
@@ -240,15 +222,24 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
         out,
         "Archive · compressed / uncompressed deltas in bytes",
         "Archivo · cambios en bytes comprimidos / sin comprimir",
+        "الأرشيف · تغير الحجم بالبايت بعد الضغط / قبل الضغط",
     );
-    writeln!(out, "Δ ZIP {:+} bytes\n", c.sizes.archive_delta).unwrap();
+    writeln!(
+        out,
+        "Δ ZIP {} {}\n",
+        view.number(format!("{:+}", c.sizes.archive_delta)),
+        view.bytes()
+    )
+    .unwrap();
     for group in &c.sizes.categories {
         writeln!(
             out,
-            "- {} {:+} / {:+}",
-            label(&group.category, es),
-            group.compressed_delta,
-            group.uncompressed_delta
+            "- {} {}",
+            view.label(&group.category),
+            view.number(format!(
+                "{:+} / {:+}",
+                group.compressed_delta, group.uncompressed_delta
+            ))
         )
         .unwrap();
     }
@@ -257,27 +248,35 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
             out,
             "Largest entry changes (up to 20)",
             "Mayores cambios por archivo (hasta 20)",
+            "أكبر التغيرات في أحجام الملفات (حتى 20 ملفًا)",
         );
         for delta in c.sizes.entries.iter().take(20) {
             writeln!(
                 out,
-                "- {} {:+} / {:+}",
+                "- {} {}",
                 e(&delta.path),
-                delta.compressed_delta,
-                delta.uncompressed_delta
+                view.number(format!(
+                    "{:+} / {:+}",
+                    delta.compressed_delta, delta.uncompressed_delta
+                ))
             )
             .unwrap();
         }
     }
     if !c.ownership.is_empty() {
-        section(out, "Ownership evidence", "Pruebas de procedencia");
+        section(
+            out,
+            "Ownership evidence",
+            "Pruebas de procedencia",
+            "أدلة مصدر الملفات",
+        );
         for row in &c.ownership {
             write!(
                 out,
                 "- {} · {} · {}",
                 e(&row.path),
-                label(&row.build, es),
-                label(&row.status, es)
+                view.label(&row.build),
+                view.label(&row.status)
             )
             .unwrap();
             if !row.candidates.is_empty() {
@@ -287,9 +286,8 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
             if let (Some(component), Some(version)) = (&row.component, &row.version) {
                 writeln!(
                     out,
-                    "  - {}@{} · SHA-256 {} / {}",
-                    e(component),
-                    e(version),
+                    "  - {} · SHA-256 {} / {}",
+                    e(&format!("{component}@{version}")),
                     row.artifact_sha256,
                     row.entry_sha256
                 )
@@ -300,38 +298,37 @@ fn review(out: &mut String, c: &Comparison, md: bool, es: bool) {
 }
 
 fn render(report: &Report, md: bool) -> String {
-    let es = report.locale == "es";
+    let view = Display::new(&report.locale, md);
     let h = if md { "## " } else { "" };
-    let mut out = summary::overview(report, md);
+    let mut out = summary::overview(report, view);
     writeln!(
         out,
         "\n{h}{}\n",
-        if es {
-            "Versión de referencia"
-        } else {
-            "Baseline"
-        }
+        view.tr("Baseline", "Versión de referencia", "الإصدار المرجعي")
     )
     .unwrap();
     out.push_str(&inspect_localized(&report.baseline, md, &report.locale));
     writeln!(
         out,
         "\n{h}{}\n",
-        match (report.verification.is_some(), es) {
-            (true, true) => "Versión candidata original",
-            (true, false) => "Original candidate",
-            (false, true) => "Versión candidata",
-            (false, false) => "Candidate",
+        if report.verification.is_some() {
+            view.tr(
+                "Original candidate",
+                "Versión candidata original",
+                "الإصدار المرشح الأصلي",
+            )
+        } else {
+            view.tr("Candidate", "Versión candidata", "الإصدار المرشح")
         }
     )
     .unwrap();
     out.push_str(&inspect_localized(&report.candidate, md, &report.locale));
-    review(&mut out, &report.comparison, md, es);
+    review(&mut out, &report.comparison, view);
     if let (Some(fix), Some(v)) = (&report.fix, &report.verification) {
         writeln!(
             out,
             "\n{h}{}\n",
-            if es { "Verificación" } else { "Verification" }
+            view.tr("Verification", "Verificación", "التحقق")
         )
         .unwrap();
         out.push_str(&inspect_localized(fix, md, &report.locale));
@@ -340,18 +337,21 @@ fn render(report: &Report, md: bool) -> String {
             writeln!(
                 out,
                 "- {} · {} · {} / {} / {}",
-                label(&r.state, es),
+                view.label(&r.state),
                 f.id,
-                safe(&f.profile, md),
-                safe(&f.module, md),
-                safe(&f.path, md)
+                view.data(&f.profile),
+                view.data(&f.module),
+                view.data(&f.path)
             )
             .unwrap();
         }
-        review(&mut out, &v.comparison, md, es);
+        review(&mut out, &v.comparison, view);
     }
-    writeln!(out,"\n{}",if es{"La presencia de archivos no demuestra que la aplicación arranque ni que funcione el audio. Prueba la versión en el dispositivo."}
-        else{"File presence cannot prove startup or playback. Test the release on the device."}).unwrap();
+    writeln!(out, "\n{}", view.tr(
+        "File presence cannot prove startup or playback. Test the release on the device.",
+        "La presencia de archivos no demuestra que la aplicación arranque ni que funcione el audio. Prueba la versión en el dispositivo.",
+        "وجود الملفات لا يضمن تشغيل التطبيق أو سماع الصوت. اختبر الإصدار على الجهاز.",
+    )).unwrap();
     out
 }
 

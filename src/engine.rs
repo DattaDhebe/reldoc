@@ -664,7 +664,12 @@ pub(crate) fn abi_switch(rebuild: &Comparison, f: &Finding, locale: &str) -> Opt
         .and_then(|d| d.candidate.abi.as_deref())
         .filter(|abi| *abi != f.abi)?;
     let file = format!("{} / {} / {}", f.profile, f.module, f.path);
-    Some(if locale == "es" {
+    Some(if locale == "ar" {
+        format!(
+            "{file} — اختار الإصدار المصحّح المعمارية {abi}. أعد تشغيل verify بملف الجهاز نفسه وإصدار يختار المعمارية {}.",
+            f.abi
+        )
+    } else if locale == "es" {
         format!(
             "{file} — La nueva compilación seleccionó la ABI {abi}. Repite verify con el mismo perfil y una compilación que seleccione {}.",
             f.abi

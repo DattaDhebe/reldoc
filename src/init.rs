@@ -68,15 +68,16 @@ fn initialize(out: &Path) -> Result<()> {
 }
 
 pub fn create(out: &Path, locale: &str) -> Result<&'static str> {
-    let es = crate::messages::language(locale) == "es";
-    initialize(out).context(if es {
-        "No se pudo inicializar el proyecto. Elige una carpeta nueva o vacía, con permiso de escritura y sin enlaces. No se sobrescriben archivos."
-    } else {
-        "Cannot initialize the project. Choose a new or empty writable directory without links. Existing files are never overwritten."
-    })?;
-    Ok(if es {
-        "Se crearon android.json, flutter.json y cuatro perfiles en devices/. Son ejemplos. Revisa libvoice.so, required_profiles y los dispositivos antes de usar la política en CI."
-    } else {
-        "Created android.json, flutter.json and four profiles in devices/. These are examples. Review libvoice.so, required_profiles and the devices before using a policy in CI."
-    })
+    use crate::messages::tr;
+    initialize(out).context(tr(locale,
+        "Cannot initialize the project. Choose a new or empty writable directory without links. Existing files are never overwritten.",
+        "No se pudo inicializar el proyecto. Elige una carpeta nueva o vacía, con permiso de escritura y sin enlaces. No se sobrescriben archivos.",
+        "تعذّر إعداد المشروع. اختر مجلدًا جديدًا أو فارغًا يسمح بالكتابة ولا يحتوي على روابط. لن تُستبدل الملفات الموجودة."
+    ))?;
+    Ok(tr(
+        locale,
+        "Created android.json, flutter.json and four profiles in devices/. These are examples. Review libvoice.so, required_profiles and the devices before using a policy in CI.",
+        "Se crearon android.json, flutter.json y cuatro perfiles en devices/. Son ejemplos. Revisa libvoice.so, required_profiles y los dispositivos antes de usar la política en CI.",
+        "أُنشئ الملفان android.json وflutter.json وأربعة ملفات تعريف في devices/. هذه أمثلة. راجع libvoice.so وrequired_profiles والأجهزة قبل استخدام السياسة في التكامل المستمر.",
+    ))
 }

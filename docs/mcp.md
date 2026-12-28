@@ -58,6 +58,8 @@ After the protocol handshake the verification request on the wire is one UTF-8 l
 
 All tools take `baseline` and `candidate`. Optional shared arguments are `devices` (one JSON file or a directory), `policy`, `ownership`, `locale`, `flutter`, `deny_warnings`, `offset` and `limit`. Language defaults to English and the two flags default to false. Omit unused keys. Run `reldoc schema mcp` for the complete input and output schemas, also returned in `tools/list`.
 
+Pass `"locale": "ar-EG"` for Arabic or `"locale": "es-MX"` for Spanish on each call, including each page of a report. A new call can change its display language within the same session. Keep the device's ordered `supportedLocales` and `supportedAbis` unchanged. Use the structured IDs, paths, byte counts, verification states and exit codes for automation. Translated instructions and human-readable error strings may vary. See the [language verification record](v0.4.md) for fallback behavior and pending human review.
+
 To require specific devices, run `reldoc init --out ./demo/config` in the shell and review the [policy](policy.md#require-device-support). With `--root ./demo`, send the following arguments to `compare_builds`, then add `"fix": "fixed.apk"` for `verify_fix`.
 
 ```json
@@ -100,7 +102,7 @@ Run `cargo test --locked --test mcp` to exercise the client handshake, all eight
 
 ## Reproduce the real bundle check
 
-Follow the [Android walkthrough](android.md) through building `target/android`. Keep the JDK and verified bundletool configuration in that shell. The extra test copies the sample builds into a temporary project, checks Spanish CLI and MCP results against each other for `armv7-es`, and calls `verify_fix` in the same session. The device check should report exit code 1 and selected splits. Verification should report exit code 0 with the missing `libvoice.so` finding resolved.
+Follow the [Android walkthrough](android.md) through building `target/android`. Keep the JDK and verified bundletool configuration in that shell. The extra test copies the sample builds into a temporary project, checks English, Arabic and Spanish CLI and MCP results against each other for `armv7-es`, and calls `verify_fix` in Spanish in the same session. The device check should report exit code 1 and identical selected splits and byte estimates. Verification should report exit code 0 with the missing `libvoice.so` finding resolved.
 
 In a POSIX shell run
 

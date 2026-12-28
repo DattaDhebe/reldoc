@@ -1,0 +1,10 @@
+{
+  "name": "reldoc-browser-verification",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test accessibility.test.mjs" },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}

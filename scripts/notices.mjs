@@ -14,6 +14,8 @@ Use **cargo vendor --locked** to collect source distributions with their copyrig
 
 The Android walkthrough separately uses [Google bundletool](https://github.com/google/bundletool/blob/1.18.3/LICENSE) under Apache-2.0 and [Eclipse Temurin](https://adoptium.net/about) under the OpenJDK distribution terms. Refer to each distribution for its additional notices. No JAR, Android SDK, Flutter SDK or Java runtime is bundled with RelDoc. The public signing fixture is described in [the Android guide](docs/android.md).
 
+The optional [browser tests](scripts/browser/package.json) use [Playwright Core](https://github.com/microsoft/playwright/blob/v1.56.1/LICENSE) 1.56.1 under Apache-2.0 and [axe-core](https://github.com/dequelabs/axe-core/blob/v4.10.3/LICENSE) 4.10.3 under MPL-2.0. The ZIP includes their package manifest and lockfile. The test dependencies and browser are installed separately.
+
 | Crate | Version | Declared license |
 | --- | --- | --- |
 `

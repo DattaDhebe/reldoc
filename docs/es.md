@@ -1,5 +1,7 @@
 # RelDoc en español
 
+**Versión preliminar de la traducción.** Las instrucciones y los mensajes de la versión 0.4 están pendientes de revisión por una persona que domine el español. [Consulta las pruebas de idiomas y accesibilidad](v0.4.md) · [العربية](ar.md)
+
 **¿Qué dispositivos podrían perder una función después de la actualización?** RelDoc compara dos versiones de una aplicación Android o Flutter y comprueba si una tercera versión corrige el problema. Puedes revisar los archivos localmente sin teléfono, cuenta ni conexión a internet una vez instaladas las herramientas.
 
 [**Resolver el reto de RelDoc →**](https://dattadhebe.github.io/reldoc/challenge/?lang=es) Identifica el dispositivo afectado, verifica la corrección y ajusta el límite de descarga. Al completar los tres pasos puedes descargar una tarjeta PNG o copiar el resultado y el enlace sin revelar las respuestas.
@@ -28,6 +30,8 @@ Consulta la [tabla por proyecto](../benchmarks/v2/report.md). Con Node.js 24, ej
 
 ## Instalación y primera prueba
 
+Para seguir todos los pasos de la versión 0.4, compila el código fuente de esta versión o usa un paquete que indique `0.4.0`. Ejecuta `reldoc --version` para comprobarlo y `reldoc --locale es --help` para consultar la ayuda. El ZIP de la versión 0.3.1 solo incluye las funciones anteriores.
+
 **Corrección para Windows en la versión 0.3.1.** Si una versión anterior no se inicia porque falta `VCRUNTIME140.dll`, descarga el nuevo ZIP para Windows x64. El ejecutable incorpora el entorno de ejecución de Visual C++. Puedes conservar los perfiles y las políticas que ya usas.
 
 1. Descarga el ZIP de [la última versión](https://github.com/DattaDhebe/reldoc/releases/latest) para Windows x64, Linux x64 o macOS con chip de Apple.
@@ -43,7 +47,7 @@ En una carpeta nueva, ejecuta las líneas por separado en PowerShell o en una te
 ```sh
 reldoc init --out config --locale es
 reldoc doctor --mode apk --locale es --format json
-reldoc demo --out demo
+reldoc demo --out demo --locale es
 reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --locale es --format json
 reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --locale es --format json
 ```
@@ -63,7 +67,7 @@ reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devi
 reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --format summary --locale es
 ```
 
-El resumen muestra hasta ocho incidencias, primero las que bloquean la entrega. En `verify`, los bloqueos, la compatibilidad y la diferencia de tamaño del ZIP corresponden a la corrección frente a la versión de referencia. Las incidencias se clasifican como resueltas, persistentes, nuevas o sin verificar. El informe completo está disponible con `--format text` o `--format markdown`.
+El resumen muestra hasta ocho incidencias, primero las que bloquean la entrega. En `verify`, los bloqueos, la compatibilidad y la diferencia de tamaño del ZIP corresponden a la corrección frente a la versión de referencia. Las incidencias se clasifican como resueltas, persistentes, nuevas o sin verificar. Los informes en texto y Markdown muestran hasta 20 cambios de tamaño. Usa `--format json` para consultar la lista completa.
 
 Si la nueva compilación selecciona otra ABI, el archivo original puede quedar sin verificar. El código 2 indica que faltan pruebas, aunque no haya bloqueos confirmados. Revisa la ruta y las dos ABI antes de repetir el análisis. Para activar el [resumen en español en GitHub Actions](../examples/ci/README.md#idioma-del-resumen), selecciona `es` o configura `RELDOC_LOCALE=es` en tu flujo de trabajo.
 
@@ -109,7 +113,9 @@ reldoc compare target/android/good.aab target/android/broken.aab --devices examp
 
 La opción `--locale` elige el idioma de los mensajes. Los idiomas y las arquitecturas que se usan para seleccionar los APK proceden de cada perfil de dispositivo. Su orden se conserva. Los perfiles son ejemplos y no describen la cuota de mercado de ningún país.
 
-Los identificadores, los nombres de los campos JSON, las unidades en bytes y los códigos de salida son estables. La ayuda de la línea de comandos, los estados técnicos y algunos diagnósticos están en inglés. Consulta la [política](policy.md), los [ejemplos de MCP](mcp.md) y la [guía de incidencias](troubleshooting.md).
+Los identificadores, los nombres de los campos JSON, las unidades en bytes y los códigos de salida son estables. Usa `--locale es-MX` para español o `--locale ar-EG` para árabe. Si falta una traducción, se usa el inglés. Se conservan los estados técnicos como `unverified` en JSON. En las ocho herramientas [MCP](mcp.md), indica `"locale": "es"` en cada solicitud. Consulta la [política](policy.md) y la [guía de incidencias](troubleshooting.md).
+
+Si el comando no puede abrir el archivo, revisa la ruta y los permisos con `reldoc inspect demo/good.apk --locale es` y sustituye la ruta por la de tu archivo. Usa dos APK independientes o dos AAB de la misma aplicación y variante. Si falla la selección para un dispositivo, comprueba `RELDOC_JAVA`, `RELDOC_BUNDLETOOL`, los permisos y el espacio temporal con `reldoc doctor --mode aab-device --locale es`. Repite la comparación sin cambiar la política ni el perfil.
 
 Si se desconoce la entrega de una biblioteca solicitada, incluso si es opcional, el análisis queda incompleto y devuelve 2. La pérdida confirmada de una biblioteca opcional genera una advertencia. Consulta los [resultados y límites de la evaluación](benchmark.md).
 

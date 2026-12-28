@@ -29,36 +29,15 @@ fn single_abi(root: &Path, name: &str, abi: &str, sdk: u32) {
     zip.finish().unwrap();
 }
 
-fn compare_wire(
+pub(super) fn compare_wire(
     client: &mut Client,
     root: &Path,
-    mut cmd: Command,
+    cmd: Command,
     input: &Value,
     expected: i32,
 ) -> Value {
     let verify = input["fix"].is_string();
-    cmd.current_dir(root)
-        .arg(if verify { "verify" } else { "compare" })
-        .arg(input["baseline"].as_str().unwrap())
-        .arg(input["candidate"].as_str().unwrap());
-    if let Some(fix) = input["fix"].as_str() {
-        cmd.arg(fix);
-    }
-    for field in ["policy", "devices", "locale"] {
-        if let Some(v) = input[field].as_str() {
-            cmd.arg(format!("--{field}")).arg(v);
-        }
-    }
-    let out = cmd.args(["--format", "json"]).output().unwrap();
-    assert_eq!(
-        out.status.code(),
-        Some(expected),
-        "{input}: {}",
-        String::from_utf8_lossy(&out.stderr)
-    );
-    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(report["exit_code"], expected);
-    assert_eq!(report["schema_version"], 1);
+    let report = cli_json(root, cmd, input, expected);
     let (tool, rows) = if verify {
         ("verify_fix", &report["verification"]["changes"])
     } else {
@@ -66,7 +45,9 @@ fn compare_wire(
     };
     let wire = client.success(tool, input);
     assert_eq!(wire["items"], *rows, "{input}");
-    assert_eq!(wire["exit_code"], expected);
+    for field in ["locale", "exit_code", "status"] {
+        assert_eq!(wire[field], report[field]);
+    }
     if verify {
         let mut errors = report["comparison"]["errors"]
             .as_array()
@@ -265,6 +246,15 @@ fn verify_fix_explains_a_different_abi_or_lost_candidate_support() {
     let text = markdown["text"].as_str().unwrap();
     assert!(text.contains("Versión corregida · incompleto · salida 2"));
     assert!(text.contains("Repite verify"));
+    input["locale"] = json!("ar-EG");
+    let arabic = compare_wire(&mut client, root, Command::new(BIN), &input, 2);
+    let reason = arabic["verification"]["comparison"]["errors"][0]
+        .as_str()
+        .unwrap();
+    for word in [VOICE, "armeabi-v7a", "arm64-v8a", "أعد تشغيل verify"] {
+        assert!(reason.contains(word), "{reason}");
+    }
+    input["locale"] = json!("es-MX");
     input["baseline"] = json!("excluded.apk");
     input["fix"] = json!("excluded.apk");
     let loss = compare_wire(&mut client, root, Command::new(BIN), &input, 1);

@@ -27,6 +27,80 @@ fn run(root: &Path, args: &[&str], expected: i32) -> String {
 }
 
 #[test]
+fn localized_help_setup_and_errors_keep_copyable_tokens() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    for (language, help, failure) in [
+        ("AR_eg", "أمثلة", "تعذّر"),
+        ("es-419", "ejemplo", "No se pudo"),
+    ] {
+        let language_args = ["--locale", language];
+        for cmd in ["init", "doctor", "inspect", "verify", "compare"] {
+            let text = run(root, &[cmd, "--help", "--locale", language], 0);
+            assert!(
+                text.contains(help) && text.contains(cmd) && text.contains("--devices"),
+                "{text}"
+            );
+        }
+        let dirname = format!("تهيئة {language} 試験");
+        let first = [&language_args[..], &["init", "--out", &dirname]].concat();
+        let msg = run(root, &first, 0);
+        assert!(msg.contains("required_profiles") && msg.contains("libvoice.so"));
+        assert!(run(root, &first, 2).contains(failure));
+        let missing = run(
+            root,
+            &["inspect", "private-file.apk", "--locale", language],
+            2,
+        );
+        assert!(
+            !missing.contains("private-file") && missing.contains("APK") && missing.contains("AAB")
+        );
+        let usage = run(root, &["compare", "--locale", language], 2);
+        assert!(usage.contains("BASELINE") && usage.contains("CANDIDATE"));
+        let inspect = run(root, &["inspect", "--locale", language], 2);
+        assert!(
+            inspect.contains("<FILE>") && inspect.contains(" inspect "),
+            "{inspect}"
+        );
+        let bad = run(
+            root,
+            &["doctor", "--mode", "invalid", "--locale", language],
+            2,
+        );
+        assert!(
+            bad.contains("--mode") && bad.contains("aab-device") && bad.contains("apk"),
+            "{bad}"
+        );
+        let extra = run(
+            root,
+            &["--locale", language, "init", "--unknown=private"],
+            2,
+        );
+        assert!(
+            extra.contains("--unknown") && !extra.contains("private"),
+            "{extra}"
+        );
+        let diagnostics = if language == "AR_eg" {
+            ["مفقودة", "القيم المسموح بها", "غير معروف"]
+        } else {
+            ["obligatorios", "Valores permitidos", "desconocido"]
+        };
+        for (output, label) in [inspect, bad, extra].iter().zip(diagnostics) {
+            assert!(
+                output.contains(label) && output.contains("--help"),
+                "{output}"
+            );
+        }
+    }
+    let unsupported = run(
+        root,
+        &["inspect", "missing.apk", "--locale", "arbitrary"],
+        2,
+    );
+    assert_eq!(unsupported, run(root, &["inspect", "missing.apk"], 2));
+}
+
+#[test]
 fn m_new_project_is_editable_localized_and_usable() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("試験 builds/نسخة ٢");

@@ -27,6 +27,7 @@ try {
   const policy = ['--policy', 'policy.json', '--format']
   emit('examples/output/compare.json', run(['compare', ...pair, ...policy, 'json'], 1))
   emit('examples/output/verify-es.md', run(['verify', ...pair, 'fixed.apk', ...policy, 'markdown', '--locale', 'es-MX']))
+  emit('examples/output/verify-ar.md', run(['verify', ...pair, 'fixed.apk', ...policy, 'markdown', '--locale', 'ar-EG']))
   console.log(check ? 'Published schemas and sample reports match.' : 'Regenerated schemas and sample reports.')
 } finally {
   rmSync(dir, { recursive: true, force: true })

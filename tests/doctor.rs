@@ -134,6 +134,10 @@ fn missing_tools_and_changed_jar_are_private_and_localized() {
     assert_eq!(en, json(&mut command("ja-JP"), 2));
     let es = json(&mut command("es-MX"), 2);
     assert_eq!(es["locale"], "es");
+    let ar = json(&mut command("AR_eg"), 2);
+    assert_eq!(ar["locale"], "ar");
+    let arabic = run(&mut command("ar-SA"), 2);
+    assert!(arabic.contains("الإعداد غير مكتمل"));
     let text = run(&mut command("es-419"), 2);
     assert!(text.contains("Configuración incompleta"));
     for (i, (id, status)) in [
@@ -147,12 +151,23 @@ fn missing_tools_and_changed_jar_are_private_and_localized() {
     .into_iter()
     .enumerate()
     {
-        for report in [&en, &es] {
+        for report in [&en, &es, &ar] {
             assert_eq!(report["checks"][i]["id"], id);
             assert_eq!(report["checks"][i]["status"], status);
         }
         assert!(text.contains(id));
         for field in ["message", "next_step"] {
+            let translated = check(&ar, id)[field].as_str().unwrap();
+            assert!(translated.chars().any(|ch| ('ا'..='ي').contains(&ch)));
+            assert!(arabic.contains(id));
+            if status == "error" {
+                assert!(!translated.contains(['\u{2066}', '\u{2069}']));
+                assert!(
+                    arabic
+                        .replace(['\u{2066}', '\u{2069}'], "")
+                        .contains(translated)
+                );
+            }
             assert_ne!(check(&en, id)[field], check(&es, id)[field]);
             if status == "error" {
                 assert!(text.contains(check(&es, id)[field].as_str().unwrap()));

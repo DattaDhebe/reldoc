@@ -185,7 +185,11 @@ fn switching_abis_explains_unverified_required_and_optional_files() {
     multi_abi_profile(dir);
     for (required, id) in [(false, "NATIVE_OPTIONAL"), (true, "NATIVE_MISSING")] {
         policy(dir, "base", "arm64-v8a", required, false);
-        for (locale, action) in [("en", "Repeat verify"), ("es-MX", "Repite verify")] {
+        for (locale, action) in [
+            ("en", "Repeat verify"),
+            ("es-MX", "Repite verify"),
+            ("ar-EG", "أعد تشغيل verify"),
+        ] {
             let report = run(
                 dir,
                 &[

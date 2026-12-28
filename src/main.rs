@@ -1,11 +1,17 @@
 use anyhow::{Context, Result};
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{
+    Args, CommandFactory, Parser, Subcommand, ValueEnum,
+    error::{ContextKind, ErrorKind},
+};
 use reldoc::{self as rd, Request, delivery::Tools};
 use std::{path::PathBuf, process::ExitCode, sync::atomic::AtomicBool};
 
 #[derive(Parser)]
 #[command(version,about,disable_help_subcommand=true,color=clap::ColorChoice::Never)]
 struct Cli {
+    /// Display language (en, es-MX, ar-EG). Unrecognized languages use English.
+    #[arg(long, global = true, default_value = "en")]
+    locale: String,
     #[command(subcommand)]
     command: Command,
 }
@@ -15,8 +21,6 @@ enum Command {
     Init {
         #[arg(long)]
         out: PathBuf,
-        #[arg(long, default_value = "en")]
-        locale: String,
     },
     /// Check local prerequisites without inspecting an app or issuing a release verdict.
     Doctor {
@@ -25,8 +29,6 @@ enum Command {
         /// Check temporary storage in this directory (AAB device mode only).
         #[arg(long)]
         temp_dir: Option<PathBuf>,
-        #[arg(long, default_value = "en")]
-        locale: String,
         #[arg(long, value_enum, default_value = "text")]
         format: DiagnosticFormat,
         #[command(flatten)]
@@ -36,16 +38,12 @@ enum Command {
     Demo {
         #[arg(long)]
         out: PathBuf,
-        #[arg(long, default_value = "en")]
-        locale: String,
     },
     /// Read manifest identity and archive metadata.
     Inspect {
         file: PathBuf,
         #[arg(long, value_enum, default_value = "text")]
         format: InspectFormat,
-        #[arg(long, default_value = "en")]
-        locale: String,
     },
     /// Compare a known-good baseline with a candidate.
     Compare(Compare),
@@ -128,6 +126,7 @@ struct Compare {
     /// One JSON device spec or directory of specs.
     #[arg(long)]
     devices: Option<PathBuf>,
+    /// Map packaged files to the components that provided them.
     #[arg(long)]
     ownership: Option<PathBuf>,
     /// Require Flutter release libraries in base.
@@ -135,16 +134,13 @@ struct Compare {
     flutter: bool,
     #[arg(long)]
     deny_warnings: bool,
-    /// Finding language, for example en or es-MX.
-    #[arg(long, default_value = "en")]
-    locale: String,
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
     #[command(flatten)]
     tools: Config,
 }
 impl Compare {
-    fn run(self, fix: Option<PathBuf>) -> Result<u8> {
+    fn run(self, fix: Option<PathBuf>, locale: String) -> Result<u8> {
         let req = Request {
             baseline: self.baseline,
             candidate: self.candidate,
@@ -154,7 +150,7 @@ impl Compare {
             ownership: self.ownership,
             flutter: self.flutter,
             deny_warnings: self.deny_warnings,
-            locale: self.locale,
+            locale,
         };
         let report = rd::analyze(&req, &self.tools.into(), &AtomicBool::new(false))?;
         match self.format {
@@ -166,13 +162,12 @@ impl Compare {
         Ok(report.exit_code)
     }
 }
-fn run() -> Result<u8> {
-    match Cli::parse().command {
-        Command::Init { out, locale } => println!("{}", rd::init::create(&out, &locale)?),
+fn run(Cli { command, locale }: Cli) -> Result<u8> {
+    match command {
+        Command::Init { out } => println!("{}", rd::init::create(&out, &locale)?),
         Command::Doctor {
             mode,
             temp_dir,
-            locale,
             format,
             tools,
         } => {
@@ -190,27 +185,23 @@ fn run() -> Result<u8> {
             }
             return Ok(diagnostic.exit_code);
         }
-        Command::Demo { out, locale } => {
-            let es = rd::language(&locale) == "es";
-            rd::demo::create(&out).context(if es {
-                "No se pudo crear la demostración. Elige una carpeta nueva o vacía con permiso de escritura."
-            } else {
-                "Cannot create demo. Choose a new or empty writable directory"
-            })?;
+        Command::Demo { out } => {
+            rd::demo::create(&out).context(rd::tr(&locale,
+                "Cannot create demo. Choose a new or empty writable directory",
+                "No se pudo crear la demostración. Elige una carpeta nueva o vacía con permiso de escritura.",
+                "تعذّر إنشاء المثال. اختر مجلدًا جديدًا أو فارغًا يسمح بالكتابة."
+            ))?;
             println!(
                 "{}",
-                if es {
-                    "Se crearon APK simulados. Compara good.apk con broken.apk y verifica fixed.apk con policy.json."
-                } else {
-                    "Simulated APKs created. Compare good.apk with broken.apk, then verify fixed.apk using policy.json."
-                }
+                rd::tr(
+                    &locale,
+                    "Simulated APKs created. Compare good.apk with broken.apk, then verify fixed.apk using policy.json.",
+                    "Se crearon APK simulados. Compara good.apk con broken.apk y verifica fixed.apk con policy.json.",
+                    "أُنشئت ملفات APK للمحاكاة. قارن good.apk مع broken.apk ثم تحقّق من الإصلاح في fixed.apk باستخدام policy.json."
+                )
             );
         }
-        Command::Inspect {
-            file,
-            format,
-            locale,
-        } => {
+        Command::Inspect { file, format } => {
             let identity = rd::archive::read(&file)?.identity;
             match format {
                 InspectFormat::Json => println!(
@@ -230,8 +221,8 @@ fn run() -> Result<u8> {
                 ),
             }
         }
-        Command::Compare(c) => return c.run(None),
-        Command::Verify { compare, fix } => return compare.run(Some(fix)),
+        Command::Compare(c) => return c.run(None, locale),
+        Command::Verify { compare, fix } => return compare.run(Some(fix), locale),
         Command::Mcp { root, tools } => rd::mcp::run(&root, tools.into())?,
         Command::Schema { name } => {
             use schemars::schema_for;
@@ -250,11 +241,205 @@ fn run() -> Result<u8> {
     Ok(0)
 }
 
+// Clap can stop at --help before reaching --locale. Read only the requested
+// language here. Successful analyses always use the parsed arguments.
+fn help_locale() -> &'static str {
+    let mut next = false;
+    for arg in std::env::args_os().skip(1) {
+        let Some(arg) = arg.to_str() else { continue };
+        if arg == "--" {
+            break;
+        }
+        if next {
+            return rd::language(arg);
+        }
+        if let Some(tag) = arg.strip_prefix("--locale=") {
+            return rd::language(tag);
+        }
+        next = arg == "--locale";
+    }
+    "en"
+}
+
+fn localized_help(locale: &str) -> String {
+    let words = |es: &'static str, ar: &'static str| rd::tr(locale, "", es, ar);
+    let mut out = format!(
+        "RelDoc · {}\n\n",
+        words(
+            "Comprueba versiones de Android y Flutter sin subir tus archivos.",
+            "افحص إصدارات Android وFlutter محليًا دون رفع الملفات."
+        )
+    );
+    for command in Cli::command().get_subcommands() {
+        let (args, about) = match command.get_name() {
+            "init" => (
+                "--out DIR",
+                words(
+                    "Crea políticas y perfiles de ejemplo en una carpeta vacía.",
+                    "أنشئ أمثلة للسياسات وملفات الأجهزة في مجلد فارغ.",
+                ),
+            ),
+            "doctor" => (
+                "--mode apk|aab-device [--temp-dir DIR] [--format text|json]",
+                words(
+                    "Revisa los requisitos sin analizar una aplicación.",
+                    "تحقّق من المتطلبات من دون تحليل تطبيق.",
+                ),
+            ),
+            "demo" => (
+                "--out DIR",
+                words(
+                    "Crea APK simulados en una carpeta vacía.",
+                    "أنشئ ملفات APK للمحاكاة في مجلد فارغ.",
+                ),
+            ),
+            "inspect" => (
+                "FILE [--format text|json|markdown]",
+                words(
+                    "Consulta los datos del APK o AAB.",
+                    "اعرض بيانات ملف APK أو AAB.",
+                ),
+            ),
+            "compare" => (
+                "BASELINE CANDIDATE",
+                words(
+                    "Compara la versión candidata con la referencia.",
+                    "قارن الإصدار المرشّح بالإصدار المرجعي.",
+                ),
+            ),
+            "verify" => (
+                "BASELINE CANDIDATE FIX",
+                words(
+                    "Comprueba la corrección y los problemas nuevos.",
+                    "تحقّق من الإصلاح وابحث عن مشكلات جديدة.",
+                ),
+            ),
+            "mcp" => (
+                "--root DIR",
+                words(
+                    "Ofrece ocho herramientas de solo lectura por stdio.",
+                    "شغّل ثماني أدوات للقراءة فقط عبر stdio.",
+                ),
+            ),
+            "schema" => (
+                "doctor|policy|device|report|ownership|inspect|mcp",
+                words("Muestra el esquema JSON.", "اعرض مخطط JSON."),
+            ),
+            _ => continue,
+        };
+        out.push_str(&format!(
+            "reldoc {} {args}\n  {about}\n",
+            command.get_name()
+        ));
+    }
+    out.push_str(words(
+        "\nOpciones de compare y verify\n  --devices FILE|DIR  Perfiles de dispositivo\n  --policy FILE  Reglas JSON\n  --ownership FILE  Relaciona los archivos empaquetados con sus componentes\n  --flutter  Exige las bibliotecas de Flutter\n  --deny-warnings  Bloquea también los avisos\n  --format text|json|markdown|summary\n\nPara AAB con dispositivos, usa --java FILE y --bundletool FILE.\nIdioma de salida: --locale en|es|ar. Las traducciones están pendientes de revisión humana.\nSalida de análisis: 0 aprobado, 1 bloqueado, 2 incompleto o no válido.\n",
+        "\nخيارات compare وverify\n  --devices FILE|DIR  ملفات تعريف الأجهزة\n  --policy FILE  قواعد JSON\n  --ownership FILE  ربط الملفات المضمّنة بمكوّناتها\n  --flutter  اشتراط مكتبات Flutter\n  --deny-warnings  منع الإصدار عند وجود تحذيرات أيضًا\n  --format text|json|markdown|summary\n\nلفحص ملفات AAB حسب الجهاز، استخدم --java FILE و--bundletool FILE.\nاختر لغة العرض باستخدام --locale en|es|ar. الترجمة بانتظار المراجعة البشرية.\nرمز الخروج 0 للنجاح و1 لمنع الإصدار و2 لفحص غير مكتمل أو مدخل غير صالح.\n"
+    ));
+    if locale == "ar" {
+        out = out
+            .split_inclusive('\n')
+            .map(|line| {
+                if line.starts_with("reldoc ") {
+                    return line.to_owned();
+                }
+                let mut text = rd::inline_prose(locale, line.trim_end_matches('\n'));
+                if line.ends_with('\n') {
+                    text.push('\n');
+                }
+                text
+            })
+            .collect();
+    }
+    out
+}
+
+fn usage_error(locale: &str, err: &clap::Error) -> String {
+    let say = |es: &'static str, ar: &'static str| rd::tr(locale, "", es, ar);
+    let reason = match err.kind() {
+        ErrorKind::MissingRequiredArgument => say(
+            "Faltan argumentos obligatorios.",
+            "بعض الوسائط المطلوبة مفقودة.",
+        ),
+        ErrorKind::InvalidValue | ErrorKind::ValueValidation | ErrorKind::TooFewValues => say(
+            "Falta un valor o el valor no es válido.",
+            "قيمة الخيار مفقودة أو غير صالحة.",
+        ),
+        ErrorKind::UnknownArgument => {
+            say("Opción o argumento desconocido.", "خيار أو وسيط غير معروف.")
+        }
+        ErrorKind::InvalidSubcommand | ErrorKind::MissingSubcommand => {
+            say("Elige un comando válido.", "اختر أمرًا صالحًا.")
+        }
+        ErrorKind::ArgumentConflict => say(
+            "Hay opciones repetidas o incompatibles.",
+            "توجد خيارات مكررة أو متعارضة.",
+        ),
+        _ => say(
+            "Revisa el comando, las opciones y los valores indicados.",
+            "تحقّق من الأمر والخيارات والقيم المطلوبة.",
+        ),
+    };
+    let mut message = format!("reldoc: {reason}");
+    // Only print known option names and enumerations. Never echo supplied
+    // paths, unknown option values or terminal controls from the command line.
+    if let Some(arg) = err.get(ContextKind::InvalidArg) {
+        let arg = arg.to_string();
+        let flag = arg.split('=').next().unwrap_or_default();
+        let known = matches!(
+            err.kind(),
+            ErrorKind::MissingRequiredArgument
+                | ErrorKind::InvalidValue
+                | ErrorKind::ValueValidation
+                | ErrorKind::ArgumentConflict
+        );
+        if known {
+            message.push_str(&format!("\n{arg}"));
+        } else if flag.starts_with('-')
+            && flag.len() <= 64
+            && flag.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        {
+            message.push_str(&format!("\n{flag}"));
+        }
+    }
+    if let Some(values) = err.get(ContextKind::ValidValue) {
+        message.push_str(&format!(
+            "\n{}\n{values}",
+            say("Valores permitidos", "القيم المسموح بها")
+        ));
+    }
+    if let Some(usage) = err.get(ContextKind::Usage) {
+        let usage = usage.to_string();
+        let syntax = usage.strip_prefix("Usage: ").unwrap_or(&usage);
+        message.push_str(&format!("\n{syntax}"));
+    }
+    message.push_str("\nreldoc --locale ");
+    message.push_str(locale);
+    message.push_str(" --help");
+    message
+}
+
 fn main() -> ExitCode {
-    match run() {
+    let cli = Cli::try_parse().unwrap_or_else(|err| {
+        let locale = help_locale();
+        if locale == "en" || err.kind() == ErrorKind::DisplayVersion {
+            err.exit();
+        }
+        if err.kind() == ErrorKind::DisplayHelp {
+            print!("{}", localized_help(locale));
+            std::process::exit(0);
+        }
+        eprintln!("{}", usage_error(locale, &err));
+        std::process::exit(2);
+    });
+    let locale = rd::language(&cli.locale);
+    match run(cli) {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("reldoc: {e}");
+            eprintln!(
+                "reldoc: {}",
+                rd::inline_prose(locale, &rd::diagnostic(locale, &e.to_string()))
+            );
             ExitCode::from(2)
         }
     }

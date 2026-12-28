@@ -2,6 +2,8 @@
 
 Use `reldoc --version`, `rustc -vV` and `java -version` to identify your tools. Keep private build files, signing keys, computer paths, environment dumps and raw tool logs out of shared reports.
 
+For v0.4, try `reldoc --locale es --help` or `reldoc --locale ar --help`. Follow the [Spanish](es.md) or [Arabic](ar.md) setup guide. Use a UTF-8 terminal with bidirectional text support or read the Markdown report in a compatible viewer. If punctuation moves around a path, copy the exact value from JSON. Changing `--locale` leaves device selection unchanged.
+
 | Symptom | What to check |
 | --- | --- |
 | Command unavailable | Run `cargo install --locked --path .` from the checkout and reopen your shell after adding Cargo's bin directory to PATH. For a local build, use `./target/release/reldoc` or `.\target\release\reldoc.exe` |

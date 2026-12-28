@@ -8,10 +8,10 @@ on:
         required: true
         options: [compare, verify, demo]
       locale:
-        description: Summary language / Idioma del resumen
+        description: Summary language / Idioma del resumen / لغة الملخص
         type: choice
         default: en
-        options: [en, es]
+        options: [en, es, ar]
 
 permissions:
   contents: read
@@ -51,7 +51,7 @@ jobs:
           POLICY: .reldoc/ci-demo/policy.json
           DEVICES: ${{ env.RELDOC_ROOT }}/examples/devices
         run: |
-          "$RELDOC" demo --out .reldoc/ci-demo
+          "$RELDOC" demo --out .reldoc/ci-demo --locale "$RELDOC_LOCALE"
           node "$RELDOC_ROOT/examples/ci/check.mjs" verify
 
       # In a release job, stage prebuilt APKs here. Remove the demo step and

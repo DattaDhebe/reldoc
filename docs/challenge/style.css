@@ -1,17 +1,17 @@
 .wrap{max-width:1060px}
-#language{border:1px solid var(--edge);border-radius:50%;width:39px;justify-content:center;background:white}
 .intro{padding-block:20px}
 .intro h1{letter-spacing:-.06em}
 .intro p{max-width:640px;margin-top:9px}
 .steps,.steps ol,.steps li,.choice,.stage,.readout,.result,.summary-line{display:flex;align-items:center}
 .steps{border-bottom:var(--stroke);justify-content:space-between}
 .steps ol{list-style:none;padding:0;margin:0}
-.steps li{min-height:57px;border-right:var(--stroke);padding:0 var(--pad);gap:9px;font-weight:700;color:var(--muted)}
+.steps li{min-height:57px;border-inline-end:var(--stroke);padding:0 var(--pad);gap:9px;font-weight:700;color:var(--muted)}
 .steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid;font-size:13px}
 .steps li[aria-current]{background:#ffb0ce;color:var(--ink)}
 .steps li.done{color:var(--ink)}
 .steps li.done b{background:var(--lime)}
 #restart{padding:12px var(--pad);color:var(--muted);font-size:14px}
+#restart:focus-visible{outline-offset:-4px}
 #task{display:grid;grid-template-columns:1.24fr 1fr}
 #exhibit,#decision{padding:var(--pad);min-width:0}
 #exhibit{align-self:center}
@@ -19,20 +19,21 @@
 #exhibitTitle{margin-bottom:16px}
 #exhibit p{font-size:14px;color:var(--muted)}
 #decision{display:flex;flex-direction:column;background:var(--ink);color:white}
-#decision h2{font-size:clamp(24px,2.7vw,32px);letter-spacing:-.045em;outline:0}
+#decision h2{font-size:clamp(24px,2.7vw,32px);letter-spacing:-.045em}
 #decision p{margin-top:12px;font-size:16px;color:#f3deed}
 #decision #response{color:#ffabc8;font-size:15px;font-weight:700}
 #decision #response.success{color:var(--lime)}
 #decision #response:empty{margin:0}
 #submit,#copy{border-radius:9px;background:var(--lime);padding:14px 18px;color:var(--ink);margin-top:21px;min-height:48px}
-#submit{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+#submit{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start}
 #submit:after{content:'→';font-size:23px;line-height:1}
+[dir=rtl] #submit:after{content:'←'}
 #submit:hover,#copy:hover{background:#e4ff91}
 #controls{margin-top:18px;flex:1}
 #controls:empty{margin:0}
 #decision :focus-visible{outline-color:var(--pink)}
 .devices-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
-.choice{gap:11px;min-width:0;text-align:left;padding:13px;border-radius:12px;border:1.6px solid #c6b7c3}
+.choice{gap:11px;min-width:0;text-align:start;padding:13px;border-radius:12px;border:1.6px solid #c6b7c3}
 .choice:hover{border-color:var(--ink)}
 .choice[aria-pressed=true]{border-color:var(--ink);box-shadow:2px 2px var(--ink);background:#ffe1ed}
 .choice .phone{display:block}
@@ -55,6 +56,7 @@
 .answer:focus-within{outline:2px solid var(--pink);outline-offset:2px}
 .gauge{margin:17px 0}
 .result{justify-content:space-between;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.result span{white-space:nowrap}
 .gauge .track{display:block;flex:none;margin-top:8px;height:12px}
 #controls label[for]{font-weight:bold;font-size:15px;display:block;margin-bottom:8px}
 #bytes{border:2px solid transparent;border-radius:8px;padding:10px;font:700 18px DM,Arial,sans-serif;width:150px;max-width:85%;background:white;color:var(--ink)}
@@ -68,10 +70,11 @@
 .share button:hover,#downloadCard{background:var(--pink);color:var(--ink)}
 #downloadCard:hover{background:#ffc3d9}
 #controls #shareNotice,#controls #shareText{font-size:14px}
-#shareText{overflow-wrap:anywhere;white-space:pre-line;user-select:all}
+#shareText{overflow-wrap:anywhere;white-space:pre-line;user-select:all;unicode-bidi:plaintext}
+#prompt{overflow-wrap:anywhere}
 #coach{margin-top:22px;background:white;border:1px solid #d6c6d2;padding:0 18px;border-radius:12px}
 #coach summary{font-weight:700;cursor:pointer;padding:14px 0}
-#copy{margin:12px 10px 16px 0;border:var(--stroke);padding:7px 12px;font-size:14px;min-height:40px}
+#copy{margin:12px 0 16px;margin-inline-end:10px;border:var(--stroke);padding:7px 12px;font-size:14px;min-height:40px}
 #notice{font-size:14px}
 footer{padding-top:16px}
 @media(max-width:850px){
@@ -102,10 +105,8 @@ footer{padding-top:16px}
  .trace code,#controls code{font-size:13px}
  #submit{margin-top:15px}
  .art{display:none}
- #language{width:32px;min-height:32px}
 }
 
-#exhibitTitle:focus{outline:none}
 .choice:disabled,.answer:has(input:disabled){cursor:default}
 .choice:disabled{color:inherit}
 .choice:disabled:not([aria-pressed=true]){opacity:.65}

@@ -2,7 +2,11 @@
 
 **Catch Android and Flutter packaging regressions before you ship.** RelDoc compares a known-good release with a candidate, shows which devices are affected and verifies the fix in a third build.
 
-**Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es)
+**v0.4 preview** · [English](#set-up-a-release-check) · [Español](docs/es.md) · [العربية](docs/ar.md)
+
+Review a release in your language and share the same device evidence with your team. Use the [source build](#install-from-source) for v0.4 features. Spanish and Arabic translations await fluent human review. [Check language and accessibility coverage](docs/v0.4.md).
+
+**Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es) · [العربية](https://dattadhebe.github.io/reldoc/challenge/?lang=ar)
 
 Find the affected device, verify the fix and set the smallest passing download limit. Finish all three steps to save a PNG or copy your result and a link to the challenge. Both leave the answers out.
 
@@ -158,9 +162,19 @@ RelDoc · Rebuild · pass · exit 0 · SIMULATED
 - [resolved] NATIVE_MISSING · armv7-es · base / lib/armeabi-v7a/libvoice.so
 ```
 
-If a rebuild selects a different ABI, the original path may remain **unverified**. Read the explanation before retrying. Exit 2 can occur even with zero current blockers. See the [verification rules](docs/policy.md#verdict-and-verification). Use `--format text` or `--format markdown` for all evidence, `--format json` for automation and `--locale es` for Spanish.
+If a rebuild selects a different ABI, the original path may remain **unverified**. Read the explanation before retrying. Exit 2 can occur even with zero current blockers. See the [verification rules](docs/policy.md#verdict-and-verification). Text and Markdown show up to 20 size changes. Use `--format json` for the complete size list and automation.
 
-[Check the v0.3.0 verification results](docs/verification.md#release-030) · [Read the Spanish report](examples/output/verify-es.md)
+### Read a decision in your language
+
+Run these commands with the files above. The comparison exits 1 for the missing ARMv7 library. Verification exits 0 after it returns.
+
+```sh
+reldoc --locale ar --help
+reldoc compare demo/good.apk demo/broken.apk --policy config/android.json --devices config/devices --format summary --locale es-MX
+reldoc verify demo/good.apk demo/broken.apk demo/fixed.apk --policy config/android.json --devices config/devices --format summary --locale ar-EG
+```
+
+`--locale` controls the report. The device profile still decides which APKs to select, in the specified order of ABIs and languages. You can read the same decision in [Spanish](examples/output/verify-es.md) or [Arabic](examples/output/verify-ar.md) without changing the technical paths, finding IDs or byte counts. These example reports use the archive demo without device profiles.
 
 Before using your own builds, review all four device files, the [required profile names](docs/policy.md#require-device-support) and the library rules. Replace the example `libvoice.so` in `config/android.json` or use `config/flutter.json` for a Flutter release with `libflutter.so` and `libapp.so`. Keep the same configuration for comparison, verification and [CI](examples/ci).
 
@@ -194,7 +208,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
 
 [View the JSON comparison](examples/output/compare.json) · [Read the Spanish Markdown report](examples/output/verify-es.md)
 
-Use `--locale es-MX` for Spanish findings or `--format markdown` to generate a report. English is the fallback. Locale selection never changes the device specifications.
+Use `--locale es-MX` for Spanish, `--locale ar-EG` for Arabic and `--format markdown` for a shareable report. Unsupported languages and missing finding translations fall back to English.
 
 ## Check real releases
 
@@ -215,7 +229,7 @@ The server waits for stdio requests, reads files under the configured root and r
 
 ## Use in CI
 
-The [copyable GitHub Actions workflow](examples/ci) checks prebuilt APKs and writes the affected profiles, evidence, original exit code and a verification command to the job summary. Choose English or Spanish in the workflow or set [`RELDOC_LOCALE`](examples/ci/README.md#summary-language) in an existing job. Codes `1` and `2` both stop the job.
+The [copyable GitHub Actions workflow](examples/ci) checks prebuilt APKs and writes the affected profiles, evidence, original exit code and a verification command to the job summary. Choose English, Spanish or Arabic in the workflow or set [`RELDOC_LOCALE`](examples/ci/README.md#summary-language) in an existing job. Codes `1` and `2` both stop the job.
 
 After provisioning the [Android tools](docs/android.md), a POSIX step can preserve the report and forward the original status.
 

@@ -1,5 +1,6 @@
 # Rust build output. Keep Cargo.lock for the application.
 /target/
+/scripts/browser/node_modules/
 **/*.rs.bk
 
 # Local builds, device outputs and reports
