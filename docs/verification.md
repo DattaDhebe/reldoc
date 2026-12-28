@@ -43,9 +43,25 @@ For the standalone MCP command, first build the source sample and point `RELDOC_
 
 The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
 
+## Release 0.2.1
+
+All **57 Rust tests** passed, including the five integrations with external inputs. The 37 Node tests also passed, including 15 CI example tests. Formatting, Clippy with warnings denied, schema and example checks, Actionlint, the browser demo, challenge and peer chart audits passed.
+
+The Windows x86-64 GNU run on 2026-12-28 used implementation `3cffd38`. The [local verification log](evidence/windows-0.2.1.txt) records the checks. The [English](../README.md#read-the-release-decision-at-a-glance) and [Spanish](es.md#lee-la-decisión-en-la-terminal) examples are also exercised in `node scripts/first-use.mjs`. The script checks the summary against the JSON findings and compares the English example with the README. Both worked with an installation under a temporary prefix, which was then removed.
+
+| Scenario | Result |
+| --- | --- |
+| Rebuild selects a different ABI | Exit 2 and an explanation naming the old path, new ABI and retry step. Tested with both required and optional files. |
+| Rebuild drops support introduced by the candidate | Exit 1 with the original baseline status, candidate ABI and `SUPPORT_LOST`. The file remains unverified. |
+| Many missing profiles plus a confirmed failure | The terminal summary kept the confirmed blocker visible, reported the omitted count and returned 2. |
+| Candidate was broken and the rebuild fixed it | The summary showed zero current blockers and one resolution. The real selected ARMv7 split restored `libvoice.so`. |
+| English and Spanish CI | The example returned the original CLI code. Tests include persistent findings, unverified files and a mixed incomplete result. |
+
+The release binary reproduced the frozen [v1 benchmark](benchmark.md) predictions and summary byte for byte. These results describe the existing corpus. The new cases above are separate regression tests. Linux x86-64 and macOS ARM64 passed `cargo check` for all targets. Native Linux and macOS tests and hosted Actions were not run for this patch. Use the portable verification command above on each native host.
+
 ## Acceptance evidence
 
-For the current Windows run, see [v0.2 results and reproduction commands](v0.2.md). The following table and logs document the v0.1 baseline.
+See [v0.2 results and reproduction commands](v0.2.md) for the original M–Q milestone. The following table and logs document the v0.1 baseline.
 
 The [Windows verification log for the benchmark engine](evidence/benchmark-windows-2026-12-27.txt) records 38 passing tests, the four AAB hashes, measurements and CLI/MCP results. This includes 34 portable tests and four integrations with external inputs. All eight tools preserved an incomplete result even when a page contained no findings. The normal checkout and a fresh source archive built in a separate Cargo target directory produced release executable SHA-256 `44fd843046500d1c71fb2ed1f36ae747b2f5e9251b1a0b7e793620e5139523bb`. The [release decision benchmark](benchmark.md) and its evaluator tests run separately from `node scripts/verify.mjs`.
 

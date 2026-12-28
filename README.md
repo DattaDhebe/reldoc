@@ -138,6 +138,8 @@ RelDoc · Rebuild · pass · exit 0 · SIMULATED
 
 If a rebuild selects a different ABI, the original path may remain **unverified**. Read the explanation before retrying. Exit 2 can occur even with zero current blockers. See the [verification rules](docs/policy.md#verdict-and-verification). Use `--format text` or `--format markdown` for all evidence, `--format json` for automation and `--locale es` for Spanish.
 
+[Check the v0.2.1 verification results](docs/verification.md#release-021) · [Read the Spanish report](examples/output/verify-es.md)
+
 Before using your own builds, review all four device files, the [required profile names](docs/policy.md#require-device-support) and the library rules. Replace the example `libvoice.so` in `config/android.json` or use `config/flutter.json` for a Flutter release with `libflutter.so` and `libapp.so`. Keep the same configuration for comparison, verification and [CI](examples/ci).
 
 `doctor` only checks setup. Standalone APKs need no Java. For genuine bundle selection, [provision Java and bundletool](docs/android.md) and run `reldoc doctor --mode aab-device` first. Correct any reported issue and repeat before comparing AABs.
