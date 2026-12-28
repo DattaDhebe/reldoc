@@ -6,6 +6,8 @@ This walkthrough builds four Android App Bundles from the [sample source](../exa
 
 Use a 64-bit JDK 17, Rust with Cargo and the three Rust Android targets below. Use the same pinned Rust toolchain as CI to reproduce a build. The sample links directly with Rust's bundled LLD. Its tiny native libraries require no platform APIs or NDK headers.
 
+Use the same AAB files when comparing reports across languages. Rebuilding this sample on a different host can change the binary contents and the download estimate. Compare the SHA-256 digests first. See the [measurements by host](v0.4.md#measured-results-on-28-december-2026).
+
 Download [bundletool-all-1.18.3.jar](https://github.com/google/bundletool/releases/tag/1.18.3) from Google's release and verify its SHA-256 before running it. RelDoc checks that same digest and the tool version at runtime. The commands below assume a checkout, an installed `reldoc`, and `java` on PATH. Run them in the repository root. Only provisioning needs network access.
 
 ### POSIX shells

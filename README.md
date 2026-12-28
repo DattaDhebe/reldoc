@@ -2,9 +2,9 @@
 
 **Catch Android and Flutter packaging regressions before you ship.** RelDoc compares a known-good release with a candidate, shows which devices are affected and verifies the fix in a third build.
 
-**v0.4 preview** · [English](#set-up-a-release-check) · [Español](docs/es.md) · [العربية](docs/ar.md)
+**Release checks in three languages** · [English](#set-up-a-release-check) · [Español](docs/es.md) · [العربية](docs/ar.md)
 
-Review a release in your language and share the same device evidence with your team. Use the [source build](#install-from-source) for v0.4 features. Spanish and Arabic translations await fluent human review. [Check language and accessibility coverage](docs/v0.4.md).
+Review a release in your language and share the same device evidence with your team. Use [RelDoc 0.4.0](#download-a-native-build) or [build from source](#install-from-source). Spanish and Arabic translations are previews awaiting fluent human review. [Check language and accessibility coverage](docs/v0.4.md).
 
 **Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es) · [العربية](https://dattadhebe.github.io/reldoc/challenge/?lang=ar)
 
