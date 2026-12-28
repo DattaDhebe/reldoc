@@ -1,0 +1,52 @@
+{
+  "arm64-ar": {
+    "supportedAbis": [
+      "arm64-v8a"
+    ],
+    "supportedLocales": [
+      "ar"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 34
+  },
+  "armv7-es": {
+    "supportedAbis": [
+      "armeabi-v7a"
+    ],
+    "supportedLocales": [
+      "es"
+    ],
+    "screenDensity": 320,
+    "sdkVersion": 28
+  },
+  "x86_64-ja": {
+    "supportedAbis": [
+      "x86_64"
+    ],
+    "supportedLocales": [
+      "ja"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 34
+  },
+  "arm64-api21": {
+    "supportedAbis": [
+      "arm64-v8a"
+    ],
+    "supportedLocales": [
+      "ar"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 21
+  },
+  "arm64-api24": {
+    "supportedAbis": [
+      "arm64-v8a"
+    ],
+    "supportedLocales": [
+      "ar"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 24
+  }
+}

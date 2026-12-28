@@ -1,0 +1,215 @@
+{
+  "schema": 2,
+  "projects": [
+    {
+      "id": "calculator",
+      "repo": "FossifyOrg/Calculator",
+      "license": "GPL-3.0",
+      "split": "development",
+      "flutter": false,
+      "versions": [
+        {
+          "id": "calculator-1",
+          "tag": "1.1.0",
+          "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.1.0/calculator-7-foss-release.apk",
+          "bytes": 6561657,
+          "sha256": "81e1f691de176f99fe8cb850e30a8dfe7fa3b2a14a2bb1a68471d25a8bbee5a2"
+        },
+        {
+          "id": "calculator-2",
+          "tag": "1.3.0",
+          "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.3.0/calculator-9-foss-release.apk",
+          "bytes": 6999213,
+          "sha256": "42cdad7933094fcdaa1bf6d30f0220e05c78dedbb97d31e72e3b706bd8a6d40e"
+        },
+        {
+          "id": "calculator-3",
+          "tag": "1.4.0",
+          "url": "https://github.com/FossifyOrg/Calculator/releases/download/1.4.0/calculator-10-foss-release.apk",
+          "bytes": 7047681,
+          "sha256": "7c5443c22d6d62c67dfe80df33ea9161ff0fa440f92590bcb45d7008b57613ed"
+        }
+      ]
+    },
+    {
+      "id": "newpipe",
+      "repo": "TeamNewPipe/NewPipe",
+      "license": "GPL-3.0",
+      "split": "development",
+      "flutter": false,
+      "versions": [
+        {
+          "id": "newpipe-1",
+          "tag": "v0.28.1",
+          "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.28.1/NewPipe_v0.28.1.apk",
+          "bytes": 12472828,
+          "sha256": "0b520a7f43bbe9f2f416f53d29514c55010388acb25b2560dfd1f2e7df56bec3"
+        },
+        {
+          "id": "newpipe-2",
+          "tag": "v0.29.0",
+          "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.0/NewPipe_v0.29.0.apk",
+          "bytes": 11507122,
+          "sha256": "1765284f67c09c983b025954da4f142419e93cc510f39f735700b670b04ba3ff"
+        },
+        {
+          "id": "newpipe-3",
+          "tag": "v0.29.3",
+          "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
+          "bytes": 16980865,
+          "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192"
+        }
+      ]
+    },
+    {
+      "id": "jellyfin",
+      "repo": "jellyfin/jellyfin-android",
+      "license": "GPL-2.0",
+      "split": "development",
+      "flutter": false,
+      "versions": [
+        {
+          "id": "jellyfin-1",
+          "tag": "v2.6.4",
+          "url": "https://github.com/jellyfin/jellyfin-android/releases/download/v2.6.4/jellyfin-android-v2.6.4-libre-release.apk",
+          "bytes": 18629412,
+          "sha256": "ebd4ee1bdd954e81b59113e68009e9ae3cb5f0cb666f1e4b1862e6936f0adfbb"
+        },
+        {
+          "id": "jellyfin-2",
+          "tag": "v2.7.0",
+          "url": "https://github.com/jellyfin/jellyfin-android/releases/download/v2.7.0/jellyfin-android-v2.7.0-libre-release.apk",
+          "bytes": 8953880,
+          "sha256": "43223e6733309bfcdff5b7851a5ce5a3736f5212a0ec82fec5eaa582271f3bd0"
+        },
+        {
+          "id": "jellyfin-3",
+          "tag": "v2.7.3",
+          "url": "https://github.com/jellyfin/jellyfin-android/releases/download/v2.7.3/jellyfin-android-v2.7.3-libre-release.apk",
+          "bytes": 8964986,
+          "sha256": "f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f"
+        }
+      ]
+    },
+    {
+      "id": "neostore",
+      "repo": "NeoApplications/Neo-Store",
+      "license": "GPL-3.0",
+      "split": "development",
+      "flutter": false,
+      "versions": [
+        {
+          "id": "neostore-1",
+          "tag": "1.1.5",
+          "url": "https://github.com/NeoApplications/Neo-Store/releases/download/1.1.5/Neo_Store_1.1.5_release.apk",
+          "bytes": 6587201,
+          "sha256": "84fdde08749e82dbe04fb637161bae1cd5b0d6e56557e8f91bbb9ffd69110fe5"
+        },
+        {
+          "id": "neostore-2",
+          "tag": "1.3.0",
+          "url": "https://github.com/NeoApplications/Neo-Store/releases/download/1.3.0/Neo_Store_1.3.0_release.apk",
+          "bytes": 5907734,
+          "sha256": "d3949a46a4a74ce664116d56c94763c6f680ac39fd48c1df23abd9f683482a20"
+        },
+        {
+          "id": "neostore-3",
+          "tag": "1.3.3",
+          "url": "https://github.com/NeoApplications/Neo-Store/releases/download/1.3.3/Neo_Store_1.3.3_release.apk",
+          "bytes": 5971935,
+          "sha256": "4bcdf96667fdc89c357ab4a3a3aea6fb22181e69783427982a2be0707dd347bf"
+        }
+      ]
+    },
+    {
+      "id": "anxreader",
+      "repo": "Anxcye/anx-reader",
+      "license": "MIT",
+      "split": "development",
+      "flutter": true,
+      "versions": [
+        {
+          "id": "anxreader-1",
+          "tag": "v1.11.0",
+          "url": "https://github.com/Anxcye/anx-reader/releases/download/v1.11.0/Anx-Reader-android-1.11.0-arm64-v8a.apk",
+          "bytes": 27192288,
+          "sha256": "64dcfc1970bd8f75d15da276e3317ae4a7ce80e46bdf8ff48aea1eaf29286442"
+        },
+        {
+          "id": "anxreader-2",
+          "tag": "v1.12.0",
+          "url": "https://github.com/Anxcye/anx-reader/releases/download/v1.12.0/Anx-Reader-android-1.12.0-arm64-v8a.apk",
+          "bytes": 27434152,
+          "sha256": "e0e209cef87f308ff927821b4f5cbad3e295269e0417884e54a956366fdcfa11"
+        },
+        {
+          "id": "anxreader-3",
+          "tag": "v1.14.0",
+          "url": "https://github.com/Anxcye/anx-reader/releases/download/v1.14.0/Anx-Reader-android-1.14.0-arm64-v8a.apk",
+          "bytes": 27520363,
+          "sha256": "ac17738ddd11c2b1834494b1a31d494384fcabefa8501c9587ab63fef20b1eb4"
+        }
+      ]
+    },
+    {
+      "id": "florisboard",
+      "repo": "florisboard/florisboard",
+      "license": "Apache-2.0",
+      "split": "held-out",
+      "flutter": false,
+      "versions": [
+        {
+          "id": "florisboard-1",
+          "tag": "v0.5.0",
+          "url": "https://github.com/florisboard/florisboard/releases/download/v0.5.0/florisboard-0.5.0-stable.apk",
+          "bytes": 14629297,
+          "sha256": "619f0b5889d385ffff24901170ee84812aa106b1cc70db997debb1b38b4c14d6"
+        },
+        {
+          "id": "florisboard-2",
+          "tag": "v0.5.1",
+          "url": "https://github.com/florisboard/florisboard/releases/download/v0.5.1/florisboard-0.5.1-stable.apk",
+          "bytes": 14629546,
+          "sha256": "a3966d2aa8ec97df48d22e71350302bf588d28361bd232afbaed4210012e713a"
+        },
+        {
+          "id": "florisboard-3",
+          "tag": "v0.5.2",
+          "url": "https://github.com/florisboard/florisboard/releases/download/v0.5.2/florisboard-0.5.2-stable.apk",
+          "bytes": 14757790,
+          "sha256": "139624e579018e7fb28fc946cd7740096d964d4b97d88f65ffd37e1b23d20de0"
+        }
+      ]
+    },
+    {
+      "id": "obtainium",
+      "repo": "ImranR98/Obtainium",
+      "license": "GPL-3.0",
+      "split": "held-out",
+      "flutter": true,
+      "versions": [
+        {
+          "id": "obtainium-1",
+          "tag": "v1.6.13",
+          "url": "https://github.com/ImranR98/Obtainium/releases/download/v1.6.13/app-arm64-v8a-release.apk",
+          "bytes": 25379513,
+          "sha256": "c7d1a385635eda9f137db89ad839bbfa63cfdf4ecce92367d15cc4c1d40e1403"
+        },
+        {
+          "id": "obtainium-2",
+          "tag": "v1.7.0",
+          "url": "https://github.com/ImranR98/Obtainium/releases/download/v1.7.0/app-arm64-v8a-release.apk",
+          "bytes": 27190409,
+          "sha256": "418e478a2b332750a5ee015ec622963f689475f1e28b1149097856b7b368ad38"
+        },
+        {
+          "id": "obtainium-3",
+          "tag": "v1.7.6",
+          "url": "https://github.com/ImranR98/Obtainium/releases/download/v1.7.6/app-arm64-v8a-release.apk",
+          "bytes": 34351790,
+          "sha256": "0e15ab30650e7b6ef9166e2b81cc09251009fb2430b8544c9d78fdd4819c9010"
+        }
+      ]
+    }
+  ]
+}
