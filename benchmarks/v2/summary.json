@@ -1,0 +1,1460 @@
+{
+  "all": {
+    "cases": 123,
+    "projects": 7,
+    "pairs": 14,
+    "profiles": 5,
+    "matrix": [
+      [
+        105,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    "decision": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "tn": 105,
+      "decidable": 122,
+      "classified": 122,
+      "coverage": 1,
+      "accuracy": 1
+    },
+    "findings": {
+      "tp": 28,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "mandatory": {
+      "cases": 13,
+      "detectedCases": 13,
+      "expected": 18,
+      "detected": 18,
+      "candidate": {
+        "expected": 12,
+        "detected": 12
+      },
+      "fix": {
+        "expected": 6,
+        "detected": 6
+      }
+    },
+    "incomplete": {
+      "expected": 1,
+      "actual": 1,
+      "recognized": 1,
+      "passed": 0
+    },
+    "verification": {
+      "expected": 15,
+      "actual": 15,
+      "matched": 15,
+      "states": {
+        "resolved": {
+          "expected": 5,
+          "actual": 5,
+          "matched": 5
+        },
+        "persistent": {
+          "expected": 5,
+          "actual": 5,
+          "matched": 5
+        },
+        "newly_introduced": {
+          "expected": 4,
+          "actual": 4,
+          "matched": 4
+        },
+        "unverified": {
+          "expected": 1,
+          "actual": 1,
+          "matched": 1
+        }
+      }
+    },
+    "invalidEvidence": 0,
+    "correctExits": 123,
+    "exact": 123,
+    "mismatches": []
+  },
+  "origins": {
+    "generated": {
+      "cases": 8,
+      "projects": 0,
+      "pairs": 0,
+      "profiles": 2,
+      "matrix": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 2,
+        "decidable": 7,
+        "classified": 7,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 5,
+        "detectedCases": 5,
+        "expected": 6,
+        "detected": 6,
+        "candidate": {
+          "expected": 4,
+          "detected": 4
+        },
+        "fix": {
+          "expected": 2,
+          "detected": 2
+        }
+      },
+      "incomplete": {
+        "expected": 1,
+        "actual": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 5,
+        "actual": 5,
+        "matched": 5,
+        "states": {
+          "resolved": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "unverified": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 8,
+      "exact": 8,
+      "mismatches": []
+    },
+    "modified": {
+      "cases": 8,
+      "projects": 2,
+      "pairs": 2,
+      "profiles": 1,
+      "matrix": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 2,
+        "decidable": 8,
+        "classified": 8,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 8,
+        "detectedCases": 8,
+        "expected": 12,
+        "detected": 12,
+        "candidate": {
+          "expected": 8,
+          "detected": 8
+        },
+        "fix": {
+          "expected": 4,
+          "detected": 4
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 8,
+        "actual": 8,
+        "matched": 8,
+        "states": {
+          "resolved": {
+            "expected": 4,
+            "actual": 4,
+            "matched": 4
+          },
+          "persistent": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "newly_introduced": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 8,
+      "exact": 8,
+      "mismatches": []
+    },
+    "upstream": {
+      "cases": 107,
+      "projects": 7,
+      "pairs": 14,
+      "profiles": 5,
+      "matrix": [
+        [
+          101,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 101,
+        "decidable": 107,
+        "classified": 107,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 2,
+        "actual": 2,
+        "matched": 2,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 107,
+      "exact": 107,
+      "mismatches": []
+    }
+  },
+  "splits": {
+    "development": {
+      "cases": 88,
+      "projects": 5,
+      "pairs": 10,
+      "profiles": 5,
+      "matrix": [
+        [
+          74,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 74,
+        "decidable": 87,
+        "classified": 87,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 21,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 9,
+        "detectedCases": 9,
+        "expected": 12,
+        "detected": 12,
+        "candidate": {
+          "expected": 8,
+          "detected": 8
+        },
+        "fix": {
+          "expected": 4,
+          "detected": 4
+        }
+      },
+      "incomplete": {
+        "expected": 1,
+        "actual": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 11,
+        "actual": 11,
+        "matched": 11,
+        "states": {
+          "resolved": {
+            "expected": 3,
+            "actual": 3,
+            "matched": 3
+          },
+          "persistent": {
+            "expected": 4,
+            "actual": 4,
+            "matched": 4
+          },
+          "newly_introduced": {
+            "expected": 3,
+            "actual": 3,
+            "matched": 3
+          },
+          "unverified": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 88,
+      "exact": 88,
+      "mismatches": []
+    },
+    "held-out": {
+      "cases": 35,
+      "projects": 2,
+      "pairs": 4,
+      "profiles": 5,
+      "matrix": [
+        [
+          31,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 31,
+        "decidable": 35,
+        "classified": 35,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 4,
+        "detectedCases": 4,
+        "expected": 6,
+        "detected": 6,
+        "candidate": {
+          "expected": 4,
+          "detected": 4
+        },
+        "fix": {
+          "expected": 2,
+          "detected": 2
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 4,
+        "actual": 4,
+        "matched": 4,
+        "states": {
+          "resolved": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 35,
+      "exact": 35,
+      "mismatches": []
+    }
+  },
+  "projects": {
+    "anxreader": {
+      "cases": 20,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 16,
+        "decidable": 20,
+        "classified": 20,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 4,
+        "detectedCases": 4,
+        "expected": 6,
+        "detected": 6,
+        "candidate": {
+          "expected": 4,
+          "detected": 4
+        },
+        "fix": {
+          "expected": 2,
+          "detected": 2
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 4,
+        "actual": 4,
+        "matched": 4,
+        "states": {
+          "resolved": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 20,
+      "exact": 20,
+      "mismatches": []
+    },
+    "calculator": {
+      "cases": 15,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 15,
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 0,
+        "actual": 0,
+        "matched": 0,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 15,
+      "exact": 15,
+      "mismatches": []
+    },
+    "fixture": {
+      "cases": 8,
+      "projects": 0,
+      "pairs": 0,
+      "profiles": 2,
+      "matrix": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 2,
+        "decidable": 7,
+        "classified": 7,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 5,
+        "detectedCases": 5,
+        "expected": 6,
+        "detected": 6,
+        "candidate": {
+          "expected": 4,
+          "detected": 4
+        },
+        "fix": {
+          "expected": 2,
+          "detected": 2
+        }
+      },
+      "incomplete": {
+        "expected": 1,
+        "actual": 1,
+        "recognized": 1,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 5,
+        "actual": 5,
+        "matched": 5,
+        "states": {
+          "resolved": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "unverified": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 8,
+      "exact": 8,
+      "mismatches": []
+    },
+    "florisboard": {
+      "cases": 15,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 15,
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 0,
+        "actual": 0,
+        "matched": 0,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 15,
+      "exact": 15,
+      "mismatches": []
+    },
+    "jellyfin": {
+      "cases": 15,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "tn": 15,
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 0,
+        "actual": 0,
+        "matched": 0,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 15,
+      "exact": 15,
+      "mismatches": []
+    },
+    "neostore": {
+      "cases": 15,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          13,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 13,
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 1,
+        "actual": 1,
+        "matched": 1,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 15,
+      "exact": 15,
+      "mismatches": []
+    },
+    "newpipe": {
+      "cases": 15,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          13,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 13,
+        "decidable": 15,
+        "classified": 15,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 0,
+        "detectedCases": 0,
+        "expected": 0,
+        "detected": 0,
+        "candidate": {
+          "expected": 0,
+          "detected": 0
+        },
+        "fix": {
+          "expected": 0,
+          "detected": 0
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 1,
+        "actual": 1,
+        "matched": 1,
+        "states": {
+          "resolved": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 15,
+      "exact": 15,
+      "mismatches": []
+    },
+    "obtainium": {
+      "cases": 20,
+      "projects": 1,
+      "pairs": 2,
+      "profiles": 5,
+      "matrix": [
+        [
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "decision": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "tn": 16,
+        "decidable": 20,
+        "classified": 20,
+        "coverage": 1,
+        "accuracy": 1
+      },
+      "findings": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "mandatory": {
+        "cases": 4,
+        "detectedCases": 4,
+        "expected": 6,
+        "detected": 6,
+        "candidate": {
+          "expected": 4,
+          "detected": 4
+        },
+        "fix": {
+          "expected": 2,
+          "detected": 2
+        }
+      },
+      "incomplete": {
+        "expected": 0,
+        "actual": 0,
+        "recognized": 0,
+        "passed": 0
+      },
+      "verification": {
+        "expected": 4,
+        "actual": 4,
+        "matched": 4,
+        "states": {
+          "resolved": {
+            "expected": 2,
+            "actual": 2,
+            "matched": 2
+          },
+          "persistent": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "newly_introduced": {
+            "expected": 1,
+            "actual": 1,
+            "matched": 1
+          },
+          "unverified": {
+            "expected": 0,
+            "actual": 0,
+            "matched": 0
+          }
+        }
+      },
+      "invalidEvidence": 0,
+      "correctExits": 20,
+      "exact": 20,
+      "mismatches": []
+    }
+  },
+  "cleanBaseline": {
+    "cases": 80,
+    "projects": 7,
+    "pairs": 14,
+    "profiles": 5,
+    "matrix": [
+      [
+        66,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        14,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "decision": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "tn": 66,
+      "decidable": 80,
+      "classified": 80,
+      "coverage": 1,
+      "accuracy": 1
+    },
+    "findings": {
+      "tp": 25,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "mandatory": {
+      "cases": 13,
+      "detectedCases": 13,
+      "expected": 18,
+      "detected": 18,
+      "candidate": {
+        "expected": 12,
+        "detected": 12
+      },
+      "fix": {
+        "expected": 6,
+        "detected": 6
+      }
+    },
+    "incomplete": {
+      "expected": 0,
+      "actual": 0,
+      "recognized": 0,
+      "passed": 0
+    },
+    "verification": {
+      "expected": 15,
+      "actual": 15,
+      "matched": 15,
+      "states": {
+        "resolved": {
+          "expected": 5,
+          "actual": 5,
+          "matched": 5
+        },
+        "persistent": {
+          "expected": 5,
+          "actual": 5,
+          "matched": 5
+        },
+        "newly_introduced": {
+          "expected": 4,
+          "actual": 4,
+          "matched": 4
+        },
+        "unverified": {
+          "expected": 1,
+          "actual": 1,
+          "matched": 1
+        }
+      }
+    },
+    "invalidEvidence": 0,
+    "correctExits": 80,
+    "exact": 80,
+    "mismatches": []
+  },
+  "mismatches": [],
+  "gates": {
+    "decision": true,
+    "findings": true,
+    "cleanBaseline": true,
+    "coverage": true,
+    "mandatory": true,
+    "incomplete": true,
+    "verification": true,
+    "evidence": true
+  },
+  "passed": true
+}

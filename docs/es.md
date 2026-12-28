@@ -16,11 +16,25 @@ En el ejemplo de Android, la descarga para ARMv7 se redujo en 446 bytes porque f
 
 Consulta los [gráficos y resultados](../README.md#benchmarks) y la [comparación con bundletool, Diffuse y APKEditor](comparison.md). Los tiempos de las dos pruebas locales incluyen el arranque de los procesos y excluyen la selección de APK por dispositivo.
 
+## Resultados de la versión 0.3
+
+RelDoc detectó que NewPipe subió el nivel mínimo de API de Android de 21 a 23 y Neo Store de 24 a 26. La tercera versión de cada aplicación mantuvo el cambio. Comparar con la versión original permite ver qué dispositivos siguen sin soporte.
+
+La [evaluación](benchmark-v2.md) incluye 21 versiones de siete proyectos, 14 pares y cinco perfiles. Coincidieron las 123 decisiones previstas. Hubo 105 aprobaciones, 17 bloqueos y un resultado incompleto. Las 72 comparaciones repetidas dieron el mismo resultado.
+
+Un agente de IA independiente preparó las etiquetas antes del análisis. De los 123 casos, 107 usaron APK originales, ocho usaron copias modificadas y ocho usaron archivos de prueba generados. En los dos proyectos reservados para la evaluación final no hubo pérdidas nuevas de soporte en los APK originales. Las bibliotecas obligatorias solo faltaban en las pruebas modificadas o generadas. Estos resultados no garantizan el funcionamiento en un dispositivo real.
+
+Consulta la [tabla por proyecto](../benchmarks/v2/report.md). Con Node.js 24, ejecuta `node benchmarks/v2/check.mjs` desde la raíz del repositorio para comprobar los resultados y el gráfico sin conexión.
+
 ## Instalación y primera prueba
 
-Instala [Rust con rustup](https://rustup.rs/) y las herramientas de compilación de tu sistema. Desde la raíz del repositorio ejecuta `cargo install --locked --path .`. Comprueba que `reldoc --version` funciona. Para desinstalarlo usa `cargo uninstall reldoc`.
+1. Descarga el ZIP de [la última versión](https://github.com/DattaDhebe/reldoc/releases/latest) para Windows x64, Linux x64 o macOS con chip de Apple.
+2. Compara el SHA-256 del ZIP con el valor de `SHA256SUMS`. Usa `Get-FileHash` en PowerShell, `sha256sum` en Linux o `shasum -a 256` en macOS.
+3. Descomprime el ZIP. En la carpeta extraída, ejecuta `.\reldoc.exe --version` en Windows o `./reldoc --version` en Linux y macOS. Añade esa carpeta a PATH para ejecutar los ejemplos desde otra carpeta.
 
-### Configura una comprobación repetible en v0.2
+Para compilar el programa, instala [Rust con rustup](https://rustup.rs/) y las herramientas de compilación de tu sistema. Desde la raíz del repositorio ejecuta `cargo install --locked --path .`. Comprueba que `reldoc --version` funciona. Para desinstalarlo usa `cargo uninstall reldoc`.
+
+### Configura una comprobación repetible
 
 En una carpeta nueva, ejecuta las líneas por separado en PowerShell o en una terminal POSIX. Los APK de esta prueba son **simulados**. Los códigos esperados son **0, 0, 0, 1, 0**. Continúa después del fallo intencional de `compare`.
 

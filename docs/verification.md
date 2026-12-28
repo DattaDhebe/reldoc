@@ -43,7 +43,23 @@ For the standalone MCP command, first build the source sample and point `RELDOC_
 
 The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
 
+## Release 0.3.0
+
+The [v2 measurement](../benchmarks/v2/run.json) used the Windows x86-64 GNU release build at `9d84a1f` on 28 December 2026. Rust 1.101.0, Node 24.22.3, Temurin 17 and bundletool 1.18.3 were provisioned locally. The Rust analyzer and MIT license are unchanged from `v0.2.1`.
+
+| Roadmap requirement | Measured result | Reproduction |
+| --- | --- | --- |
+| Whole-project coverage | Seven projects including two Flutter apps, 21 upstream releases, 14 pairs and five profiles. The two held-out projects contributed 35 cases. | [Sources and APK hashes](../benchmarks/v2/sources.json) and [case plan](../benchmarks/v2/cases.jsonl) |
+| Independent labels before predictions | Separate AI reviewer, AAPT2 and JDK ZIP inspection. No disagreements remained at freeze. Human review remains open. | [Review](../benchmarks/v2/REVIEW.md), [frozen hashes](../benchmarks/v2/freeze.json) and `node benchmarks/v2/check.mjs` |
+| Decisions and blocking findings | 122/122 decisions and 28/28 blocking findings. No false positives or false negatives. All 80 clean-baseline cases matched. The generated incomplete case returned 2. | [Breakdown by project, origin, split and baseline](../benchmarks/v2/report.md) |
+| Exact paths and repairs | Found 12/12 candidate and 6/6 fix paths. All 15 state transitions matched, including one unverified path. All missing mandatory paths were controlled omissions. | [Predictions](../benchmarks/v2/predictions.jsonl) and [group summary](../benchmarks/v2/summary.json) |
+| Real regressions and repeatability | All 72 repeat comparisons matched. The next release of both NewPipe and Neo Store kept the higher minimum SDK. Neither held-out project introduced a new upstream support loss. | [Repeat observations](../benchmarks/v2/repeats.jsonl) and [commands for both original pairs](benchmark-v2.md#reproduce) |
+
+For a fresh run, use the [benchmark instructions](benchmark-v2.md#reproduce). Release tags also require the Linux job to regenerate the Windows observations byte for byte before publication. See [how packages are verified](releases/README.md).
+
 ## Release 0.2.1
+
+The [v0.2.1 tag workflow](https://github.com/DattaDhebe/reldoc/actions/runs/52256949468) passed all three native jobs, Android integration and publication at `2ea1c1d`. The [release](https://github.com/DattaDhebe/reldoc/releases/tag/v0.2.1) includes three platform ZIPs and `SHA256SUMS`. A separate download check matched all three checksums and all 153 tracked files per ZIP to the tagged sources.
 
 All **57 Rust tests** passed, including the five integrations with external inputs. The 37 Node tests also passed, including 15 CI example tests. Formatting, Clippy with warnings denied, schema and example checks, Actionlint, the browser demo, challenge and peer chart audits passed.
 
@@ -57,7 +73,7 @@ The Windows x86-64 GNU run on 2026-12-28 used implementation `3cffd38`. The [loc
 | Candidate was broken and the rebuild fixed it | The summary showed zero current blockers and one resolution. The real selected ARMv7 split restored `libvoice.so`. |
 | English and Spanish CI | The example returned the original CLI code. Tests include persistent findings, unverified files and a mixed incomplete result. |
 
-The release binary reproduced the frozen [v1 benchmark](benchmark.md) predictions and summary byte for byte. These results describe the existing corpus. The new cases above are separate regression tests. Linux x86-64 and macOS ARM64 passed `cargo check` for all targets. Native Linux and macOS tests and hosted Actions were not run for this patch. Use the portable verification command above on each native host.
+The release binary reproduced the frozen [v1 benchmark](benchmark.md) predictions and summary byte for byte. These results describe the existing corpus. The new cases above are separate regression tests. Linux x86-64 and macOS ARM64 passed `cargo check` for all targets locally. The tag workflow subsequently ran the native tests on both hosts.
 
 ## Acceptance evidence
 
@@ -100,6 +116,6 @@ The Linux x86-64 and macOS ARM64 Rust targets also passed the following compilat
 cargo check --offline --locked --workspace --all-targets --target x86_64-unknown-linux-gnu --target aarch64-apple-darwin
 ```
 
-The native Linux and macOS tests remain for their CI runners. The workflow declares a separate unconditional Linux Android integration job. A repository administrator can select its check in branch protection. The CLI never uses personal signing keys, runs the inspected app or measures runtime behavior. Play Store delivery and real device performance need independent verification.
+The workflow runs native tests on Windows, Linux and macOS. It also declares a separate unconditional Linux Android integration job. A repository administrator can select its check in branch protection. The CLI never uses personal signing keys, runs the inspected app or measures runtime behavior. Play Store delivery and real device performance need independent verification.
 
 To refresh generated files after a reviewed change, run `cargo build --release --locked`, `node scripts/samples.mjs` and `node scripts/notices.mjs`. Review diffs before committing. Keep private builds out of the repository.

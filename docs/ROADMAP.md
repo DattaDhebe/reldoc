@@ -2,13 +2,13 @@
 
 **Product goal** — Before shipping an Android or Flutter update, a team can identify affected devices, understand the evidence, block an unsafe release and verify the repair using its own builds.
 
-The [v0.2 verification record](v0.2.md) covers the first milestone. Later versions describe proposed work in order, without release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
+The [v0.2 verification record](v0.2.md) covers the first milestone. The [v0.3 benchmark](benchmark-v2.md) covers seven additional projects. Versions from v0.4 onward describe proposed work in order, without release dates. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
 
 ## Starting point
 
 RelDoc has a Rust CLI, eight MCP tools, APK and AAB comparisons, three-build verification, English and Spanish findings, a [browser demo](https://dattadhebe.github.io/reldoc/) and a [release challenge](https://dattadhebe.github.io/reldoc/challenge/). Keep these working.
 
-An existing policy can pass when both builds already exclude a device. In v0.2, teams can [require device support](policy.md#require-device-support) to close this gap. The [v1 benchmark](benchmark.md) has 1,536 synthetic cases, 16 cases using real builds and three modified Flutter copies. Its results say little about unfamiliar apps. Broader evaluation remains in v0.3.
+An existing policy can pass when both builds already exclude a device. In v0.2, teams can [require device support](policy.md#require-device-support) to close this gap. The [v1 benchmark](benchmark.md) has 1,536 synthetic cases, 16 cases using real builds and three modified Flutter copies. The [v2 results](../benchmarks/v2/report.md) keep public APKs, modified copies and generated controls separate.
 
 ## v0.2 · Make the first release check dependable
 
@@ -41,6 +41,8 @@ Use the same baseline, device files and policy for comparison and verification. 
 ## v0.3 · Measure reliability on unfamiliar apps
 
 **User story** — A team can judge whether the published results are relevant to its own release process.
+
+See the [release evidence](verification.md#release-030) and [reproduction instructions](benchmark-v2.md#reproduce). The [publication checklist](releases/README.md) covers packaging and verifying the native downloads.
 
 - Build a separately versioned corpus covering at least six independently maintained Android projects including two Flutter apps. Use two genuine versions per project. Reserve at least two whole projects, including a Flutter project, for evaluation after implementation. Record provenance, licenses, hashes and reproduction instructions. Keep private and nonredistributable builds out of Git.
 - Have a reviewer independent of the analyzer label expected outcomes before predictions. Freeze the cases and explain disputed labels. Separate unchanged upstream releases, deliberately modified copies and generated fixtures. Count projects, release pairs, profiles and cases independently.
@@ -82,6 +84,10 @@ node --test scripts/demo.test.mjs benchmarks/score.test.mjs benchmarks/peers/val
 node benchmarks/check.mjs
 node benchmarks/peers/charts.mjs
 node benchmarks/run.mjs
+node --test "benchmarks/v2/*.test.mjs"
+node benchmarks/v2/check.mjs
+node benchmarks/v2/provision.mjs
+node benchmarks/v2/run.mjs
 ```
 
-The first command needs the documented external inputs to exercise every integration. The two audit commands read saved evidence. The final command measures the current release binary. For a fresh peer comparison, provision the additional pinned tools and run `node benchmarks/peers/run.mjs`.
+The verification command needs the documented external inputs to exercise every integration. The audits read saved evidence. The v2 provision command retrieves public APKs. Both benchmark runners measure the current release binary. For a fresh peer comparison, provision the additional pinned tools and run `node benchmarks/peers/run.mjs`.

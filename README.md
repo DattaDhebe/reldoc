@@ -8,7 +8,7 @@ Find the affected device, verify the fix and set the smallest passing download l
 
 [**Try the live demo →**](https://dattadhebe.github.io/reldoc/) Explore a missing library, verify the fix and change the download limit in your browser. No installation or uploads.
 
-[Install RelDoc](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md) · [♡ Sponsor RelDoc](https://github.com/sponsors/DattaDhebe) · [Brave Rewards](https://github.com/DattaDhebe#brave-rewards)
+[Download RelDoc](#download-a-native-build) · [Build from source](#install-from-source) · [Run the offline demo](#five-minute-offline-demo) · [Benchmarks](#benchmarks) · [Connect an agent](#connect-an-agent) · [Use in CI](#use-in-ci) · [Español](docs/es.md) · [♡ Sponsor RelDoc](https://github.com/sponsors/DattaDhebe) · [Brave Rewards](https://github.com/DattaDhebe#brave-rewards)
 
 ## Why use RelDoc?
 
@@ -64,6 +64,18 @@ A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by on
 
 ## Benchmarks
 
+### What happened across seven Android and Flutter projects?
+
+RelDoc caught two support changes in public releases. **NewPipe raised its minimum Android API from 21 to 23. Neo Store raised it from 24 to 26.** A check against the original baseline showed that both changes persisted in the third release. Teams supporting those devices can use this evidence to decide whether to adjust the build or change their support policy.
+
+The [v0.3 APK benchmark](docs/benchmark-v2.md) covers **21 upstream releases, 14 release pairs and five profiles**. RelDoc matched the expected verdict, blocking findings and verification states in 123 of 123 cases. All 72 repeated comparisons agreed. [See results by project, device policy and case type](benchmarks/v2/report.md).
+
+<img src="./assets/benchmark-v2.svg" width="100%" alt="RelDoc matched 105 passes, 17 blocks and one incomplete outcome. Of 123 cases, 107 used unchanged upstream releases, eight used modified copies and eight used generated fixtures.">
+
+**Limits of this sample.** A separate AI reviewer derived the labels before the first run. The two held-out projects contributed 35 cases and had no new support loss in their original releases. All missing mandatory paths came from modified or generated files. The sample reuses builds and does not measure runtime behavior, store delivery or accuracy across all apps.
+
+### Original release benchmark
+
 The [release benchmark](docs/benchmark.md) measured **100% precision and recall on 1,406 decidable cases**. RelDoc detected every required path in all 798 missing-library cases. All 149 incomplete or invalid inputs returned exit 2. Most cases are synthetic. Real-build coverage comes from one Android sample and one public Flutter release.
 
 <img src="./assets/benchmark.svg" width="100%" alt="Of 1,555 cases, 805 blocked, 601 passed and 149 returned incomplete or invalid. All expected outcomes matched.">
@@ -83,6 +95,14 @@ RelDoc uses bundletool for AAB device selection, so that row checks the integrat
 <img src="./assets/tool-comparison.svg" width="100%" alt="Median archive-only times over 24 runs per command on Windows. AAB, RelDoc 23.6 ms and Diffuse 717.3 ms. APK, RelDoc 275.3 ms and Diffuse 2,635.8 ms.">
 
 These timings cover two specific archive comparisons on one Windows machine. Each command starts a new process. RelDoc runs a native policy check. Diffuse starts a JVM and produces a broader diff. **Device selection and download estimates are outside these timings.** [See commands, raw samples and limitations](docs/comparison.md).
+
+## Download a native build
+
+1. Open [GitHub Releases](https://github.com/DattaDhebe/reldoc/releases/latest) and choose the ZIP for your host. Windows x64 uses `x86_64-pc-windows-msvc`, Linux x64 uses `x86_64-unknown-linux-gnu` and Apple silicon uses `aarch64-apple-darwin`.
+2. Compare the ZIP's SHA-256 with `SHA256SUMS` from that release. Use `Get-FileHash` in PowerShell, `sha256sum` on Linux or `shasum -a 256` on macOS.
+3. Extract the ZIP. Inside its `reldoc-<version>` folder, run `.\reldoc.exe --version` on Windows or `./reldoc --version` on Linux and macOS. Check that the version matches the release. Add that directory to PATH to use the commands below from other folders.
+
+The native ZIP includes source, examples, the MIT license and dependency notices. Standalone APK checks work offline. For device-targeted app bundles, follow the [Java and bundletool instructions](docs/android.md).
 
 ## Install from source
 
@@ -104,7 +124,7 @@ For a portable copy, run `node scripts/package.mjs` from a clean Git checkout wi
 
 ## Set up a release check
 
-After [installing from source](#install-from-source), use a fresh working directory. Run each line separately in PowerShell or a POSIX shell. This first run uses **simulated APKs**. Expect exit codes **0, 0, 0, 1, 0**. Continue after the intentional failure.
+After [installing RelDoc](#download-a-native-build), use a fresh working directory. Run each line separately in PowerShell or a POSIX shell. This first run uses **simulated APKs**. Expect exit codes **0, 0, 0, 1, 0**. Continue after the intentional failure.
 
 ```sh
 reldoc init --out config --locale en
@@ -218,7 +238,7 @@ Inspect the [policy defaults, warning handling and verification states](docs/pol
 
 [![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 
-With Node.js 24, run `node benchmarks/check.mjs` and `node benchmarks/peers/charts.mjs` to audit the published evidence and charts offline. Follow the [release benchmark](docs/benchmark.md#reproduce-the-measurement) and [tool comparison](docs/comparison.md#reproduce-the-comparison) instructions for fresh measurements.
+With Node.js 24, run `node benchmarks/check.mjs`, `node benchmarks/v2/check.mjs` and `node benchmarks/peers/charts.mjs` to audit the published evidence and charts offline. Follow the [original benchmark](docs/benchmark.md#reproduce-the-measurement), [public APK benchmark](docs/benchmark-v2.md#reproduce) and [tool comparison](docs/comparison.md#reproduce-the-comparison) instructions for fresh measurements.
 
 Run `node scripts/verify.mjs` from a provisioned checkout. The [verification guide](docs/verification.md) covers prerequisites, optional external fixtures, clean builds and results. [CI](.github/workflows/ci.yml) runs checks on Windows, Linux and macOS plus a separate Linux Android job.
 

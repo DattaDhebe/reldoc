@@ -1,5 +1,7 @@
 # Release decision benchmark v1
 
+For checks across seven independently maintained projects, see the [v2 APK benchmark](benchmark-v2.md). Its scores and cases are kept separate from v1.
+
 The [v0.2 rerun](v0.2.md#benchmark) reproduced the frozen predictions. Required profile cases are separate integration tests. The peer timings in the [comparison](comparison.md) describe the v0.1 measurements.
 
 The Windows x86-64 run on 2026-12-27 matched all **1,555** expected exits and blocking sets. The 1,406 decidable cases reached **100% precision, 100% recall and 100% accuracy**. All 149 incomplete or invalid inputs returned 2. These results describe this corpus. The small number of real applications limits conclusions about other releases.

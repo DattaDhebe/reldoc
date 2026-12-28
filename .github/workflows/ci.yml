@@ -30,7 +30,13 @@ jobs:
         run: node --test benchmarks/score.test.mjs
       - name: Recompute scores from frozen benchmark results
         run: node benchmarks/check.mjs
+      - name: Audit the independent APK benchmark and chart offline
+        shell: bash
+        run: |
+          node --test "benchmarks/v2/*.test.mjs"
+          node benchmarks/v2/check.mjs
       - name: Verify demo, peer comparisons and README charts
+        shell: bash
         run: |
           node --test scripts/demo.test.mjs benchmarks/peers/validate.test.mjs
           node benchmarks/peers/charts.mjs
@@ -128,6 +134,14 @@ jobs:
       - name: Report measured release decisions
         if: ${{ !cancelled() && hashFiles('target/benchmark/summary.json') != '' }}
         run: node benchmarks/report.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Repeat the independent APK benchmark for releases and manual runs
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node benchmarks/v2/provision.mjs
+          node benchmarks/v2/run.mjs
+          cmp benchmarks/v2/predictions.jsonl target/benchmark-v2/predictions.jsonl
+          cmp benchmarks/v2/repeats.jsonl target/benchmark-v2/repeats.jsonl
+          cat target/benchmark-v2/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Repeat the tool comparison on a manual run
         if: github.event_name == 'workflow_dispatch'
         env:

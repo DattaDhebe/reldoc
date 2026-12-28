@@ -1,0 +1,11 @@
+{
+  "version": "reldoc 0.3.0",
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "binary": "4647e8ccc60f9812f5e6a88441cfdd29460a89bb60d20d1fa98be6f6f2321ae3",
+  "freeze": "a5d0324cc207b0ace763a974d2a2923c2747d37eb7f0dcd7a0e3a9fe8f94b74b",
+  "predictions": "17cf06e77fe8405e21b9f06d186b9aa6f56244ffde241f7c4d416b70eb42cff6",
+  "repeats": "740b95ddf636fa91b9a0a21c1f579b39a61254e84cb8b447a42bad241c23ff44",
+  "source": "9d84a1f9c264a829435fb2bc1172cb041715ccb5"
+}
