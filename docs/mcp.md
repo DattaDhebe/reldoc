@@ -89,6 +89,24 @@ Read `result.structuredContent`. The same data is available as JSON in the first
 
 The `simulated` flag identifies demo builds. When `device_profiles_requested` is false, coverage rows are archive checks by architecture. `archive_delta`, `profile_count`, `library_count` and `finding_count` describe the baseline-to-candidate comparison. With a fix, the verdict accounts for the rebuild, so a passing verification can still show a nonzero count of original findings.
 
+## Multi-device bundle reviews
+
+For a release with several profiles, pass one device directory in the same request. For example, put the [sample bundles](android.md) and a copy of `examples/devices` and `examples/android/policy.json` under one dedicated root. Name the directory `devices` and the policy `policy.json`. Configure Java and bundletool when starting the server. Send these arguments to `check_device_compatibility`.
+
+```json
+{
+  "baseline": "good.aab",
+  "candidate": "broken.aab",
+  "devices": "devices",
+  "policy": "policy.json",
+  "locale": "ar-EG"
+}
+```
+
+Expect four profiles and a policy failure. The ARMv7 device remains supported but its selected APKs lack `libvoice.so`. Use `check_native_libraries` for that path. Add `"fix": "fixed.aab"` to the same arguments for `verify_fix` and check that the finding is resolved.
+
+With a full JDK 17, v0.5 shares one Java selection process across eligible profiles of each build. The process exits before another build starts. Each profile gets fresh splits and a fresh size estimate. Single-device checks and runtimes without the compiler module use the original individual commands. A new tool call or page always starts a new analysis. The [performance study](performance.md) measures one CLI comparison per sample. Allow extra time for additional MCP requests.
+
 ## Pages, cancellation and permissions
 
 - Start at `offset` zero. For each further page, repeat the same request using the previous `next_offset`. Stop on null. The default is 25 items, the maximum is 100 and a byte cap may shorten pages. If one row is too large, request a full report instead.

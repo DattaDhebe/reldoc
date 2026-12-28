@@ -31,7 +31,7 @@ The test used Brave 159.1.101.68 with an empty profile on a private, noninteract
 
 To repeat manually, follow the local server instructions below. Use the desktop keyboard layout with Num Lock off. Move the navigator object to the focused control with **NVDA + numpad minus**. Use object navigation to reach the updated heading, alert or correction. Press **NVDA + numpad 5** once to report each object. Compare the output with the table. Repeat for each language. Record whether the same feedback is announced automatically before requesting it.
 
-The initial Edge process could not start in the private station. The first Brave attempt produced **no confirmed automatic focus announcements** there. The subsequent object navigation test is a separate result. The isolated Linux Orca test below has not yet been run. Automatic speech and real user interaction therefore remain open checks.
+The initial Edge process could not start in the private station. The first Brave attempt produced **no confirmed automatic focus announcements** there. The subsequent object navigation test is a separate result. The [Linux Orca workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/screen-reader.yml) checks automatic speech independently. The [first run](https://github.com/DattaDhebe/reldoc/actions/runs/52365782450) timed out fetching packages before the reader started. Only a run that finishes the announcement step can establish a result.
 
 ### CLI summary lines
 

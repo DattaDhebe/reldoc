@@ -6,7 +6,7 @@
 
 Review a release in your language and share the same device evidence with your team. The [Spanish](docs/reviews/es.md) and [Arabic](docs/reviews/ar.md) translations await fluent human review. [Check language coverage](docs/v0.4.md) · [Screen-reader testing](docs/screen-reader.md)
 
-**New in [RelDoc 0.5.0](https://dattadhebe.github.io/reldoc/releases/0.5.0/)** · Compare Android bundles across multiple devices faster while keeping the same per-device evidence. [Download a native build](#download-a-native-build) · [See the 16-device test](#how-much-time-does-a-multi-device-check-take) · [Release notes](docs/releases/0.5.0.md)
+**[RelDoc 0.5.0](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) checks multiple Android devices faster.** On one Windows PC, a 16-profile comparison took **7.46 seconds** with v0.5.0 and **34.01 seconds** with v0.4.0. Both found the same four affected profiles. [How we measured it](#how-much-time-does-a-multi-device-check-take) · [What changed](https://dattadhebe.github.io/reldoc/releases/0.5.0/) · [Release notes](docs/releases/0.5.0.md)
 
 **Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es) · [العربية](https://dattadhebe.github.io/reldoc/challenge/?lang=ar)
 
@@ -23,6 +23,7 @@ Find the affected device, verify the fix and set the smallest passing download l
 | Before you ship | What RelDoc tells you |
 | --- | --- |
 | **Protect devices you support** | See which profiles lost SDK or CPU support and which selected APKs lack a required library. Use [`--flutter`](#check-real-releases) to check both the engine and compiled Dart code. |
+| **Review up to 64 profiles together** | Pass one device directory to the [CLI](#compare-android-bundles) or [MCP](docs/mcp.md#multi-device-bundle-reviews). RelDoc starts one Java selector per build with a full JDK 17 and evaluates each eligible device separately. |
 | **Keep downloads within budget** | Apply a [growth limit](docs/policy.md) to each device profile and see which files grew. [Gradle evidence](docs/ownership.md) can tie a changed file to the dependency that shipped it. |
 | **Block a release in CI** | [Exit codes](#use-in-ci) distinguish a confirmed blocker from an incomplete check. CI can stop on either outcome. |
 | **Verify the rebuild** | Run `reldoc verify` against the same baseline. See what was fixed, what persists and which new blockers appeared. |
@@ -30,7 +31,7 @@ Find the affected device, verify the fix and set the smallest passing download l
 
 **Try it on your machine.** After installation the [five-minute demo](#five-minute-offline-demo) reproduces the ARMv7 failure and verifies its fix without an Android SDK, Java or a phone.
 
-**New in v0.2** — [Set up a repeatable check](#set-up-a-release-check). Name the devices your team promises to support. RelDoc can now block a candidate even when the previous build already excluded a required device. A missing profile produces an incomplete check and keeps any confirmed failures visible. [Verification evidence](docs/v0.2.md) · [Security and public test signing](SECURITY.md)
+**Make device support a release requirement.** List the devices your team promises to support in [`required_profiles`](docs/policy.md#require-device-support). A missing profile makes the check incomplete. Confirmed failures remain visible.
 
 ## What a review tells you
 
@@ -72,7 +73,7 @@ A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by on
 
 ### How much time does a multi-device check take?
 
-For a team checking **16 devices**, comparing the same two Android bundles took **34.01 seconds with v0.4.0 and 7.46 seconds with the v0.5 source build** in a Windows test that alternated versions. That saves about 27 seconds per comparison on this sample. Both builds returned identical device results, including every missing library.
+Comparing the same two sample Android bundles for **16 device profiles** took **34.01 seconds with v0.4.0 and 7.46 seconds with v0.5.0**. These are median times from three warm runs per version, alternating Windows GNU source builds on the same machine. The newer version saved about 27 seconds per comparison on this sample. Both versions returned identical JSON, including every missing library.
 
 The chart shows the full study, run one version at a time. Background load varied. The 16-device medians fell by 86.6% in that study and 78.1% in the alternating check. [See the raw measurements, controls, limitations and reproduction steps](docs/performance.md).
 
@@ -112,11 +113,15 @@ These timings cover two specific archive comparisons on one Windows machine. Eac
 
 ## Download a native build
 
-**Windows startup fix in v0.3.1.** If an earlier ZIP reports a missing `VCRUNTIME140.dll`, download the new Windows x64 package. The executable includes the Visual C++ runtime. Your existing device profiles and policies still work.
+Choose a **v0.5.0** ZIP for your system. Compare its digest with the exact filename in [SHA256SUMS](https://github.com/DattaDhebe/reldoc/releases/download/v0.5.0/SHA256SUMS) before extracting it.
 
-1. Open [GitHub Releases](https://github.com/DattaDhebe/reldoc/releases/latest) and choose the ZIP for your host. Windows x64 uses `x86_64-pc-windows-msvc`, Linux x64 uses `x86_64-unknown-linux-gnu` and Apple silicon uses `aarch64-apple-darwin`.
-2. Compare the ZIP's SHA-256 with `SHA256SUMS` from that release. Use `Get-FileHash` in PowerShell, `sha256sum` on Linux or `shasum -a 256` on macOS.
-3. Extract the ZIP. Inside its `reldoc-<version>` folder, run `.\reldoc.exe --version` on Windows or `./reldoc --version` on Linux and macOS. Check that the version matches the release. Add that directory to PATH to use the commands below from other folders.
+| Download | Verify in the download directory |
+| --- | --- |
+| [Windows x64](https://github.com/DattaDhebe/reldoc/releases/download/v0.5.0/reldoc-0.5.0-x86_64-pc-windows-msvc.zip) | `Get-FileHash -Algorithm SHA256 .\reldoc-0.5.0-x86_64-pc-windows-msvc.zip` |
+| [Linux x64](https://github.com/DattaDhebe/reldoc/releases/download/v0.5.0/reldoc-0.5.0-x86_64-unknown-linux-gnu.zip) | `sha256sum reldoc-0.5.0-x86_64-unknown-linux-gnu.zip` |
+| [macOS on Apple silicon](https://github.com/DattaDhebe/reldoc/releases/download/v0.5.0/reldoc-0.5.0-aarch64-apple-darwin.zip) | `shasum -a 256 reldoc-0.5.0-aarch64-apple-darwin.zip` |
+
+Extract to a new directory. Inside `reldoc-0.5.0` run `.\reldoc.exe --version` on Windows or `./reldoc --version` on Linux and macOS. Expect `reldoc 0.5.0`. Add the directory to PATH and update your MCP client if needed. The Windows executable includes the Visual C++ runtime. Upgrading from v0.4 requires no changes to policies, device files or MCP requests.
 
 The native ZIP includes source, examples, the MIT license and dependency notices. Standalone APK checks work offline. For device-targeted app bundles, follow the [Java and bundletool instructions](docs/android.md).
 
@@ -229,6 +234,20 @@ The Rust CLI and all eight [MCP tools](docs/mcp.md) use the same analysis. Read 
 - **Flutter** — Use `reldoc compare old.apk new.apk --flutter` for release-mode `libflutter.so` and `libapp.so`. The preset also works with bundles. Use explicit per-module and per-ABI rules for exceptions.
 - **Attribution** — [Export Gradle evidence](docs/ownership.md) or supply a versioned Flutter package map with `--ownership map.json`. Unique matches must bind the shipped file and the build by digest. A dependency update alone cannot explain a regression.
 
+### Compare Android bundles
+
+Use a full JDK 17 and bundletool 1.18.3. Follow the [Android walkthrough](docs/android.md) to configure both tools and create the sample bundles. Run these commands separately from the repository root. The comparison intentionally exits 1. Continue to verification.
+
+```sh
+reldoc doctor --mode aab-device
+reldoc compare target/android/good.aab target/android/broken.aab --devices examples/devices --policy examples/android/policy.json --format summary
+reldoc verify target/android/good.aab target/android/broken.aab target/android/fixed.aab --devices examples/devices --policy examples/android/policy.json --format summary
+```
+
+The four-device example reports `NATIVE_MISSING` on `armv7-es`, then `resolved` and exit 0 after the repair. To check your app, substitute your own bundles, device directory and policy. Keep the original baseline for verification. Use `--format json` for split names and estimated download bytes.
+
+With at least two eligible profiles on one build, RelDoc uses one Java process for device selection. Each device gets its own extraction and size estimate. A single eligible profile or a Java runtime without `jdk.compiler` uses individual commands. Nothing is reused between runs. [Troubleshoot incomplete or slow checks](docs/troubleshooting.md).
+
 ## Connect an agent
 
 Create the [demo files](#five-minute-offline-demo), then [configure Codex or VS Code](docs/mcp.md#client-configuration) to launch `reldoc mcp --root ./demo` from the parent directory. Try this request in your client.
@@ -260,7 +279,7 @@ Inspect the [policy defaults, warning handling and verification states](docs/pol
 
 ## Verify or contribute
 
-**First contribution** · [Explain the one-byte limit in Spanish](https://github.com/DattaDhebe/reldoc/issues/1) using the recorded build results. No Android setup needed. [See the project roadmap](https://github.com/DattaDhebe/DattaDhebe/blob/main/ROADMAP.md).
+**Help review a translation.** Follow the [Spanish](docs/reviews/es.md) or [Arabic](docs/reviews/ar.md) exercise. Check that an incomplete analysis, a confirmed failure and a verified repair are easy to tell apart. [Screen-reader walkthrough](docs/screen-reader.md) · [RelDoc roadmap](docs/ROADMAP.md)
 
 [![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 

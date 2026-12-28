@@ -1,6 +1,22 @@
 # RelDoc | Codex goals
 
-## Next release · From a first run to a repeatable release check
+## Current baseline · RelDoc v0.5.0
+
+Start with the [v0.5.0 release notes](docs/releases/0.5.0.md), [verification record](docs/verification.md#version-050) and [performance study](docs/performance.md). The Rust CLI and eight MCP tools share the release analysis. Multi-device selection reuses one Java process per build and keeps no results between calls. Spanish and Arabic remain previews pending fluent human review.
+
+## Next proposed milestone · Stable distribution
+
+The [roadmap](docs/ROADMAP.md#v10--prepare-a-stable-distribution) proposes v1.0. Use the following goal when that milestone is authorized.
+
+```text
+/goal Implement and verify the v1.0 distribution milestone in docs/ROADMAP.md. Read README.md, docs/MVP.md, docs/verification.md and docs/releases/README.md. Begin with v0.5.0, preserve the MIT license and keep existing CLI, policy, schema and MCP consumers working.
+
+Test upgrades from v0.1 policies and clients. Document supported inputs, versioning and deprecation rules, installation, removal and rollback. Build checksummed packages with matching source, license and notices. Exercise the extracted executables on fresh Windows, Linux and macOS hosts. Record the compatibility matrix, changelog, limitations and actual results.
+
+Repeat the multilingual, accessibility and performance checks, including incomplete evidence, cancellation and fix verification. Keep frozen benchmark labels unchanged and retain the distinction between automated checks and human review. Record any unrun platform or manual checks explicitly. Keep all changes local unless publication is separately authorized.
+```
+
+## v0.2 goal · Historical reference
 
 **Outcome for developers** — Set up a project once, catch a missing library before release and confirm the fix with the same checks on a laptop and in CI.
 

@@ -86,6 +86,9 @@ async function checkPage (page, locale, stage) {
 }
 
 async function checkInstall (page, locale) {
+  const release = page.locator('#release')
+  assert.ok(await release.isVisible())
+  assert.equal(await release.getAttribute('href'), 'releases/0.5.0/' + (locale === 'en' ? '' : '?lang=' + locale))
   const link = page.locator('.install')
   const target = locale === 'en' ? '#install-from-source' : '/blob/main/docs/' + locale + '.md'
   assert.ok(await link.isVisible())

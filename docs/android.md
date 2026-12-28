@@ -6,7 +6,7 @@ This walkthrough builds four Android App Bundles from the [sample source](../exa
 
 Use a 64-bit JDK 17, Rust with Cargo and the three Rust Android targets below. Use the same pinned Rust toolchain as CI to reproduce a build. The sample links directly with Rust's bundled LLD. Its tiny native libraries require no platform APIs or NDK headers.
 
-Use the same AAB files when comparing reports across languages. Rebuilding this sample on a different host can change the binary contents and the download estimate. Compare the SHA-256 digests first. See the [measurements by host](v0.4.md#measured-results-on-28-december-2026).
+Use the same AAB files when comparing reports across languages. Rebuilding this sample on a different host can change the binary contents and the download estimate. Compare the SHA-256 digests first. See the [v0.5.0 results by host](verification.md#version-050).
 
 Download [bundletool-all-1.18.3.jar](https://github.com/google/bundletool/releases/tag/1.18.3) from Google's release and verify its SHA-256 before running it. RelDoc checks that same digest and the tool version at runtime. The commands below assume a checkout, an installed `reldoc`, and `java` on PATH. Run them in the repository root. Only provisioning needs network access.
 
@@ -60,6 +60,17 @@ The package is `org.reldoc.sample`, minimum SDK 23 and target SDK 35. [Build.jav
 | `growth.aab` | Version 1 with a 65,536-byte data table compiled into ARM64 only. The two ARM64 profiles grow by over 60,000 estimated bytes. x86-64 and ARMv7 should stay within 128 bytes of baseline. |
 
 The 128-byte tolerance belongs only to this fixture's test. It allows small compression and metadata differences. RelDoc applies **no tolerance** to a policy. For a growth limit, set `max_download_growth_bytes` in the policy. The check passes when the new upper bound minus the old upper bound is less than or equal to that integer.
+
+### Reproduce the one-byte boundary
+
+In the JSON comparison of `good.aab` and `growth.aab`, read `download_delta` for the two ARM64 rows in `comparison.devices`. Set `max_download_growth_bytes` to the largest increase and compare again with that policy. Then reduce the limit by one byte. The first check should pass and the second should fail.
+
+| Sample build | Passing limit | Failing limit |
+| --- | ---: | ---: |
+| [Windows GNU, v0.5.0](evidence/windows-0.5.0.txt) | 66,396 bytes | 66,395 bytes |
+| [Linux x64, v0.5.0](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918/job/161968983120) | 66,384 bytes | 66,383 bytes |
+
+The browser demo uses the recorded Windows values. Type `66396` or `66395` without thousands separators. For your own application, choose the growth your team can accept and keep that policy fixed during verification.
 
 Each supported profile gets `extract-apks` and `get-size total` with the same device specification and generated APK set. The original order of ABIs and locale tags is preserved. Check `comparison.devices[].candidate` for the observed modules, split names, bundletool version and estimated byte range. Exact ZIP and entry bytes appear separately under `comparison.sizes`. Estimates reflect the test signing setup. Play's signing, server optimizations and incremental updates can produce other download sizes.
 

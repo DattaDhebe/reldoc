@@ -4,15 +4,17 @@
 
 **¿Qué dispositivos podrían perder una función después de la actualización?** RelDoc compara dos versiones de una aplicación Android o Flutter y comprueba si una tercera versión corrige el problema. Puedes revisar los archivos localmente sin teléfono, cuenta ni conexión a internet una vez instaladas las herramientas.
 
+[**Novedades de RelDoc 0.5.0 →**](https://dattadhebe.github.io/reldoc/releases/0.5.0/?lang=es) Consulta cómo se acelera la comparación de varios dispositivos y qué cambió en la demo.
+
 [**Resolver el reto de RelDoc →**](https://dattadhebe.github.io/reldoc/challenge/?lang=es) Identifica el dispositivo afectado, verifica la corrección y ajusta el límite de descarga. Al completar los tres pasos puedes descargar una tarjeta PNG o copiar el resultado y el enlace sin revelar las respuestas.
 
 [**Probar la demo en el navegador →**](https://dattadhebe.github.io/reldoc/?lang=es) Localiza una biblioteca ausente, verifica la corrección y cambia el límite de descarga sin instalar nada ni subir archivos.
 
 ## ¿Por qué usar RelDoc?
 
-En el [ejemplo de Android](android.md), el tamaño estimado de la descarga para ARMv7 se redujo en 446 bytes en Windows y macOS porque faltaba `libvoice.so`. Al compilar el ejemplo en Linux, la reducción fue de 431 bytes. En los tres sistemas, RelDoc identificó el perfil afectado y confirmó que la biblioteca volvió a incluirse. [Consulta las mediciones por sistema](v0.4.md#measured-results-on-28-december-2026).
+En el [ejemplo de Android](android.md), el tamaño estimado de la descarga para ARMv7 se redujo en 446 bytes en Windows y macOS porque faltaba `libvoice.so`. Al compilar el ejemplo en Linux, la reducción fue de 431 bytes. En los tres sistemas, RelDoc identificó el perfil afectado y confirmó que la biblioteca volvió a incluirse. [Consulta las mediciones por sistema](verification.md#native-checks-for-v050).
 
-**Revisar varios dispositivos en menos tiempo.** Al comparar dos paquetes AAB con 16 perfiles en Windows, la mediana bajó de 34,01 segundos con la versión 0.4.0 a 7,46 segundos con la 0.5.0 compilada desde el código fuente. La prueba alternó las versiones y obtuvo los mismos resultados en cada perfil. Para probar esta mejora, descarga [RelDoc 0.5.0](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) y usa el JDK 17 completo. [Consulta las mediciones y sus límites](performance.md). [Prueba la interfaz con un lector de pantalla](screen-reader.md#spanish).
+**Revisar varios dispositivos en menos tiempo.** En una prueba en Windows con dos AAB de ejemplo y 16 perfiles, la mediana del tiempo de comparación tras el calentamiento bajó de 34,01 segundos con la versión 0.4.0 a 7,46 segundos con la 0.5.0 compilada desde el código fuente. La prueba alternó las versiones y obtuvo informes JSON idénticos. [Consulta las mediciones y sus límites](performance.md). [Prueba la interfaz con un lector de pantalla](screen-reader.md#spanish).
 
 - Detecta pérdidas de compatibilidad con dispositivos y comprueba las bibliotecas de Flutter antes de publicar.
 - Limita el aumento del tamaño de la descarga y revisa qué archivos cambiaron.
@@ -32,13 +34,13 @@ Consulta la [tabla por proyecto](../benchmarks/v2/report.md). Con Node.js 24, ej
 
 ## Instalación y primera prueba
 
-Para seguir esta guía, usa RelDoc `0.4.0` o una versión posterior. Puedes descargar el programa ya compilado o compilarlo a partir del código fuente.
+Esta guía corresponde a RelDoc `0.5.0`. Si vienes de la versión 0.4.0, puedes conservar tus políticas, perfiles de dispositivo e integraciones MCP.
 
 ### Instalar desde un ZIP
 
-1. En la página de [la última versión](https://github.com/DattaDhebe/reldoc/releases/latest), descarga `SHA256SUMS` y el ZIP para Windows x64 (`x86_64-pc-windows-msvc`), Linux x64 (`x86_64-unknown-linux-gnu`) o macOS con chip de Apple (`aarch64-apple-darwin`).
+1. En [GitHub Releases](https://github.com/DattaDhebe/reldoc/releases), busca [v0.5.0](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0). Descarga `SHA256SUMS` y el archivo `reldoc-0.5.0-<plataforma>.zip` de esa versión. Elige `x86_64-pc-windows-msvc` para Windows x64, `x86_64-unknown-linux-gnu` para Linux x64 o `aarch64-apple-darwin` para macOS con chip de Apple. También puedes [compilar desde el código fuente](#compilar-desde-el-código-fuente).
 2. Calcula la suma SHA-256 del ZIP con `Get-FileHash` en PowerShell, `sha256sum` en Linux o `shasum -a 256` en macOS. Compara el resultado con la línea de `SHA256SUMS` que lleva el mismo nombre de archivo. Si no coincide, detente y vuelve a descargar los dos archivos de la misma versión.
-3. Extrae el ZIP en una carpeta nueva. Entra en la carpeta `reldoc-<versión>` que contiene el ejecutable. Ejecuta `.\reldoc.exe --version` en PowerShell o `./reldoc --version` en Linux y macOS. Comprueba que aparece la versión descargada y añade esa carpeta a `PATH`.
+3. Extrae el ZIP en una carpeta nueva. Entra en la carpeta `reldoc-0.5.0` que contiene el ejecutable. Ejecuta `.\reldoc.exe --version` en PowerShell o `./reldoc --version` en Linux y macOS. Comprueba que aparece `reldoc 0.5.0` y añade esa carpeta a `PATH`.
 4. Abre otra terminal y ejecuta `reldoc --version` y `reldoc --locale es --help`. Si aparece una versión anterior, revisa el orden de las carpetas en `PATH`.
 
 Si una versión anterior para Windows no se inicia porque falta `VCRUNTIME140.dll`, instala el ZIP actual. Desde la versión 0.3.1, el ejecutable para Windows incluye el entorno de ejecución de Visual C++. Puedes conservar tus perfiles y políticas.
@@ -149,7 +151,13 @@ reldoc verify target/android/good.aab target/android/broken.aab target/android/f
 
 Sin `--devices`, RelDoc solo analiza el contenido del AAB. Con perfiles, bundletool selecciona los APK y calcula una estimación de la descarga para cada dispositivo compatible. La descarga real desde la tienda puede variar.
 
+Con el JDK 17 completo, si hay varios perfiles compatibles con un AAB, RelDoc usa un único proceso Java para seleccionar los APK y calcular el tamaño de descarga de cada perfil por separado. El proceso termina antes de analizar el siguiente AAB. RelDoc no reutiliza los resultados entre ejecuciones. Si solo hay un perfil compatible o Java no detecta el módulo `jdk.compiler`, RelDoc ejecuta los comandos de bundletool por separado.
+
+El análisis de la entrega tiene un límite total de 600 segundos. Con el proceso compartido, cada perfil dispone de 120 segundos para la extracción y el cálculo del tamaño en conjunto. El primer perfil incluye también el tiempo de arranque. Con comandos separados, el límite es de 120 segundos por comando. Si se agota el tiempo, el análisis queda incompleto (código 2). Repite la comprobación con menos perfiles por solicitud.
+
 Para limitar el aumento del tamaño de la descarga, configura `max_download_growth_bytes` en la [política](policy.md). Para cada dispositivo, RelDoc resta el máximo estimado de la versión de referencia al máximo estimado de la candidata. Si el aumento es igual al límite, la comprobación se supera. Si es mayor, se genera `DOWNLOAD_GROWTH`. Por ejemplo, en la prueba de tamaño del navegador, un aumento de `66396` bytes pasa con un límite de `66396` y falla con `66395`. Este límite exige dos AAB y perfiles de dispositivo.
+
+En la [demo del navegador](https://dattadhebe.github.io/reldoc/?lang=es), introduce un número entero entre `0` y `100000` bytes. Si el valor no es válido, la demo borra el resultado anterior y desactiva los botones **Comando CLI** y **Descargar JSON**. Corrige el valor o pulsa **Restaurar el último límite válido**.
 
 ## Idioma y solución de problemas
 

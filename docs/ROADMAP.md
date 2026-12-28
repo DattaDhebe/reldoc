@@ -4,9 +4,9 @@
 
 The [v0.2 verification record](v0.2.md) covers the first milestone. The [v0.3 benchmark](benchmark-v2.md) covers seven additional projects. The [v0.4 verification record](v0.4.md) tracks language coverage. The [v0.5 measurements](performance.md) cover scaling to 64 devices. The next proposed milestone is v1.0, with no release date. Use the [Codex prompts](../RelDoc-Codex-Goal.md) to work on one milestone at a time.
 
-## Starting point
+## Current release workflow
 
-RelDoc has a Rust CLI, eight MCP tools, APK and AAB comparisons, three-build verification, English, Spanish and Arabic findings, a [browser demo](https://dattadhebe.github.io/reldoc/) and a [release challenge](https://dattadhebe.github.io/reldoc/challenge/). Keep these working.
+Start with the [v0.5.0 release notes](releases/0.5.0.md), [installation and upgrade steps](../README.md#download-a-native-build) or [interactive announcement](https://dattadhebe.github.io/reldoc/releases/0.5.0/). The Rust CLI and [eight MCP tools](mcp.md) compare APKs and AABs and verify a third build against the original baseline. The [demo](https://dattadhebe.github.io/reldoc/) and [challenge](https://dattadhebe.github.io/reldoc/challenge/) present recorded results in English, Spanish and Arabic.
 
 An existing policy can pass when both builds already exclude a device. In v0.2, teams can [require device support](policy.md#require-device-support) to close this gap. The [v1 benchmark](benchmark.md) has 1,536 synthetic cases, 16 cases using real builds and three modified Flutter copies. The [v2 results](../benchmarks/v2/report.md) keep public APKs, modified copies and generated controls separate.
 
@@ -62,6 +62,8 @@ Human review is still open for [Spanish](reviews/es.md) and [Arabic](reviews/ar.
 ## v0.5 · Reduce repeated release review time
 
 The [Windows comparison](performance.md) exceeded the 20% target. Median warm time for 16 profiles fell by 86.6% in the full study and 78.1% in the alternating check. Both versions produced identical reports for every measured case. See the [verification evidence](verification.md#version-050) for scope and outstanding checks.
+
+The implementation reuses one Java process per build for multi-device selection with a full JDK 17. Inputs, commands, split extraction and size calculation remain separate for every device. Completed evidence survives a selector failure, unfinished profiles remain unknown and no results are shared between calls. [Try the four-device walkthrough](../README.md#compare-android-bundles).
 
 **User story** — A team can review more device profiles and still understand where the time went.
 

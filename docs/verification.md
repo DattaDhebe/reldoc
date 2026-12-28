@@ -53,13 +53,41 @@ The local Windows x64 GNU build used the working tree based on `v0.4.0` (`f1ec2b
 | Node and browser checks | 17 CI example tests, 66 benchmark, demo and packaging tests, and 18 Edge tests passed. The browser checks included 48 axe scans across languages, sizes and page states. |
 | Timing and correctness | All 60 primary samples and eight alternating samples matched their reference reports. The 16-profile warm median dropped by 86.6% in the full study and 78.1% in the separate alternating study. The reference and the new build agreed on all six additional failure and recovery scenarios. A reduced Java 17 runtime without the compiler module returned the same four-profile report. |
 | Frozen benchmarks | All 1,555 original cases and 123 public APK benchmark cases matched. All 72 repeats agreed. The prediction, repeat and summary files matched the frozen hashes. Historical peer measurements are unchanged. |
-| Platform scope | Linux x86-64 and macOS ARM64 passed cross-compilation checks for all Rust targets. See the [release workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) for native results and the [v0.5.0 release](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) for verified packages. |
+| Platform scope | The local GNU build ran on Windows x64. Linux x86-64 and macOS ARM64 passed cross-compilation checks for all Rust targets. Native results are listed separately below. |
+
+### Native checks for v0.5.0
+
+The [main branch workflow](https://github.com/DattaDhebe/reldoc/actions/runs/52365782409) passed on Windows, Linux and macOS, including the separate Android job. The [tag workflow](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918) used the same [commit](https://github.com/DattaDhebe/reldoc/commit/c72fd4f91e6834f2699a340ab903cdfba60ee849). Each host built its own sample. For the same input files, English, Spanish and Arabic returned identical splits and estimates. The ARMv7 checks all blocked the candidate with exit 1 and verified the repair with exit 0.
+
+| Native Android sample test | Baseline estimate | Candidate estimate | Difference |
+| --- | ---: | ---: | ---: |
+| [Windows x64](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918/job/161968982732) | 9,253 bytes | 8,807 bytes | −446 bytes |
+| [Linux x64](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918/job/161968983120) | 9,218 bytes | 8,787 bytes | −431 bytes |
+| [macOS ARM64](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918/job/161968983235) | 9,253 bytes | 8,807 bytes | −446 bytes |
+
+The differences between hosts come from different sample builds. Use the same files to check locale parity. The [download budget test](android.md#reproduce-the-one-byte-boundary) explains how to use each build’s own estimate.
+
+The new [MCP example](mcp.md#multi-device-bundle-reviews) also ran locally against four real profiles with `ar-EG`. Both `check_device_compatibility` and `check_native_libraries` returned four profiles and exit 1. The ARMv7 device still received its APKs, but `libvoice.so` was missing. Adding `fixed.aab` to `verify_fix` resolved the finding and returned exit 0.
+
+### Published downloads
+
+The [release job](https://github.com/DattaDhebe/reldoc/actions/runs/52365789918/job/161974932289) published [v0.5.0](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) on 28 December 2026 UTC. We downloaded the three public ZIPs and checked each SHA-256 against [SHA256SUMS](https://github.com/DattaDhebe/reldoc/releases/download/v0.5.0/SHA256SUMS). Each archive included the executable, dependency license notices and all 226 files from the tagged source, including the MIT license. All 226 source files matched byte for byte in each ZIP.
+
+| Package | Verified ZIP SHA-256 |
+| --- | --- |
+| Windows x64 MSVC | `886a18b35ac2e939e14740e72ad4503b8f66044ff0facbc815ae199755e90783` |
+| Linux x64 | `2ef5c2805cba7863198901e42c208c3a72754b1f913ff267ba59b3a24d03e0fc` |
+| macOS ARM64 | `af828e013da223bd5e320c922156c2af65145840f3071d2af6a9c7c3d99fd4d0` |
+
+The native jobs exercised the extracted packages on each platform before publication. After download, the Windows MSVC executable reported `reldoc 0.5.0` and passed the three first-use walkthroughs again. These ZIP checksums differ from the SHA-256 of the standalone Windows GNU executable used in the timing study.
+
+### Reproducing the v0.5 checks
 
 The [performance protocol](performance.md) compares the v0.4.0 executable with the local v0.5.0 source build on identical bundles and policies. Use the [original Android walkthrough](android.md) to build the sample once. Run `node benchmarks/performance/equivalence.mjs BEFORE AFTER target/android` to compare both CLIs with a rejected device, changed ABI priority, optional and strict policy settings, different content at the same path and a mismatched JAR.
 
 The [Spanish review](reviews/es.md) and [Arabic review](reviews/ar.md) include the same incomplete, blocked and repaired exercise. `scripts/first-use.mjs` runs those exact commands, compares the policy and checks the three exits. Fluent human review remains pending. See the [screen-reader tests](screen-reader.md) for speech and keyboard coverage.
 
-Live [NVDA checks](evidence/nvda-0.5.0.txt) matched 15 browser objects and 12 CLI lines in a read-only viewer. The revised binary reproduced the same 12 lines. The private desktop confirmed none of the 15 automatic announcements. Automatic speech, terminal interaction, human listening and Linux Orca remain unverified.
+Live [NVDA checks](evidence/nvda-0.5.0.txt) matched 15 browser objects and 12 CLI lines in a read-only viewer. The revised binary reproduced the same 12 lines. The private desktop confirmed none of the 15 automatic announcements. Terminal interaction and human listening remain open. The separate [Linux screen-reader workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/screen-reader.yml) checks automatic speech with Orca.
 
 ## Release 0.4.0
 

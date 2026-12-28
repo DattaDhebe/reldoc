@@ -21,7 +21,7 @@ permissions:
 jobs:
   orca:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -32,8 +32,16 @@ jobs:
           package-manager-cache: false
       - name: Provision Orca and an isolated graphical desktop
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends orca at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio pulseaudio-utils speech-dispatcher speech-dispatcher-espeak-ng
+          # The regional mirror stalled during the original reader setup.
+          # Scope this signed Ubuntu source list to these two commands.
+          sources="$RUNNER_TEMP/reldoc-ubuntu.list"
+          for suite in noble noble-updates noble-security; do
+            echo "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu $suite main universe"
+          done > "$sources"
+          apt_opts=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-
+            -o Acquire::Retries=3 -o Acquire::https::Timeout=20)
+          sudo apt-get "${apt_opts[@]}" update -q
+          sudo apt-get "${apt_opts[@]}" install -y --no-install-recommends orca at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio pulseaudio-utils speech-dispatcher speech-dispatcher-espeak-ng
           npm ci --prefix scripts/browser --ignore-scripts --no-audit --no-fund
       - name: Check live announcements in English, Spanish and Arabic
         run: bash scripts/browser/orca.sh

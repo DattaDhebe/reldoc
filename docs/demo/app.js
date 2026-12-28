@@ -24,6 +24,7 @@ function translate (copy) {
   $('max').textContent = bytes(100000)
   document.querySelector('.brand').href = './' + copy.query
   document.querySelector('.challenge-link').href = 'challenge/' + copy.query
+  $('release').href = 'releases/0.5.0/' + copy.query
   const guide = 'https://github.com/DattaDhebe/reldoc/blob/main/docs/' + tr('android', 'es', 'ar') + '.md'
   document.querySelector('.docs').href = guide
   install.href = copy.lang === 'en' ? sourceInstall : guide
