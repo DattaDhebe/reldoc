@@ -72,7 +72,10 @@
   </g>
   <g transform="translate(1168 245) rotate(-10)" stroke="#32112e">
     <circle cx="3" cy="6" r="54" fill="#32112e" stroke-width="5"/>
-    <circle r="54" fill="#d5fb63" stroke-width="5"/>
-    <path d="M-24 0L-7 17L26 -18" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(-58 -58) scale(1.8125)" stroke="none">
+        <circle cx="32" cy="32" r="31" fill="#32112e"/>
+        <circle cx="32" cy="32" r="24" fill="#d5fb63"/>
+        <path d="m20 32 8 9 16-18" fill="none" stroke="#32112e" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+      </g>
   </g>
 </svg>
