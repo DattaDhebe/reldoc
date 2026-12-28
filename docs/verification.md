@@ -43,6 +43,12 @@ For the standalone MCP command, first build the source sample and point `RELDOC_
 
 The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
 
+## Release 0.3.1
+
+The v0.3.0 Windows MSVC ZIP passed on the hosted development runner. On a Windows host without `VCRUNTIME140.dll`, the same verified executable failed to start with code `0xC0000135`. Its import table contained that library. The v0.3.1 packaging command builds for the explicit MSVC target with Rust's [static C runtime option](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes). This affects the portable package only.
+
+Run `node --test scripts/windows-runtime.test.mjs` to exercise the package guard. From a clean Windows MSVC checkout, run `node scripts/package.mjs`, extract the resulting ZIP to a new directory and run `.\reldoc.exe --version` on a host without the redistributable. Expect `reldoc 0.3.1`. The tag workflow also runs `scripts/first-use.mjs` against each extracted binary. The [v0.3.0 benchmark evidence](#release-030) remains frozen.
+
 ## Release 0.3.0
 
 The [v2 measurement](../benchmarks/v2/run.json) used the Windows x86-64 GNU release build at `9d84a1f` on 28 December 2026. Rust 1.101.0, Node 24.22.3, Temurin 17 and bundletool 1.18.3 were provisioned locally. The Rust analyzer and MIT license are unchanged from `v0.2.1`.

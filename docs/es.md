@@ -28,6 +28,8 @@ Consulta la [tabla por proyecto](../benchmarks/v2/report.md). Con Node.js 24, ej
 
 ## Instalación y primera prueba
 
+**Corrección para Windows en la versión 0.3.1.** Si una versión anterior no se inicia porque falta `VCRUNTIME140.dll`, descarga el nuevo ZIP para Windows x64. El ejecutable incorpora el entorno de ejecución de Visual C++. Puedes conservar los perfiles y las políticas que ya usas.
+
 1. Descarga el ZIP de [la última versión](https://github.com/DattaDhebe/reldoc/releases/latest) para Windows x64, Linux x64 o macOS con chip de Apple.
 2. Compara el SHA-256 del ZIP con el valor de `SHA256SUMS`. Usa `Get-FileHash` en PowerShell, `sha256sum` en Linux o `shasum -a 256` en macOS.
 3. Descomprime el ZIP. En la carpeta extraída, ejecuta `.\reldoc.exe --version` en Windows o `./reldoc --version` en Linux y macOS. Añade esa carpeta a PATH para ejecutar los ejemplos desde otra carpeta.

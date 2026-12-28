@@ -38,7 +38,7 @@ jobs:
       - name: Verify demo, peer comparisons and README charts
         shell: bash
         run: |
-          node --test scripts/demo.test.mjs benchmarks/peers/validate.test.mjs
+          node --test scripts/demo.test.mjs scripts/windows-runtime.test.mjs benchmarks/peers/validate.test.mjs
           node benchmarks/peers/charts.mjs
       - name: Package and smoke-test the tagged build
         id: package
@@ -71,6 +71,9 @@ jobs:
           test -s "$root/DEPENDENCY-LICENSES.txt"
           actual=$("$root/$exe" --version | tr -d '\r')
           [[ "$actual" == "reldoc $version" ]]
+          RELDOC_TEST_BIN=$(node -p 'require("node:path").resolve(process.argv[1])' "$root/$exe" | tr -d '\r')
+          export RELDOC_TEST_BIN
+          node scripts/first-use.mjs
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Upload the tested ZIP

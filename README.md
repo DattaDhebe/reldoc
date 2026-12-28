@@ -98,6 +98,8 @@ These timings cover two specific archive comparisons on one Windows machine. Eac
 
 ## Download a native build
 
+**Windows startup fix in v0.3.1.** If an earlier ZIP reports a missing `VCRUNTIME140.dll`, download the new Windows x64 package. The executable includes the Visual C++ runtime. Your existing device profiles and policies still work.
+
 1. Open [GitHub Releases](https://github.com/DattaDhebe/reldoc/releases/latest) and choose the ZIP for your host. Windows x64 uses `x86_64-pc-windows-msvc`, Linux x64 uses `x86_64-unknown-linux-gnu` and Apple silicon uses `aarch64-apple-darwin`.
 2. Compare the ZIP's SHA-256 with `SHA256SUMS` from that release. Use `Get-FileHash` in PowerShell, `sha256sum` on Linux or `shasum -a 256` on macOS.
 3. Extract the ZIP. Inside its `reldoc-<version>` folder, run `.\reldoc.exe --version` on Windows or `./reldoc --version` on Linux and macOS. Check that the version matches the release. Add that directory to PATH to use the commands below from other folders.

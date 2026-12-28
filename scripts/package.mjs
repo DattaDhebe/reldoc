@@ -5,14 +5,29 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { assertPortableWindows } from './windows-runtime.mjs'
 
 const run = (program, args) => execFileSync(program, args, { encoding: 'utf8', maxBuffer: 16 << 20 }).trim()
 assert.equal(run('git', ['status', '--porcelain']), '', 'Use a clean checkout to package the committed sources')
 const host = run('rustc', ['-vV']).match(/^host: (.+)$/m)[1]
 const meta = JSON.parse(run('cargo', ['metadata', '--locked', '--format-version', '1']))
 const version = meta.packages.find(p => p.id === meta.resolve.root).version
-execFileSync('cargo', ['build', '--locked', '--release', '--bin', 'reldoc'], { stdio: 'inherit' })
-const executable = join(meta.target_directory, 'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
+const build = ['build', '--locked', '--release', '--bin', 'reldoc']
+const env = { ...process.env }
+const msvc = host === 'x86_64-pc-windows-msvc'
+if (msvc) {
+  // Keep the static C runtime flag off build scripts and host proc macros.
+  build.push('--target', host)
+  const flag = '-Ctarget-feature=+crt-static'
+  if (env.CARGO_ENCODED_RUSTFLAGS !== undefined) {
+    env.CARGO_ENCODED_RUSTFLAGS = [env.CARGO_ENCODED_RUSTFLAGS, flag].filter(Boolean).join('\x1f')
+  } else {
+    env.RUSTFLAGS = [env.RUSTFLAGS, flag].filter(Boolean).join(' ')
+  }
+}
+execFileSync('cargo', build, { stdio: 'inherit', env })
+const executable = join(meta.target_directory, msvc ? host : '', 'release', process.platform === 'win32' ? 'reldoc.exe' : 'reldoc')
+if (msvc) assertPortableWindows(readFileSync(executable))
 assert.equal(run(executable, ['--version']), 'reldoc ' + version)
 
 const deps = new Set(run('cargo', [
