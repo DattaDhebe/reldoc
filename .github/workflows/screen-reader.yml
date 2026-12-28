@@ -1,0 +1,39 @@
+name: Live screen reader
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/index.html'
+      - 'docs/demo/**'
+      - 'docs/challenge/**'
+      - 'scripts/browser/**'
+      - '.github/workflows/screen-reader.yml'
+  pull_request:
+    paths:
+      - 'docs/index.html'
+      - 'docs/demo/**'
+      - 'docs/challenge/**'
+      - 'scripts/browser/**'
+      - '.github/workflows/screen-reader.yml'
+permissions:
+  contents: read
+jobs:
+  orca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Provision Orca and an isolated graphical desktop
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends orca at-spi2-core dbus-x11 xvfb xauth openbox pulseaudio pulseaudio-utils speech-dispatcher speech-dispatcher-espeak-ng
+          npm ci --prefix scripts/browser --ignore-scripts --no-audit --no-fund
+      - name: Check live announcements in English, Spanish and Arabic
+        run: bash scripts/browser/orca.sh

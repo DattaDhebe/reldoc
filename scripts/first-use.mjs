@@ -2,7 +2,7 @@
 // The timer covers the five local commands after toolchain and CLI installation.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -57,6 +57,32 @@ for (const locale of ['en', 'es', 'ar']) {
     if (locale === 'en') {
       const doc = readFileSync(new URL('../README.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
       assert.ok(doc.includes(after.replaceAll('\r\n', '\n')), 'Update the README verification summary')
+    } else {
+      // Exercise the examples as written without executing Markdown as shell code.
+      // Human review of the language and the meaning of each result is separate.
+      const doc = readFileSync(new URL('../docs/reviews/' + locale + '.md', import.meta.url), 'utf8')
+      const fixture = doc.match(/```json\s+([\s\S]*?)```/)[1]
+      assert.deepEqual(JSON.parse(fixture), {
+        schema_version: 1,
+        required_profiles: ['armv7-es', 'arm64-ar'],
+        libraries: [{ module: 'base', name: 'libvoice.so', required: true }]
+      })
+      writeFileSync(join(cwd, 'revision.json'), fixture)
+      const review = (devices, expected) => {
+        const action = expected === 0 ? ['verify', ...inputs, 'demo/fixed.apk'] : ['compare', ...inputs]
+        const args = [...action, '--policy', 'revision.json', '--devices', devices,
+          '--locale', locale === 'es' ? 'es-MX' : 'ar-EG', '--format', 'json']
+        assert.ok(doc.includes('reldoc ' + args.join(' ')), 'Check the reviewer instructions for ' + locale)
+        const result = run(args, expected)
+        assert.equal(result.exit_code, expected)
+        assert.equal(result.locale, locale)
+        return result
+      }
+      const partial = review('config/devices/armv7-es.json', 2).comparison
+      assert.ok(partial.findings.some(f => f.id === 'EVIDENCE_MISSING' && f.profile === 'arm64-ar'))
+      assert.ok(partial.findings.some(f => f.id === issue.id && f.path === issue.path))
+      assert.deepEqual(review('config/devices', 1).comparison.findings, [issue])
+      assert.equal(review('config/devices', 0).verification.changes[0].state, 'resolved')
     }
   } finally {
     rmSync(cwd, { recursive: true, force: true })

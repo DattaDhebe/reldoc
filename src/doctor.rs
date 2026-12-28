@@ -120,7 +120,7 @@ pub fn check(
                 tr(
                     "Java 17 is available.",
                     "Java 17 está disponible.",
-                    "يتوفر Java 17.",
+                    "Java 17 متاح.",
                 ),
                 if setup.java == Probe::Missing {
                     tr(
@@ -132,7 +132,7 @@ pub fn check(
                     tr(
                         "Java failed to start or did not report version 17.",
                         "Java no se inició o no indicó la versión 17.",
-                        "تعذّر تشغيل Java أو أن الإصدار ليس 17.",
+                        "تعذّر تشغيل Java أو كان الإصدار مختلفًا عن 17.",
                     )
                 },
                 tr(

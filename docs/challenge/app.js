@@ -10,7 +10,7 @@ const restored = review('verify').rows.find(row => row.id === measures.profile)
 let tr, fmt, language, lang
 let index, picked, decision, budget, result
 const stepsText = () => [tr('Inspect', 'Inspección', 'الفحص'), tr('Verify', 'Verificación', 'التحقّق'), tr('Budget', 'Límite', 'الحدّ')]
-const heading = title => '<h2 id="exhibitTitle" tabindex="-1">' + title + '</h2>'
+const heading = title => '<h2 id="exhibitTitle" tabindex="-1" aria-describedby="question ask">' + title + '</h2>'
 const tag = (pass, text) => `<b class="${pass ? 'ok' : 'bad'}">${text}</b>`
 const status = found => tag(found, found ? tr('Present', 'Presente', 'موجودة') : tr('Missing', 'Ausente', 'مفقودة'))
 const path = row => 'lib/' + row.abi + '/libvoice.so'
@@ -173,7 +173,7 @@ function feedback () {
     runtime: tr('This check reads APK files. Did it run the app?', 'La prueba lee los APK. ¿Ejecutó la aplicación?', 'يقرأ الفحص ملفات APK. هل شغّل التطبيق؟'),
     oldBuild: tr('Compare the last two rows of library results.', 'Compara las dos últimas filas de resultados de la biblioteca.', 'قارن آخر صفّين من نتائج فحص المكتبة.'),
     invalid: tr('Use digits only, from 0 to 100000.', 'Usa solo dígitos, de 0 a 100000.', 'استخدم الأرقام فقط، من ٠ إلى ١٠٠٠٠٠.'),
-    low: tr('At least one download exceeds this limit. Check the longest bar.', 'Alguna descarga supera este límite. Mira la barra más larga.', 'تجاوزت زيادة حجم التنزيل الحدّ لجهاز واحد على الأقل. راجع أطول شريط.'),
+    low: tr('Download growth exceeds this limit on at least one device. Find the largest increase.', 'El aumento de la descarga supera el límite en al menos un dispositivo. Busca el mayor aumento.', 'تجاوزت زيادة حجم التنزيل الحدّ لجهاز واحد على الأقل. ابحث عن أكبر زيادة.'),
     high: tr('All four pass, but you can lower the limit. Find the largest increase.', 'Los cuatro pasan, pero puedes reducir el límite. Busca el mayor aumento.', 'نجح الفحص للأجهزة الأربعة، ويمكنك خفض الحدّ. ابحث عن أكبر زيادة.')
   }
   const reasons = [

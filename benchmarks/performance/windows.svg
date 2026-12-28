@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 565" role="img" aria-labelledby="title desc">
+  <title id="title">Time to compare two Android bundles by device count</title>
+  <desc id="desc">1 device, 10.79 s in 0.4 and 5.91 s in 0.5. 4 devices, 31.59 s in 0.4 and 10.01 s in 0.5. 16 devices, 76.20 s in 0.4 and 10.18 s in 0.5. 64 devices, 353.65 s in 0.4 and 13.56 s in 0.5.</desc>
+  <rect width="930" height="565" rx="16" fill="#f8fafc"/>
+  <g font-family="system-ui, sans-serif" font-size="18" fill="#17263d">
+  <text x="35" y="48" font-size="28" font-weight="bold">Android delivery · 86.6% less time at 16 profiles</text>
+  <text x="35" y="82">Warm time on Windows x64 for the same two AABs. Shorter is faster.</text>
+  <rect x="35" y="102" width="18" height="16" fill="#475569"/>
+  <text x="63" y="116">RelDoc 0.4.0</text>
+  <rect x="238" y="102" width="18" height="16" fill="#007266"/>
+  <text x="266" y="116">RelDoc 0.5.0</text>
+  <g>
+    <text x="35" y="173" font-weight="bold">1 profile</text>
+    <rect x="162" y="145" width="18.48" height="19" fill="#475569"/>
+    <text x="190" y="161">10.79 s</text>
+    <rect x="162" y="171" width="10.13" height="19" fill="#007266"/>
+    <text x="182" y="187">5.91 s</text>
+  </g>
+  <g>
+    <text x="35" y="263" font-weight="bold">4 profiles</text>
+    <rect x="162" y="235" width="54.13" height="19" fill="#475569"/>
+    <text x="226" y="251">31.59 s</text>
+    <rect x="162" y="261" width="17.16" height="19" fill="#007266"/>
+    <text x="189" y="277">10.01 s</text>
+  </g>
+  <g>
+    <text x="35" y="353" font-weight="bold">16 profiles</text>
+    <rect x="162" y="325" width="130.56" height="19" fill="#475569"/>
+    <text x="303" y="341">76.20 s</text>
+    <rect x="162" y="351" width="17.45" height="19" fill="#007266"/>
+    <text x="189" y="367">10.18 s</text>
+  </g>
+  <g>
+    <text x="35" y="443" font-weight="bold">64 profiles</text>
+    <rect x="162" y="415" width="606" height="19" fill="#475569"/>
+    <text x="778" y="431">353.65 s</text>
+    <rect x="162" y="441" width="23.24" height="19" fill="#007266"/>
+    <text x="195" y="457">13.56 s</text>
+  </g>
+  <text x="35" y="525" font-size="16">16 profiles use three warm runs (median). Other counts use one warm run each.</text>
+  <text x="35" y="548" font-size="16">Source-built example app · same host · measured reports match · timings vary with load</text>
+  </g>
+</svg>

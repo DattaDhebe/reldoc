@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffbf6">
+  <title>RelDoc v0.5.0 · Android release checks</title>
+  <meta name="description" content="Find the missing ARMv7 library in a sample Android release. See the 16-profile benchmark for RelDoc v0.5.0 and try the interactive demo.">
+  <link rel="icon" href="../../demo/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../demo/style.css">
+  <style>
+    main{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(40px,10vh,120px)}
+    main>*{min-width:0;overflow-wrap:anywhere}
+    p{line-height:1.55}
+    #preview{margin-block-end:16px;font-size:14px;font-weight:bold;color:#81204d}
+    .version{display:inline-block;padding:5px 13px;border:1.5px solid;border-radius:100px;font-weight:bold;background:var(--lime)}
+    h1{font-size:clamp(34px,4.1vw,56px);margin-block:20px;text-wrap:balance}
+    h1 em{display:inline;background:linear-gradient(transparent 72%,var(--pink) 72% 92%,transparent 92%)}
+    h1 em:after{display:none}
+    .sample{max-width:47ch;color:var(--muted);font-size:clamp(17px,1.5vw,20px)}
+    code{font-size:.92em;color:var(--ink)}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:28px}
+    .actions a{padding-block:12px}
+    #demo{display:inline-flex;align-items:center;gap:12px;background:var(--pink);border:var(--stroke);border-radius:12px;box-shadow:3px 3px var(--ink);text-decoration:none;padding-inline:18px}
+    #demo:hover{background:var(--wash)}
+    [dir=rtl] #demo svg{transform:scaleX(-1)}
+    section{padding:clamp(20px,3vw,36px);background:var(--ink);color:white;border-radius:22px;box-shadow:5px 5px var(--pink)}
+    section a{display:inline-block;margin-top:18px;color:var(--pink)}
+    section a:focus-visible{outline-color:white}
+    .stat{margin-top:14px;font-size:21px;font-weight:bold;color:var(--lime)}
+    .stat strong{font-size:clamp(44px,5vw,66px);line-height:1.1;letter-spacing:-.045em}
+    dl{display:grid;grid-template-columns:auto 1fr;gap:16px 12px;margin-block:24px}
+    dd{display:grid;grid-template-columns:1fr 7ch;gap:10px;align-items:center;margin:0;font-weight:bold;text-align:end}
+    dd:before{content:"";height:14px;border-radius:4px;background:var(--pink)}
+    dd:last-child:before{width:21.93%;background:var(--lime)}
+    @media(max-width:820px){
+      main.wrap{width:min(92%,570px);grid-template-columns:1fr;padding-block:30px 44px}
+      h1{font-size:clamp(31px,7.5vw,44px)}
+      .actions{margin-top:18px;gap:8px 20px}
+    }
+    @media(forced-colors:active){section{border:2px solid}dd:before{border:4px solid}}
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="../../?lang=en"><img src="../../demo/wordmark.svg" width="142" height="33" alt="RelDoc"></a>
+      <select id="language" aria-label="Language">
+        <option value="en" lang="en" dir="ltr">English</option>
+        <option value="es" lang="es" dir="ltr">Español</option>
+        <option value="ar" lang="ar" dir="rtl">العربية</option>
+      </select>
+      <a class="github" href="https://github.com/DattaDhebe/reldoc" dir="ltr">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div>
+      <p id="preview" hidden data-es="Traducción preliminar pendiente de revisión humana." data-ar="ترجمة تجريبية لم تخضع بعد لمراجعة بشرية."></p>
+      <span class="version" dir="ltr">RelDoc v0.5.0</span>
+      <h1><em data-es="446 bytes menos." data-ar="٤٤٦ بايت أقلّ.">446 bytes smaller.</em><br>
+        <span data-es="Falta una biblioteca." data-ar="مكتبة مفقودة.">One library missing.</span></h1>
+      <p class="sample" data-es="En el ejemplo de Android, la descarga estimada para ARMv7 se redujo porque faltaba <code dir='ltr'>libvoice.so</code> en los APK de ese dispositivo. RelDoc detectó la pérdida y confirmó que la biblioteca volvió a incluirse tras la corrección."
+         data-ar="في مثال Android، انخفض حجم التنزيل المقدّر لجهاز <bdi dir='ltr'>ARMv7</bdi> لأنّ مكتبة <code dir='ltr'>libvoice.so</code> غابت عن ملفات <bdi dir='ltr'>APK</bdi> المخصّصة له. اكتشف <bdi dir='ltr'>RelDoc</bdi> غيابها وتحقّق من عودتها بعد الإصلاح.">In the Android sample, the estimated ARMv7 download shrank because <code dir="ltr">libvoice.so</code> disappeared from that device’s APKs. RelDoc caught the omission and verified the library was back after the fix.</p>
+      <div class="actions">
+        <a id="demo" href="../../?lang=en"><span data-es="Probar la demo" data-ar="جرّب العرض التفاعلي">Try the demo</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <a href="https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0" data-es="Ver la versión 0.5.0" data-ar="عرض الإصدار <bdi dir='ltr'>0.5.0</bdi>">View release v0.5.0</a>
+      </div>
+    </div>
+    <section aria-labelledby="benchmark">
+      <h2 id="benchmark" data-es="16 perfiles de dispositivo Android" data-ar="١٦ ملف تعريف لأجهزة Android">16 Android device profiles</h2>
+      <p class="stat" data-es="<strong>78,1 %</strong> menos tiempo" data-ar="انخفض الوقت بنسبة <strong>٧٨٫١٪</strong>"><strong>78.1%</strong> less time</p>
+      <dl>
+        <dt><bdi dir="ltr">v0.4.0</bdi></dt>
+        <dd><span data-es="34,01 s" data-ar="٣٤٫٠١ ث">34.01 s</span></dd>
+        <dt><bdi dir="ltr">v0.5.0</bdi></dt>
+        <dd><span data-es="7,46 s" data-ar="٧٫٤٦ ث">7.46 s</span></dd>
+      </dl>
+      <p data-es="Mediana de tres comparaciones por versión tras el calentamiento. Alternamos las versiones en un solo equipo Windows con los mismos dos paquetes. Los informes JSON fueron idénticos. Los tiempos pueden variar."
+         data-ar="وسيط زمن مقارنة الحزمتين نفسيهما في ثلاث جولات لكل إصدار بعد الإحماء. بدّلنا بين الإصدارين على حاسوب واحد يعمل بنظام Windows. تطابقت تقارير JSON، وقد تختلف الأزمنة.">Median time to compare the same two bundles over three warm runs per version. We alternated versions on one Windows PC. The JSON reports matched. Timings may vary.</p>
+      <a href="https://github.com/DattaDhebe/reldoc/blob/v0.5.0/docs/performance.md#measurement-protocol" data-es="Cómo medimos los tiempos" data-ar="كيف قِسنا الوقت">How we measured the times</a>
+    </section>
+  </main>
+  <script type="module">
+    import { bindLanguage } from '../../demo/language.js'
+    bindLanguage(({ lang, tr }) => {
+      document.title = 'RelDoc v0.5.0 · ' + tr('Android release checks', 'Verificación de versiones Android', 'فحص إصدارات Android')
+      for (const link of document.querySelectorAll('.brand, #demo')) link.href = '../../?lang=' + lang
+    })
+  </script>
+</body>
+</html>

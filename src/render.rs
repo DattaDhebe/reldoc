@@ -30,7 +30,9 @@ pub fn inspect_localized(id: &Identity, md: bool, locale: &str) -> String {
         id.version_code,
         view.simulation(id.simulated)
     );
-    let sdk = if view.locale == "ar" {
+    let sdk = if view.locale == "es" {
+        format!("mínimo {} · objetivo {}", id.min_sdk, id.target_sdk)
+    } else if view.locale == "ar" {
         format!(
             "الحد الأدنى {} · المستوى المستهدف {}",
             id.min_sdk, id.target_sdk

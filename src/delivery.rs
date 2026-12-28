@@ -2,7 +2,7 @@
 //! All child processes work in a private directory with a public test fixture.
 use crate::{Device, archive};
 use anyhow::{Context, Result, ensure};
-use command_group::CommandGroup;
+use command_group::{CommandGroup, GroupChild};
 use schemars::JsonSchema;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -17,6 +17,8 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+mod worker;
+use worker::Selector;
 
 pub const VERSION: &str = "1.18.3";
 pub const JAR_SHA256: &str = "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29";
@@ -26,6 +28,11 @@ const JAVA_HELP: &str = "Java unavailable. Set RELDOC_JAVA to the JDK 17 java ex
 const MAX_SPLITS: usize = 512;
 const MAX_OUTPUT: u64 = 64 * 1024;
 const MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+const EXTRACT_FAILURE: &str =
+    "extract-apks failed. Check device compatibility and the generated split set";
+const WORKER_FAILURE: &str =
+    "Device selection stopped. Check JDK 17 and temporary storage and retry";
+type SplitFiles = BTreeMap<String, Vec<String>>;
 
 /// Supplied by the operator at startup, never by an MCP tool call.
 #[derive(Clone, Debug, Default)]
@@ -156,7 +163,7 @@ impl Session<'_> {
         Ok(())
     }
 
-    fn run(&self, mut cmd: Command) -> Result<String> {
+    fn spawn(&self, mut cmd: Command, stdin: Stdio) -> Result<GroupChild> {
         self.check()?;
         let stdout = self.work.path().join("stdout");
         // stderr can contain local paths, contents and tool stack traces.
@@ -168,7 +175,7 @@ impl Session<'_> {
             .env_remove("JDK_JAVA_OPTIONS")
             .env_remove("CLASSPATH")
             .env("ANDROID_USER_HOME", self.work.path())
-            .stdin(Stdio::null())
+            .stdin(stdin)
             .stdout(File::create(&stdout)?)
             .stderr(Stdio::null())
             .group();
@@ -176,19 +183,28 @@ impl Session<'_> {
         // abruptly before cooperative cancellation can run.
         #[cfg(windows)]
         group.kill_on_drop(true);
-        let mut child = group.spawn()?;
+        Ok(group.spawn()?)
+    }
+
+    fn check_child(&self, started: Instant) -> Result<()> {
+        self.check()?;
+        ensure!(
+            started.elapsed() < Duration::from_secs(120),
+            "Tool timed out"
+        );
+        ensure!(
+            fs::metadata(self.work.path().join("stdout"))?.len() <= MAX_OUTPUT,
+            "Excess tool output"
+        );
+        Ok(())
+    }
+
+    fn run(&self, cmd: Command) -> Result<String> {
+        let mut child = self.spawn(cmd, Stdio::null())?;
         let started = Instant::now();
         let finished = (|| -> Result<std::process::ExitStatus> {
             loop {
-                self.check()?;
-                ensure!(
-                    started.elapsed() < Duration::from_secs(120),
-                    "Tool timed out"
-                );
-                ensure!(
-                    fs::metadata(&stdout)?.len() <= MAX_OUTPUT,
-                    "Excess tool output"
-                );
+                self.check_child(started)?;
                 if let Some(status) = child.try_wait()? {
                     return Ok(status);
                 }
@@ -204,7 +220,7 @@ impl Session<'_> {
             }
         }
         let mut result = String::new();
-        File::open(stdout)?
+        File::open(self.work.path().join("stdout"))?
             .take(MAX_OUTPUT + 1)
             .read_to_string(&mut result)?;
         ensure!(result.len() <= MAX_OUTPUT as usize, "Excess tool output");
@@ -234,6 +250,17 @@ impl Session<'_> {
         cmd.arg("--version");
         ensure!(is_java_17(&self.run(cmd)?), JAVA_HELP);
         Ok(())
+    }
+
+    // A minimal runtime can still run bundletool's original per-device CLI.
+    // Decide before sending work. Never retry a failed selection as a success.
+    fn has_compiler(&self) -> bool {
+        let Ok(mut cmd) = self.java_command() else {
+            return false;
+        };
+        cmd.arg("--list-modules");
+        self.run(cmd)
+            .is_ok_and(|list| list.lines().any(|line| line.starts_with("jdk.compiler@")))
     }
 
     fn bundletool(&self, args: &[&str]) -> Result<String> {
@@ -349,10 +376,24 @@ impl Session<'_> {
             "--device-spec=profile.json",
             &format!("--output-dir={name}"),
         ])?;
+        let (splits, files) = self.read_splits(dir.path())?;
+        let download = self
+            .bundletool(&[
+                "get-size",
+                "total",
+                "--apks=build.apks",
+                "--device-spec=profile.json",
+            ])
+            .and_then(|output| parse_range(&output))
+            .ok();
+        Ok(selected(splits, files, download))
+    }
+
+    fn read_splits(&self, dir: &Path) -> Result<(Vec<String>, SplitFiles)> {
         let mut splits = vec![];
         let mut files: BTreeMap<String, Vec<String>> = BTreeMap::new();
         let mut count = 0;
-        for file in fs::read_dir(dir.path())? {
+        for file in fs::read_dir(dir)? {
             self.check()?;
             let file = file?;
             ensure!(file.file_type()?.is_file() && splits.len() < MAX_SPLITS);
@@ -380,24 +421,29 @@ impl Session<'_> {
                 "Duplicate delivered native path"
             );
         }
-        let download = self
-            .bundletool(&[
-                "get-size",
-                "total",
-                "--apks=build.apks",
-                "--device-spec=profile.json",
-            ])
-            .and_then(|output| parse_range(&output))
-            .ok();
-        Ok(Selection {
-            splits,
-            files,
-            error: download.is_none().then(|| {
-                "get-size total failed. Check the device specification and APK set".into()
-            }),
-            download,
-            tool_version: VERSION.into(),
-        })
+        Ok((splits, files))
+    }
+}
+
+fn empty(error: Option<&str>) -> Selection {
+    Selection {
+        splits: vec![],
+        files: BTreeMap::new(),
+        download: None,
+        tool_version: VERSION.into(),
+        error: error.map(str::to_owned),
+    }
+}
+
+fn selected(splits: Vec<String>, files: SplitFiles, download: Option<Range>) -> Selection {
+    Selection {
+        splits,
+        files,
+        error: download
+            .is_none()
+            .then(|| "get-size total failed. Check the device specification and APK set".into()),
+        download,
+        tool_version: VERSION.into(),
     }
 }
 
@@ -531,26 +577,29 @@ pub(crate) fn select_eligible(
     };
     session.prepare(tools)?;
     let mut result = Vec::new();
+    let mut compiler = None;
     let mut retained = 64 * 1024 * 1024usize;
     for (index, (path, digest)) in paths.iter().zip(hashes).enumerate() {
         session.check()?;
         let build = session.build(path, digest);
         let mut selections = Vec::new();
-        for device in devices {
+        let supported: Vec<_> = devices.iter().map(|d| eligible(index, d)).collect();
+        // A single eligible device does not justify a source-launcher startup.
+        // Each build gets a fresh process, and each device a fresh selection.
+        let mut selector = if build.is_ok()
+            && supported.iter().filter(|&&ok| ok).count() > 1
+            && *compiler.get_or_insert_with(|| session.has_compiler())
+        {
+            Selector::start(&session)
+        } else {
+            Selector::Direct
+        };
+        for (device, supported) in devices.iter().zip(supported) {
             session.check()?;
-            let empty = |error| Selection {
-                splits: vec![],
-                files: BTreeMap::new(),
-                download: None,
-                tool_version: VERSION.into(),
-                error,
-            };
             let selection = match build {
-                Err(message) => empty(Some(message.into())),
-                Ok(()) if !eligible(index, device) => empty(None),
-                Ok(()) => session.extract(device).unwrap_or_else(|_| {
-                    empty(Some("extract-apks failed. Check device compatibility and the generated split set".into()))
-                }),
+                Err(message) => empty(Some(message)),
+                Ok(()) if !supported => empty(None),
+                Ok(()) => selector.select(&session, device),
             };
             for item in selection
                 .splits
@@ -563,6 +612,7 @@ pub(crate) fn select_eligible(
             }
             selections.push(selection);
         }
+        selector.finish(&session, &mut selections);
         result.push(selections);
     }
     session.check()?;

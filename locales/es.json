@@ -1,34 +1,34 @@
 {
   "NATIVE_MISSING": {
-    "playback": "Inicia la reproducción de audio, pausa y reanuda. Comprueba que se oye el sonido.",
+    "playback": "Inicia la reproducción, ponla en pausa y reanúdala. Comprueba que se oye el audio antes y después de la pausa.",
     "message": "Falta una biblioteca nativa obligatoria",
-    "next_step": "Restaura el archivo en este módulo y revisa los filtros de ABI y las exclusiones de empaquetado.",
-    "test": "Instala la versión en esta ABI, inicia la aplicación y prueba la función que carga la biblioteca."
+    "next_step": "Revisa los filtros de ABI y los archivos excluidos del paquete. Restaura la biblioteca en este módulo o añádela si ya faltaba en la versión de referencia.",
+    "test": "Instala la versión corregida en un dispositivo que use esta ABI. Abre la aplicación y prueba la función que carga la biblioteca."
   },
   "NATIVE_OPTIONAL": {
-    "message": "Se eliminó una biblioteca opcional",
-    "next_step": "Confirma que la función tenga una alternativa en esta ABI.",
-    "test": "Prueba la función sin la biblioteca opcional y comprueba la alternativa."
+    "message": "Ya no se incluye una biblioteca opcional",
+    "next_step": "Comprueba que la función afectada disponga de una alternativa para esta ABI.",
+    "test": "Ejecuta la función sin la biblioteca opcional y comprueba que la alternativa funciona."
   },
   "SUPPORT_LOST": {
-    "message": "Se perdió la compatibilidad con un perfil",
-    "next_step": "Revisa el SDK mínimo y los filtros de arquitecturas nativas.",
-    "test": "Instala la actualización en este perfil y comprueba el arranque en frío y los datos guardados."
+    "message": "La aplicación ha dejado de ser compatible con este perfil",
+    "next_step": "Revisa el nivel mínimo de API de Android y los filtros de ABI.",
+    "test": "Aplica la actualización en un dispositivo con este perfil. Comprueba que la aplicación se inicia en frío y conserva los datos guardados."
   },
   "PROFILE_UNSUPPORTED": {
     "message": "Ninguna de las dos versiones admite este perfil obligatorio",
-    "next_step": "Revisa el SDK mínimo e incluye bibliotecas nativas para una ABI compatible con el dispositivo.",
-    "test": "Instala la versión corregida en este perfil y comprueba el arranque en frío y las funciones nativas."
+    "next_step": "Revisa el nivel mínimo de API de Android. Si la aplicación usa bibliotecas nativas, inclúyelas para una ABI compatible con el dispositivo.",
+    "test": "Instala la versión corregida en un dispositivo con este perfil. Comprueba el arranque en frío y prueba las funciones nativas."
   },
   "DOWNLOAD_GROWTH": {
-    "message": "El aumento de la descarga supera el límite",
-    "next_step": "Revisa los mayores cambios de tamaño, elimina datos innecesarios y vuelve a medir.",
-    "test": "Repite la medición de descarga para el dispositivo y comprueba una instalación nueva."
+    "message": "El aumento del tamaño estimado de la descarga supera el límite",
+    "next_step": "Revisa qué archivos aumentaron más de tamaño, elimina los datos innecesarios y vuelve a medir.",
+    "test": "Repite la medición con el mismo perfil. Comprueba que el aumento no supera el límite y prueba una instalación desde cero."
   },
   "EVIDENCE_MISSING": {
-    "message": "Faltan pruebas necesarias",
-    "profile_step": "Indica un archivo JSON de dispositivo legible con --devices. El nombre antes de la extensión .json debe coincidir exactamente, incluidas las mayúsculas y minúsculas.",
-    "next_step": "Comprueba la configuración de las herramientas locales, las condiciones de entrega y el perfil.",
-    "test": "Repite la comprobación con pruebas completas de entrega para este perfil."
+    "message": "Faltan datos para completar la comprobación",
+    "profile_step": "Usa --devices para indicar un archivo JSON de dispositivo que se pueda leer o la carpeta que lo contiene. El nombre sin la extensión .json debe coincidir con el perfil obligatorio, incluidas las mayúsculas y minúsculas.",
+    "next_step": "Revisa las herramientas locales, las condiciones de entrega del módulo y el perfil del dispositivo.",
+    "test": "Repite el análisis con el mismo perfil y comprueba que se hayan obtenido todos los datos de entrega solicitados."
   }
 }

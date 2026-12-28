@@ -1,15 +1,12 @@
 // Real Chromium, local repository files only. No server or external page requests.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import axe from 'axe-core'
 import { exportDemo } from '../../docs/demo/model.js'
+import { openDemo } from './page.mjs'
 
-const docs = fileURLToPath(new URL('../../docs/', import.meta.url))
-const origin = 'https://reldoc.test'
 let browser
 before(async () => {
   browser = await chromium.launch({
@@ -24,23 +21,13 @@ after(async () => { await browser?.close() })
 
 async function pageFor (t, path, width, lang) {
   const page = await browser.newPage({ viewport: { width, height: width < 600 ? 640 : 900 }, reducedMotion: 'reduce' })
-  page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   t.after(async () => {
     await page.close()
     assert.deepEqual(errors, [])
   })
-  await page.route('**/*', route => {
-    const url = new URL(route.request().url())
-    const path = url.pathname.replace(/\/$/, '/index.html')
-    if (url.origin !== origin || !/^\/(?:(?:demo|challenge)\/)?[\w-]+\.(?:js|css|html|woff|svg)$/.test(path)) {
-      return route.abort()
-    }
-    return route.fulfill({ path: join(docs, path) })
-  })
-  await page.goto(origin + path + '?lang=' + lang)
-  await page.locator('#workspace').waitFor({ state: 'visible' })
+  await openDemo(page, path, lang)
   await page.addScriptTag({ content: axe.source })
   return page
 }
@@ -129,6 +116,30 @@ async function enter (page, selector) {
   await page.keyboard.press('Enter')
 }
 
+// Read the browser's computed accessibility tree, including descriptions and
+// live-region properties that a text-only snapshot does not expose.
+async function accessible (page, selector) {
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    const { root } = await cdp.send('DOM.getDocument')
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })
+    const { nodes: [node] } = await cdp.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false })
+    assert.ok(node && !node.ignored, selector + ' unavailable to assistive technology')
+    return {
+      role: node.role.value,
+      description: node.description?.value,
+      ...Object.fromEntries(node.properties.map(p => [p.name, p.value.value]))
+    }
+  } finally {
+    await cdp.detach()
+  }
+}
+
+async function replaceText (page, value) {
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.insertText(value)
+}
+
 for (const [locale, tag] of [['en', 'ja-JP'], ['es', 'ES_mx'], ['ar', 'ar-EG']]) {
   for (const width of [320, 1280]) {
     test('demo ' + tag + ' ' + width, async t => {
@@ -139,17 +150,21 @@ for (const [locale, tag] of [['en', 'ja-JP'], ['es', 'ES_mx'], ['ar', 'ar-EG']])
       assert.equal(await exit(), 'exit 1')
       await enter(page, '#modes [data-mode="verify"]')
       assert.equal(await exit(), 'exit 0')
+      const live = await accessible(page, '#outcome')
+      assert.equal(live.role, 'status')
+      assert.equal(live.live, 'polite')
+      assert.equal(live.atomic, true)
+      const spoken = await page.locator('#outcome').innerText()
+      assert.ok(spoken.includes('exit 0') && spoken.includes(await page.locator('#finding').innerText()))
       await checkPage(page, locale, 'verify')
       await enter(page, '#modes [data-mode="size"]')
       await tabTo(page, '#exact')
-      await page.keyboard.press('ControlOrMeta+a')
-      await page.keyboard.insertText(locale === 'ar' ? '٦٦٣٩٥' : '66395')
+      await replaceText(page, locale === 'ar' ? '٦٦٣٩٥' : '66395')
       assert.equal(await exit(), 'exit 1')
       await page.keyboard.press('ControlOrMeta+a')
       await page.keyboard.insertText(locale === 'ar' ? '۶۶۳۹۶' : '66396')
       assert.equal(await exit(), 'exit 0')
-      await page.keyboard.press('ControlOrMeta+a')
-      await page.keyboard.insertText('70000')
+      await replaceText(page, '70000')
       const action = await page.locator('#action').ariaSnapshot()
       assert.ok(action.includes({ en: 'below the minimum', es: 'menos que el mínimo', ar: 'أقل من الحدّ الأدنى' }[locale]), action)
       await enter(page, '#action')
@@ -172,6 +187,31 @@ for (const [locale, tag] of [['en', 'ja-JP'], ['es', 'ES_mx'], ['ar', 'ar-EG']])
       assert.equal(await page.locator('html').getAttribute('dir'), locale === 'ar' ? 'ltr' : 'rtl')
     })
 
+    test('invalid budget and keyboard recovery ' + tag + ' ' + width, async t => {
+      const page = await pageFor(t, '/', width, tag)
+      await enter(page, '#modes [data-mode="size"]')
+      await tabTo(page, '#exact')
+      await replaceText(page, '70000')
+      await replaceText(page, locale === 'ar' ? '١٠٠٬٠٠٠' : '100,000')
+      const alert = await accessible(page, '#invalid')
+      assert.equal(alert.role, 'alert')
+      assert.equal(alert.live, 'assertive')
+      const control = await accessible(page, '#exact')
+      assert.equal(control.invalid, 'true')
+      assert.equal(control.description, await page.locator('#invalid').innerText())
+      assert.ok(control.description.includes({ en: 'whole number', es: 'número entero', ar: 'عددًا صحيحًا' }[locale]))
+      await page.keyboard.press('Tab')
+      assert.ok(await page.locator('#range').evaluate(el => document.activeElement === el))
+      for (const id of ['exit', 'outcome', 'score']) assert.equal(await page.locator('#' + id).textContent(), '')
+      for (const id of ['show', 'export']) assert.ok(await page.locator('#' + id).isDisabled())
+      await checkPage(page, locale, 'invalid input')
+      await enter(page, '#action')
+      assert.equal(await page.locator('#exact').inputValue(), '70000')
+      assert.equal(await page.locator('#exit').innerText(), 'exit 0')
+      assert.equal(await page.locator('#invalid').textContent(), '')
+      assert.ok(await page.locator('#export').isEnabled())
+    })
+
     test('challenge ' + tag + ' ' + width, async t => {
       const page = await pageFor(t, '/challenge/', width, tag)
       await checkPage(page, locale, 'challenge')
@@ -180,7 +220,15 @@ for (const [locale, tag] of [['en', 'ja-JP'], ['es', 'ES_mx'], ['ar', 'ar-EG']])
         assert.ok(await page.locator('#submit').evaluate(el => document.activeElement === el))
         await page.keyboard.press('Enter')
         assert.ok(await page.locator('#exhibitTitle').evaluate(el => document.activeElement === el))
+        const heading = await accessible(page, '#exhibitTitle')
+        assert.ok(heading.description.includes(await page.locator('#question').textContent()))
       }
+      await enter(page, '#submit')
+      const response = await accessible(page, '#response')
+      assert.equal(response.live, 'polite')
+      assert.equal(response.atomic, true)
+      assert.equal((await accessible(page, '#submit')).description, await page.locator('#response').innerText())
+      assert.ok((await page.locator('#response').innerText()).includes({ en: 'another device', es: 'otro perfil', ar: 'جهازًا آخر' }[locale]))
       await enter(page, '[data-device="armv7-es"]')
       await advance()
       await checkPage(page, locale, 'challenge proof')
@@ -191,8 +239,16 @@ for (const [locale, tag] of [['en', 'ja-JP'], ['es', 'ES_mx'], ['ar', 'ar-EG']])
       assert.ok(await page.locator('[value=delivery]').isChecked())
       await advance()
       await tabTo(page, '#bytes')
-      await page.keyboard.press('ControlOrMeta+a')
-      await page.keyboard.insertText(locale === 'ar' ? '٦٦٣٩٦' : '66396')
+      await replaceText(page, '100001')
+      await page.keyboard.press('Enter')
+      const invalid = await accessible(page, '#bytes')
+      assert.equal(invalid.invalid, 'true')
+      assert.equal(invalid.description, await page.locator('#budgetNote').innerText())
+      assert.ok(await page.locator('#bytes').evaluate(el => document.activeElement === el))
+      await replaceText(page, '66395')
+      await page.keyboard.press('Enter')
+      assert.ok((await page.locator('#response').innerText()).includes({ en: 'Download growth', es: 'aumento de la descarga', ar: 'زيادة حجم التنزيل' }[locale]))
+      await replaceText(page, locale === 'ar' ? '٦٦٣٩٦' : '66396')
       await checkPage(page, locale, 'challenge budget')
       await advance()
       await checkPage(page, locale, 'completion')

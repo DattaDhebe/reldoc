@@ -43,7 +43,7 @@ impl Display {
             "newly_introduced" => self.tr("newly introduced", "nueva", "جديدة"),
             "native" => self.tr(value, "bibliotecas nativas", "المكتبات الأصلية"),
             "resources" => self.tr(value, "recursos", "الموارد"),
-            "assets" => self.tr(value, "archivos de assets", "ملفات الأصول"),
+            "assets" => self.tr(value, "archivos de la carpeta assets", "ملفات الأصول"),
             "other" => self.tr(value, "otros", "أخرى"),
             "baseline" => self.tr(value, "versión de referencia", "الإصدار المرجعي"),
             "candidate" => self.tr(value, "versión candidata", "الإصدار المرشح"),

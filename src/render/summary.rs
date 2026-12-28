@@ -186,9 +186,9 @@ pub fn summary(report: &Report) -> String {
             out,
             "- {hidden} {}",
             view.prose(view.tr(
-                "more. Use --format text for the full report.",
-                "más. Usa --format text para ver el informe completo.",
-                "نتائج إضافية. استخدم --format text لعرض التقرير الكامل."
+                "more. Use --format text for the remaining findings.",
+                "más. Usa --format text para ver las demás incidencias.",
+                "نتائج إضافية. استخدم --format text لعرض سائر المشكلات."
             ))
         )
         .unwrap();

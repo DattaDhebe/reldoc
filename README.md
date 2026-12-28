@@ -4,7 +4,9 @@
 
 **Release checks in three languages** · [English](#set-up-a-release-check) · [Español](docs/es.md) · [العربية](docs/ar.md)
 
-Review a release in your language and share the same device evidence with your team. Use [RelDoc 0.4.0](#download-a-native-build) or [build from source](#install-from-source). Spanish and Arabic translations are previews awaiting fluent human review. [Check language and accessibility coverage](docs/v0.4.md).
+Review a release in your language and share the same device evidence with your team. The [Spanish](docs/reviews/es.md) and [Arabic](docs/reviews/ar.md) translations await fluent human review. [Check language coverage](docs/v0.4.md) · [Screen-reader testing](docs/screen-reader.md)
+
+**New in [RelDoc 0.5.0](https://dattadhebe.github.io/reldoc/releases/0.5.0/)** · Compare Android bundles across multiple devices faster while keeping the same per-device evidence. [Download a native build](#download-a-native-build) · [See the 16-device test](#how-much-time-does-a-multi-device-check-take) · [Release notes](docs/releases/0.5.0.md)
 
 **Try the RelDoc challenge** · [English](https://dattadhebe.github.io/reldoc/challenge/) · [Español](https://dattadhebe.github.io/reldoc/challenge/?lang=es) · [العربية](https://dattadhebe.github.io/reldoc/challenge/?lang=ar)
 
@@ -67,6 +69,14 @@ In a separate test, `growth.aab` adds a data table to the ARM64 build. Each ARM6
 A [download growth limit](docs/policy.md) of 66,396 bytes passes. Lower it by one byte and the check fails. [See the measurements](docs/evidence/windows-2026-12-27.txt) or [reproduce both tests](docs/android.md#read-the-evidence).
 
 ## Benchmarks
+
+### How much time does a multi-device check take?
+
+For a team checking **16 devices**, comparing the same two Android bundles took **34.01 seconds with v0.4.0 and 7.46 seconds with the v0.5 source build** in a Windows test that alternated versions. That saves about 27 seconds per comparison on this sample. Both builds returned identical device results, including every missing library.
+
+The chart shows the full study, run one version at a time. Background load varied. The 16-device medians fell by 86.6% in that study and 78.1% in the alternating check. [See the raw measurements, controls, limitations and reproduction steps](docs/performance.md).
+
+<img src="./benchmarks/performance/windows.svg" width="100%" alt="Warm Android bundle comparisons on one Windows computer. The 16-profile median fell from 76.20 to 10.18 seconds. Counts of 1, 4 and 64 each had one warm repeat.">
 
 ### What happened across seven Android and Flutter projects?
 
@@ -254,7 +264,7 @@ Inspect the [policy defaults, warning handling and verification states](docs/pol
 
 [![RelDoc CI](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml/badge.svg)](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) · [Verification results](docs/verification.md) · [Troubleshooting](docs/troubleshooting.md) · [Add a translation](docs/es.md#añadir-un-idioma)
 
-With Node.js 24, run `node benchmarks/check.mjs`, `node benchmarks/v2/check.mjs` and `node benchmarks/peers/charts.mjs` to audit the published evidence and charts offline. Follow the [original benchmark](docs/benchmark.md#reproduce-the-measurement), [public APK benchmark](docs/benchmark-v2.md#reproduce) and [tool comparison](docs/comparison.md#reproduce-the-comparison) instructions for fresh measurements.
+With Node.js 24, run `node benchmarks/check.mjs`, `node benchmarks/v2/check.mjs`, `node benchmarks/performance/check.mjs` and `node benchmarks/peers/charts.mjs` to audit the saved evidence and charts offline. Follow the [original benchmark](docs/benchmark.md#reproduce-the-measurement), [public APK benchmark](docs/benchmark-v2.md#reproduce), [multi-device timing](docs/performance.md#reproduce) and [tool comparison](docs/comparison.md#reproduce-the-comparison) instructions for fresh measurements.
 
 Run `node scripts/verify.mjs` from a provisioned checkout. The [verification guide](docs/verification.md) covers prerequisites, optional external fixtures, clean builds and results. [CI](.github/workflows/ci.yml) runs checks on Windows, Linux and macOS plus a separate Linux Android job.
 

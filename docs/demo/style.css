@@ -125,7 +125,10 @@ footer a{vertical-align:baseline}
 #exact{font:inherit;width:104px;padding:6px 8px;color:var(--ink);background:#fff;border:none;border-radius:6px}
 #range{width:100%;accent-color:var(--lime);margin:8px 0 0;cursor:pointer;height:22px}
 .range-labels{font-size:12px;color:#e9cfe0;margin-bottom:18px}
-#invalid{color:#ffb6d4;font-size:13px;margin-top:6px}
+#invalid{color:#ffb6d4;font-size:13px}
+#invalid:not(:empty){margin-top:6px}
+#outcome{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tools button:disabled{opacity:.65;cursor:not-allowed}
 #workspace[data-mode=size] .verdict{margin-bottom:14px}
 #workspace[data-mode=size] .inspector{padding-block:24px}
 :root[dir=rtl] :is(h1,h2,p,button,.demo-label,.profile b,#finding){letter-spacing:normal}

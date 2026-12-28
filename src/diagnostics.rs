@@ -121,6 +121,10 @@ pub fn diagnostic(locale: &str, detail: &str) -> String {
                 "فشل build-apks. راجع ملف AAB والحدود واسمح لبرنامج Java بقراءة الملفات المؤقتة وتشغيل AAPT2.",
             )
         }
+        "Device selection stopped. Check JDK 17 and temporary storage and retry" => say(
+            "Se interrumpió la selección. Revisa el JDK 17 y el espacio temporal y vuelve a intentarlo.",
+            "توقّف اختيار ملفات APK. تحقّق من JDK 17 والمساحة المؤقتة ثم أعد المحاولة.",
+        ),
         "extract-apks failed. Check device compatibility and the generated split set" => say(
             "Falló extract-apks. Revisa la compatibilidad del dispositivo y los APK generados.",
             "فشل extract-apks. تحقّق من توافق الجهاز وملفات APK الناتجة.",

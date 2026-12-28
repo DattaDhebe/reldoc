@@ -50,10 +50,10 @@ function graph (row) {
   return `<span class="path" aria-hidden="true">${points.join('')}</span>`
 }
 
-function drawRows (rows) {
+function drawRows (rows, invalid) {
   const count = rows.filter(r => r.pass).length
   const score = tr(`${count}/4 passed`, `${count}/4 aprobados`, `نجح ${fmt(count)} من ٤`)
-  $('score').innerHTML = `<span class="meter" aria-hidden="true">${rows.map(r => `<i class="${r.pass ? 'ok' : 'bad'}"></i>`).join('')}</span>${score}`
+  $('score').innerHTML = invalid ? '' : `<span class="meter" aria-hidden="true">${rows.map(r => `<i class="${r.pass ? 'ok' : 'bad'}"></i>`).join('')}</span>${score}`
   const files = builds[mode]
   $('columns').innerHTML = `<span>${tr('Device', 'Dispositivo', 'الجهاز')}</span>` + (mode === 'size'
     ? `<span class="axis">${tr('Download growth', 'Aumento de descarga', 'زيادة حجم التنزيل')}<small>${tr('│ Limit', '│ Límite', '│ الحدّ')}</small></span>`
@@ -78,11 +78,13 @@ function drawRows (rows) {
       : row.state === 'missing' ? tr('Missing library', 'Falta la biblioteca', 'المكتبة مفقودة')
         : row.state === 'restored' ? tr('Library restored', 'Biblioteca restaurada', 'استُعيدت المكتبة') : tr('Library present', 'Biblioteca presente', 'المكتبة موجودة')
     button.setAttribute('aria-pressed', String(match))
-    button.setAttribute('aria-label', [row.cpu, language(row), result, row.pass ? tr('Pass', 'Aprobado', 'نجح الفحص') : tr('Fail', 'Falló', 'فشل الفحص')].join(', '))
-    button.classList.toggle('failed', !row.pass)
+    const label = [row.cpu, language(row), result]
+    if (!invalid) label.push(row.pass ? tr('Pass', 'Aprobado', 'نجح الفحص') : tr('Fail', 'Falló', 'فشل الفحص'))
+    button.setAttribute('aria-label', label.join(', '))
+    button.classList.toggle('failed', !invalid && !row.pass)
     button.innerHTML = `<span class="profile"><span class="phone" aria-hidden="true"></span>
       <span><b dir="ltr">${row.cpu}</b><small>${language(row)}</small></span></span>
-      ${graph(row)}${icon('chevron')}`
+      ${invalid ? `<span aria-hidden="true" dir="ltr">+${bytes(row.delta)}</span>` : graph(row)}${icon('chevron')}`
   }
 }
 
@@ -99,7 +101,7 @@ function showDetail (row, exitCode) {
     headline = failed ? tr('Over budget', 'Límite superado', 'تجاوز الحدّ') : tr('Within budget', 'Dentro del límite', 'ضمن الحدّ')
     const extra = requiredLimit - limit
     explanation = failed
-      ? tr(`Both ARM64 downloads exceed the limit by ${bytes(extra)} each.`, `Las dos descargas ARM64 superan el límite en ${bytes(extra)} cada una.`, `تتجاوز زيادة حجم التنزيل الحدّ بمقدار ${fmt(extra)} بايت لكل من جهازي ARM64.`)
+      ? tr(`Download growth exceeds the limit by ${bytes(extra)} on each ARM64 device.`, `El aumento de la descarga supera el límite en ${bytes(extra)} en cada dispositivo ARM64.`, `تتجاوز زيادة حجم التنزيل الحدّ بمقدار ${fmt(extra)} بايت لكل من جهازي ARM64.`)
       : tr(`The largest increase is ${bytes(requiredLimit)}. An exact match passes.`, `El mayor aumento es de ${bytes(requiredLimit)}. Igualar el límite es válido.`, `أكبر زيادة هي ${fmt(requiredLimit)} بايت. ينجح الفحص إذا ساوت الزيادة الحدّ.`)
     evidence = `<div class="metrics"><b>${selectedLabel}</b><span dir="ltr">${bytes(row.before)} → ${bytes(row.after)}</span></div>`
     action = failed ? tr('Set exact passing limit', 'Usar el límite mínimo', 'اضبط الحدّ الأدنى للنجاح') : tr('Try one byte below the minimum', 'Probar un byte menos que el mínimo', 'جرّب بايتًا واحدًا أقل من الحدّ الأدنى')
@@ -131,12 +133,34 @@ function showDetail (row, exitCode) {
 
 function render () {
   const { rows, exitCode } = review(mode, limit)
+  const invalid = mode === 'size' && readLimit($('exact').value) === null
   $('workspace').dataset.mode = mode
   for (const button of document.querySelectorAll('[data-mode].scenario')) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
   }
-  drawRows(rows)
-  showDetail(rows.find(row => row.id === selected), exitCode)
+  drawRows(rows, invalid)
+  // Never present the previous limit as the verdict for invalid input, even
+  // when the user tabs away to read the instructions or switches languages.
+  $('show').disabled = $('export').disabled = invalid
+  if (invalid) {
+    toggleInstructions(false)
+    $('badge').textContent = $('exit').textContent = ''
+    $('badge').className = ''
+    $('detail').innerHTML = '<h2 id="finding">' + tr('Check the limit', 'Revisa el límite', 'راجع الحدّ') + '</h2>'
+    $('action').querySelector('span').textContent = tr('Restore last valid limit', 'Restaurar el último límite válido', 'استعد آخر حدّ صالح')
+    $('exact').setAttribute('aria-invalid', 'true')
+    $('exact').setAttribute('aria-describedby', 'invalid')
+  } else {
+    $('exact').removeAttribute('aria-invalid')
+    $('exact').removeAttribute('aria-describedby')
+    showDetail(rows.find(row => row.id === selected), exitCode)
+  }
+  // Keep the live regions mounted. Rewriting the selected profile's entire
+  // evidence on every keystroke used to repeat filenames and estimates.
+  const warning = invalid ? tr('Enter a whole number from 0 to 100000 bytes.', 'Usa un número entero entre 0 y 100000 bytes.', 'أدخل عددًا صحيحًا بين ٠ و١٠٠٠٠٠ بايت.') : ''
+  const outcome = invalid ? '' : ['badge', 'exit', 'finding', 'score'].map(id => $(id).textContent).join(' · ')
+  if ($('outcome').textContent !== outcome) $('outcome').textContent = outcome
+  if ($('invalid').textContent !== warning) $('invalid').textContent = warning
   $('command').textContent = cli(mode) + tr('', ' --locale es', ' --locale ar')
   $('policyBlock').hidden = mode !== 'size'
   $('policy').textContent = JSON.stringify(budgetPolicy(limit))
@@ -149,9 +173,6 @@ function render () {
 function setLimit (value) {
   limit = value
   $('exact').value = $('range').value = String(limit)
-  $('invalid').hidden = true
-  $('exact').removeAttribute('aria-invalid')
-  $('exact').removeAttribute('aria-describedby')
   render()
 }
 
@@ -166,25 +187,19 @@ for (const button of $('modes').querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => switchMode(button.dataset.mode))
 }
 $('action').addEventListener('click', () => {
-  if (mode === 'size') setLimit(limit < requiredLimit ? requiredLimit : requiredLimit - 1)
+  if (mode === 'size' && readLimit($('exact').value) === null) setLimit(limit)
+  else if (mode === 'size') setLimit(limit < requiredLimit ? requiredLimit : requiredLimit - 1)
   else switchMode(mode === 'compare' ? 'verify' : 'size')
 })
 $('range').addEventListener('input', event => setLimit(event.target.valueAsNumber))
 $('exact').addEventListener('input', event => {
-  const input = event.target
-  const value = readLimit(input.value)
-  $('invalid').hidden = value !== null
-  input.setAttribute('aria-invalid', String(value === null))
-  if (value === null) {
-    input.setAttribute('aria-describedby', 'invalid')
-    return
+  const value = readLimit(event.target.value)
+  if (value !== null) {
+    limit = value
+    $('range').value = String(limit)
   }
-  input.removeAttribute('aria-describedby')
-  limit = value
-  $('range').value = String(limit)
   render()
 })
-$('exact').addEventListener('blur', () => setLimit(limit))
 function toggleInstructions (open) {
   $('instructions').hidden = !open
   $('show').setAttribute('aria-expanded', String(open))

@@ -73,13 +73,14 @@
         </section>
         <section class="inspector" id="inspector" aria-labelledby="finding">
           <div class="verdict"><span id="badge"></span><code id="exit" dir="ltr"></code></div>
-          <div id="detail" aria-live="polite" aria-atomic="true"></div>
+          <div id="outcome" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div id="detail"></div>
           <div id="budget" hidden>
             <div class="input-line">
               <label for="exact" data-es="Límite de aumento en bytes (sin separadores)" data-ar="حدّ الزيادة بالبايت (دون فواصل)">Growth limit in bytes (no separators)</label>
               <span dir="ltr"><input id="exact" type="text" inputmode="numeric" autocomplete="off" required dir="ltr"> B</span>
             </div>
-            <div id="invalid" hidden role="alert" data-es="Usa un número entero entre 0 y 100 000 bytes." data-ar="أدخل عددًا صحيحًا بين ٠ و١٠٠٠٠٠ بايت.">Use a whole number from 0 to 100,000 bytes.</div>
+            <div id="invalid" role="alert" aria-atomic="true"></div>
             <input id="range" type="range" min="0" max="100000" step="1" aria-label="Growth limit in bytes">
             <div class="range-labels" aria-hidden="true"><span id="min" dir="ltr"></span><span id="max" dir="ltr"></span></div>
           </div>

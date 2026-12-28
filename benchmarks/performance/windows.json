@@ -1,0 +1,836 @@
+{
+  "before": {
+    "machine": {
+      "version": "reldoc 0.4.0",
+      "binary": "09a8c545f54107796e0cbfcd4b91087344c339415c57882f7defb72e8b0ede51",
+      "aab": [
+        "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+        "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876"
+      ],
+      "policy": "6511829bc521b797c0ea00a72caa5469445af12dc98993e1a1fb52a5080ad8c1",
+      "java": "openjdk 17.0.21.1 2026-11-17",
+      "jar": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
+      "os": "Windows 10.0.26300",
+      "arch": "x64",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+      "logicalCpus": 16,
+      "ramBytes": 34029125632,
+      "node": "v24.22.3"
+    },
+    "samples": [
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 81.822,
+        "peakBytes": 2363392,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 68.741,
+        "peakBytes": 2330624,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 54.313,
+        "peakBytes": 2326528,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 132.497,
+        "peakBytes": 2306048,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 91.136,
+        "peakBytes": 2297856,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 90.535,
+        "peakBytes": 2281472,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 81.18,
+        "peakBytes": 2306048,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 58.74,
+        "peakBytes": 2301952,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 50.497,
+        "peakBytes": 2285568,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 91.714,
+        "peakBytes": 2297856,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 79.238,
+        "peakBytes": 2273280,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 88.465,
+        "peakBytes": 2220032,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 227.139,
+        "peakBytes": 2318336,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 60.74,
+        "peakBytes": 2318336,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 59.061,
+        "peakBytes": 2338816,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 49.663,
+        "peakBytes": 2306048,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 582.86,
+        "peakBytes": 2637824,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 160.984,
+        "peakBytes": 2674688,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 254.532,
+        "peakBytes": 2662400,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 323.04,
+        "peakBytes": 2650112,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 1,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 15396.12,
+        "peakBytes": 676790272,
+        "subprocesses": 40,
+        "exit": 1,
+        "reportSha256": "b6cda9bbd5eb3b8eb3dfdda8541ea3cdf558a902d85653acf61deb0fd5d6e414"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 10786.827,
+        "peakBytes": 677113856,
+        "subprocesses": 40,
+        "exit": 1,
+        "reportSha256": "b6cda9bbd5eb3b8eb3dfdda8541ea3cdf558a902d85653acf61deb0fd5d6e414"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 4,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 28917.739,
+        "peakBytes": 682913792,
+        "subprocesses": 52,
+        "exit": 1,
+        "reportSha256": "66ca57e62a48cc89210d08118c0dce7d9f9a9efc5597fdfde9367556b1c761a8"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 31587.272,
+        "peakBytes": 677122048,
+        "subprocesses": 52,
+        "exit": 1,
+        "reportSha256": "66ca57e62a48cc89210d08118c0dce7d9f9a9efc5597fdfde9367556b1c761a8"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 75576.104,
+        "peakBytes": 680296448,
+        "subprocesses": 100,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 77133.359,
+        "peakBytes": 676790272,
+        "subprocesses": 100,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 67216.488,
+        "peakBytes": 676941824,
+        "subprocesses": 100,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 76195.718,
+        "peakBytes": 676769792,
+        "subprocesses": 100,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 64,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 385450.551,
+        "peakBytes": 677675008,
+        "subprocesses": 292,
+        "exit": 1,
+        "reportSha256": "e175aaca920ac5af4104509d6dc020c8bcfb6c09e609033df5eefc5ed2452323"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 353654.669,
+        "peakBytes": 679714816,
+        "subprocesses": 292,
+        "exit": 1,
+        "reportSha256": "e175aaca920ac5af4104509d6dc020c8bcfb6c09e609033df5eefc5ed2452323"
+      }
+    ]
+  },
+  "after": {
+    "machine": {
+      "version": "reldoc 0.5.0",
+      "binary": "8fb28e2e21aae8dde1ab9ab90cdc4d3a41b502302930ed5a0d9207891dcf2124",
+      "aab": [
+        "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+        "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876"
+      ],
+      "policy": "6511829bc521b797c0ea00a72caa5469445af12dc98993e1a1fb52a5080ad8c1",
+      "java": "openjdk 17.0.21.1 2026-11-17",
+      "jar": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
+      "os": "Windows 10.0.26300",
+      "arch": "x64",
+      "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+      "logicalCpus": 16,
+      "ramBytes": 34029125632,
+      "node": "v24.22.3"
+    },
+    "samples": [
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 22.547,
+        "peakBytes": 2322432,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 17.535,
+        "peakBytes": 2338816,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 19.314,
+        "peakBytes": 2318336,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "archive",
+        "profiles": 0,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 16.568,
+        "peakBytes": 2326528,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "4f8ed9717f56caeffb3151e896f14812539dc881530714ad3f239a3aec2dc52f"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 22.754,
+        "peakBytes": 2277376,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 19.4,
+        "peakBytes": 2281472,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 23.044,
+        "peakBytes": 2285568,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 19.364,
+        "peakBytes": 2256896,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "c8da1c61bd3f157d017ad045231e348eb7435b9797f4e76f6ec14e3dd0787125"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 77.961,
+        "peakBytes": 2285568,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 24.718,
+        "peakBytes": 2277376,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 22.669,
+        "peakBytes": 2281472,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 23.005,
+        "peakBytes": 2285568,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "fb016398cf587e7fb3f6f592b77e372456e5e2d8a283ce0b10d5f7156e3b728d"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 198.947,
+        "peakBytes": 2318336,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 21.064,
+        "peakBytes": 2310144,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 23.311,
+        "peakBytes": 2326528,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 25.168,
+        "peakBytes": 2334720,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "e94fb27b04a6188a6c6c7b0d70e45a6d2cc898c9fb69babe9ec3be84b2e7f365"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 542.174,
+        "peakBytes": 2666496,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 28.287,
+        "peakBytes": 2658304,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 26.64,
+        "peakBytes": 2674688,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "apk",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 26.969,
+        "peakBytes": 2625536,
+        "subprocesses": 1,
+        "exit": 1,
+        "reportSha256": "16569c26475a9b2f18b30ba69427de3cc1637fb78cca741e18f76da02ec06ca0"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 1,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 6090.629,
+        "peakBytes": 677502976,
+        "subprocesses": 40,
+        "exit": 1,
+        "reportSha256": "b6cda9bbd5eb3b8eb3dfdda8541ea3cdf558a902d85653acf61deb0fd5d6e414"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 1,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 5911.557,
+        "peakBytes": 676352000,
+        "subprocesses": 40,
+        "exit": 1,
+        "reportSha256": "b6cda9bbd5eb3b8eb3dfdda8541ea3cdf558a902d85653acf61deb0fd5d6e414"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 4,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 6579.496,
+        "peakBytes": 676622336,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "66ca57e62a48cc89210d08118c0dce7d9f9a9efc5597fdfde9367556b1c761a8"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 4,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 10011.752,
+        "peakBytes": 675995648,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "66ca57e62a48cc89210d08118c0dce7d9f9a9efc5597fdfde9367556b1c761a8"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 10717.912,
+        "peakBytes": 677150720,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 11158.982,
+        "peakBytes": 677367808,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 2,
+        "ms": 10182.406,
+        "peakBytes": 676405248,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 16,
+        "phase": "warm",
+        "sample": 3,
+        "ms": 9115.402,
+        "peakBytes": 677388288,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 64,
+        "phase": "cold",
+        "sample": 0,
+        "ms": 17412.63,
+        "peakBytes": 676745216,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "e175aaca920ac5af4104509d6dc020c8bcfb6c09e609033df5eefc5ed2452323"
+      },
+      {
+        "mode": "delivery",
+        "profiles": 64,
+        "phase": "warm",
+        "sample": 1,
+        "ms": 13563.586,
+        "peakBytes": 676151296,
+        "subprocesses": 39,
+        "exit": 1,
+        "reportSha256": "e175aaca920ac5af4104509d6dc020c8bcfb6c09e609033df5eefc5ed2452323"
+      }
+    ]
+  },
+  "alternating": {
+    "before": {
+      "machine": {
+        "version": "reldoc 0.4.0",
+        "binary": "09a8c545f54107796e0cbfcd4b91087344c339415c57882f7defb72e8b0ede51",
+        "aab": [
+          "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+          "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876"
+        ],
+        "policy": "6511829bc521b797c0ea00a72caa5469445af12dc98993e1a1fb52a5080ad8c1",
+        "java": "openjdk 17.0.21.1 2026-11-17",
+        "jar": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
+        "os": "Windows 10.0.26300",
+        "arch": "x64",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+        "logicalCpus": 16,
+        "ramBytes": 34029125632,
+        "node": "v24.22.3"
+      },
+      "samples": [
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "cold",
+          "sample": 0,
+          "ms": 31213.854,
+          "peakBytes": 677937152,
+          "subprocesses": 100,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 1,
+          "ms": 34010.055,
+          "peakBytes": 677732352,
+          "subprocesses": 100,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 2,
+          "ms": 32391.776,
+          "peakBytes": 677130240,
+          "subprocesses": 100,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 3,
+          "ms": 37850.887,
+          "peakBytes": 677715968,
+          "subprocesses": 100,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        }
+      ]
+    },
+    "after": {
+      "machine": {
+        "version": "reldoc 0.5.0",
+        "binary": "8fb28e2e21aae8dde1ab9ab90cdc4d3a41b502302930ed5a0d9207891dcf2124",
+        "aab": [
+          "8bf4aaf6f4b3ce0af776883cd6ce6d59905903428f1ae1aedaceef371f6306bf",
+          "78c1f043a7ea177d152db360a231c7608da445bf88f66efd6d01202723567876"
+        ],
+        "policy": "6511829bc521b797c0ea00a72caa5469445af12dc98993e1a1fb52a5080ad8c1",
+        "java": "openjdk 17.0.21.1 2026-11-17",
+        "jar": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
+        "os": "Windows 10.0.26300",
+        "arch": "x64",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+        "logicalCpus": 16,
+        "ramBytes": 34029125632,
+        "node": "v24.22.3"
+      },
+      "samples": [
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "cold",
+          "sample": 0,
+          "ms": 7885.028,
+          "peakBytes": 677220352,
+          "subprocesses": 39,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 1,
+          "ms": 7464.202,
+          "peakBytes": 677220352,
+          "subprocesses": 39,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 2,
+          "ms": 7403.142,
+          "peakBytes": 676749312,
+          "subprocesses": 39,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        },
+        {
+          "mode": "delivery",
+          "profiles": 16,
+          "phase": "warm",
+          "sample": 3,
+          "ms": 8766.702,
+          "peakBytes": 677224448,
+          "subprocesses": 39,
+          "exit": 1,
+          "reportSha256": "6adf25557439dd5d37930590d7ea17ab63d99279ec5a7b9f9589fce2b46f3b0a"
+        }
+      ]
+    }
+  }
+}

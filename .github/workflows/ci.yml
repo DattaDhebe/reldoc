@@ -27,7 +27,9 @@ jobs:
           cargo fetch --locked
       - run: node scripts/verify.mjs --offline
       - name: Test benchmark scoring
-        run: node --test benchmarks/score.test.mjs
+        run: node --test benchmarks/score.test.mjs benchmarks/performance/score.test.mjs
+      - name: Check paired performance records and regenerate the chart in memory
+        run: node benchmarks/performance/check.mjs
       - name: Recompute scores from frozen benchmark results
         run: node benchmarks/check.mjs
       - name: Audit the independent APK benchmark and chart offline

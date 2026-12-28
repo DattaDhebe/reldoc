@@ -43,6 +43,24 @@ For the standalone MCP command, first build the source sample and point `RELDOC_
 
 The [workflow](../.github/workflows/ci.yml) contains the exact download URLs and checksum checks for Linux. The Flutter release is an extra interoperability test. RelDoc's original mobile fixtures, simulated demo and unit tests do not depend on that release.
 
+## Version 0.5.0
+
+The local Windows x64 GNU build used the working tree based on `v0.4.0` (`f1ec2b3`). Two locked release builds in separate Cargo target directories produced the same executable SHA-256, `8fb28e2e21aae8dde1ab9ab90cdc4d3a41b502302930ed5a0d9207891dcf2124`. See the [Windows verification log](evidence/windows-0.5.0.txt) and [raw performance samples](../benchmarks/performance/windows.json).
+
+| Check | Local result |
+| --- | --- |
+| CLI, eight MCP tools, schemas and integrations | 68 Rust tests passed, including the five external checks with the pinned Android tools, LocalSend and Gradle. The three locale runs selected the same ARMv7 splits. Verification marked the missing library resolved. |
+| Node and browser checks | 17 CI example tests, 66 benchmark, demo and packaging tests, and 18 Edge tests passed. The browser checks included 48 axe scans across languages, sizes and page states. |
+| Timing and correctness | All 60 primary samples and eight alternating samples matched their reference reports. The 16-profile warm median dropped by 86.6% in the full study and 78.1% in the separate alternating study. The reference and the new build agreed on all six additional failure and recovery scenarios. A reduced Java 17 runtime without the compiler module returned the same four-profile report. |
+| Frozen benchmarks | All 1,555 original cases and 123 public APK benchmark cases matched. All 72 repeats agreed. The prediction, repeat and summary files matched the frozen hashes. Historical peer measurements are unchanged. |
+| Platform scope | Linux x86-64 and macOS ARM64 passed cross-compilation checks for all Rust targets. See the [release workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/ci.yml) for native results and the [v0.5.0 release](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) for verified packages. |
+
+The [performance protocol](performance.md) compares the v0.4.0 executable with the local v0.5.0 source build on identical bundles and policies. Use the [original Android walkthrough](android.md) to build the sample once. Run `node benchmarks/performance/equivalence.mjs BEFORE AFTER target/android` to compare both CLIs with a rejected device, changed ABI priority, optional and strict policy settings, different content at the same path and a mismatched JAR.
+
+The [Spanish review](reviews/es.md) and [Arabic review](reviews/ar.md) include the same incomplete, blocked and repaired exercise. `scripts/first-use.mjs` runs those exact commands, compares the policy and checks the three exits. Fluent human review remains pending. See the [screen-reader tests](screen-reader.md) for speech and keyboard coverage.
+
+Live [NVDA checks](evidence/nvda-0.5.0.txt) matched 15 browser objects and 12 CLI lines in a read-only viewer. The revised binary reproduced the same 12 lines. The private desktop confirmed none of the 15 automatic announcements. Automatic speech, terminal interaction, human listening and Linux Orca remain unverified.
+
 ## Release 0.4.0
 
 Use the [multilingual verification record](v0.4.md) to reproduce the CLI, MCP, device delivery and browser checks. Follow the [original benchmark](benchmark.md) and the [public APK benchmark](benchmark-v2.md) to repeat the frozen evaluations. The browser checks have separate development dependencies and run in the Linux job. Windows and macOS also exercise genuine device splits with the pinned Android tools.

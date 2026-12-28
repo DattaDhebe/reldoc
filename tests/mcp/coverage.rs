@@ -279,7 +279,8 @@ pub(super) fn required_aab(root: &Path) {
     gap(&report["comparison"], PROFILE);
     unavailable.finish();
     // ARM64 makes this profile eligible. The pinned bundletool rejects the
-    // unknown first ABI during extract-apks, while ARMv7 still gets real splits.
+    // unknown first ABI during extract-apks. Put it BETWEEN two good profiles
+    // to prove an error cannot inherit or poison a neighbouring selection.
     fs::create_dir(root.join("devices")).unwrap();
     fs::copy(
         root.join("armv7-es.json"),
@@ -291,6 +292,11 @@ pub(super) fn required_aab(root: &Path) {
         "screenDensity":420,"sdkVersion":34
     });
     fs::write(root.join("devices/tablet.json"), tablet.to_string()).unwrap();
+    fs::copy(
+        "examples/devices/x86_64-ja.json",
+        root.join("devices/x86_64-ja.json"),
+    )
+    .unwrap();
     input["devices"] = json!("devices");
     with_rules(root, &[PROFILE, "tablet"]);
     let mut client = Client::connect(root);
@@ -304,6 +310,15 @@ pub(super) fn required_aab(root: &Path) {
     assert_eq!(rejected["candidate"]["tool_version"], "1.18.3");
     assert_eq!(rejected["candidate"]["status"], "unknown");
     assert_eq!(rejected["candidate"]["splits"], json!([]));
+    assert!(rejected["candidate"]["download"].is_null());
+    let next = &c["devices"][2];
+    assert_eq!(next["profile"], "x86_64-ja");
+    for side in ["baseline", "candidate"] {
+        assert_eq!(next[side]["abi"], "x86_64");
+        assert_eq!(next[side]["status"], "supported");
+        assert!(next[side]["download"]["min"].as_u64().unwrap() > 0);
+        assert_ne!(next[side]["splits"], c["devices"][0][side]["splits"]);
+    }
     assert!(
         c["findings"]
             .as_array()

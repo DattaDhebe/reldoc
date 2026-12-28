@@ -333,7 +333,7 @@ fn localized_help(locale: &str) -> String {
         ));
     }
     out.push_str(words(
-        "\nOpciones de compare y verify\n  --devices FILE|DIR  Perfiles de dispositivo\n  --policy FILE  Reglas JSON\n  --ownership FILE  Relaciona los archivos empaquetados con sus componentes\n  --flutter  Exige las bibliotecas de Flutter\n  --deny-warnings  Bloquea también los avisos\n  --format text|json|markdown|summary\n\nPara AAB con dispositivos, usa --java FILE y --bundletool FILE.\nIdioma de salida: --locale en|es|ar. Las traducciones están pendientes de revisión humana.\nSalida de análisis: 0 aprobado, 1 bloqueado, 2 incompleto o no válido.\n",
+        "\nOpciones de compare y verify\n  --devices FILE|DIR  Perfiles de dispositivo\n  --policy FILE  Reglas JSON\n  --ownership FILE  Relaciona los archivos empaquetados con sus componentes\n  --flutter  Exige las bibliotecas de Flutter\n  --deny-warnings  Bloquea la publicación si hay advertencias\n  --format text|json|markdown|summary\n\nPara AAB con dispositivos, usa --java FILE y --bundletool FILE.\nIdioma de salida: --locale en|es|ar. Las traducciones están pendientes de revisión humana.\nSalida de análisis: 0 aprobado, 1 bloqueado, 2 incompleto o no válido.\n",
         "\nخيارات compare وverify\n  --devices FILE|DIR  ملفات تعريف الأجهزة\n  --policy FILE  قواعد JSON\n  --ownership FILE  ربط الملفات المضمّنة بمكوّناتها\n  --flutter  اشتراط مكتبات Flutter\n  --deny-warnings  منع الإصدار عند وجود تحذيرات أيضًا\n  --format text|json|markdown|summary\n\nلفحص ملفات AAB حسب الجهاز، استخدم --java FILE و--bundletool FILE.\nاختر لغة العرض باستخدام --locale en|es|ar. الترجمة بانتظار المراجعة البشرية.\nرمز الخروج 0 للنجاح و1 لمنع الإصدار و2 لفحص غير مكتمل أو مدخل غير صالح.\n"
     ));
     if locale == "ar" {
