@@ -51,7 +51,7 @@ See the [release evidence](verification.md#release-030) and [reproduction instru
 
 ## v0.4 · Complete the international workflow
 
-Human review is still open for [Spanish](reviews/es.md) and [Arabic](reviews/ar.md). [NVDA reported all 27 selected objects](screen-reader.md) across three languages. Automatic announcements and listening with a human reviewer remain open.
+Human review is still open for [Spanish](reviews/es.md) and [Arabic](reviews/ar.md). Across three languages, [NVDA reported all 27 selected objects](screen-reader.md) on Windows and [Orca produced all 12 expected automatic announcements](screen-reader.md#linux-automatic-announcements) on Linux. Windows automatic speech, terminal use and human listening remain open.
 
 **User story** — A reviewer can understand the whole release decision in their language and share the same machine evidence with colleagues.
 

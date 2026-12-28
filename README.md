@@ -4,7 +4,7 @@
 
 **Release checks in three languages** · [English](#set-up-a-release-check) · [Español](docs/es.md) · [العربية](docs/ar.md)
 
-Review a release in your language and share the same device evidence with your team. The [Spanish](docs/reviews/es.md) and [Arabic](docs/reviews/ar.md) translations await fluent human review. [Check language coverage](docs/v0.4.md) · [Screen-reader testing](docs/screen-reader.md)
+Review a release in your language and share the same device evidence with your team. The [Spanish](docs/reviews/es.md) and [Arabic](docs/reviews/ar.md) translations await fluent human review. [Language coverage](docs/v0.4.md) · [Orca and NVDA results](docs/screen-reader.md)
 
 **[RelDoc 0.5.0](https://github.com/DattaDhebe/reldoc/releases/tag/v0.5.0) checks multiple Android devices faster.** On one Windows PC, a 16-profile comparison took **7.46 seconds** with v0.5.0 and **34.01 seconds** with v0.4.0. Both found the same four affected profiles. [How we measured it](#how-much-time-does-a-multi-device-check-take) · [What changed](https://dattadhebe.github.io/reldoc/releases/0.5.0/) · [Release notes](docs/releases/0.5.0.md)
 

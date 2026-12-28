@@ -13,6 +13,19 @@ Use the [demo](index.html) and [challenge](challenge/index.html) with recorded d
 | [Orca test](../scripts/browser/orca.mjs) | A running GNOME Orca process receives events from the browser through AT-SPI. The test checks new speech output generated after each keyboard action. | It reads Orca's speech records. No one listens to the synthesized audio. |
 | Human walkthrough | A person checks the order, pacing, pronunciation, usability and clarity of each announcement with their preferred voice and browser. | Record a separate outcome for every tested combination. Fluent language review remains separate. |
 
+## Linux automatic announcements
+
+[Orca 46.1 passed 12 of 12 checks](https://github.com/DattaDhebe/reldoc/actions/runs/52368208434/job/161977269243) with Chromium 158.0.8127.88 on Ubuntu 24.04 at commit `378f455`. The test used an isolated desktop with a silent audio sink. It checked for new speech after Tab moved focus or Enter activated a control. [See the phrases matched in all three languages](evidence/orca-0.5.0.txt).
+
+| Keyboard action | English phrase | Español | العربية |
+| --- | --- | --- | --- |
+| Focus the demo repair button | Verify fix | Verificar | تحقّق |
+| Activate the repair | Library restored | Biblioteca restaurada | استُعيدت المكتبة |
+| Focus the challenge submission button | Flag this profile | Marcar este perfil | حدّد هذا الجهاز |
+| Submit the initial choice | Both builds deliver | Ambas versiones entregan | يتلقّى هذا الجهاز الملف |
+
+This check covers four keyboard actions per language. A listener still needs to judge pronunciation, timing and clarity. The [first attempt](https://github.com/DattaDhebe/reldoc/actions/runs/52365782450) timed out downloading packages before Orca started. The successful job used Ubuntu’s signed archive directly.
+
 ## Windows checks on 28–29 December 2026
 
 On Windows x64, portable NVDA 2026.3.1 reported **15 of 15 browser objects** and **12 of 12 selected CLI lines** in the v0.5.0 working tree. A temporary observer checked NVDA's speech sequence for the expected letters and digits, ignoring case, diacritics, direction marks, whitespace and punctuation. The log includes test identifiers and outcomes. Audio was silent. This checks what the running reader sent for speech. It leaves voice quality, punctuation and pronunciation for a listener.
@@ -31,7 +44,7 @@ The test used Brave 159.1.101.68 with an empty profile on a private, noninteract
 
 To repeat manually, follow the local server instructions below. Use the desktop keyboard layout with Num Lock off. Move the navigator object to the focused control with **NVDA + numpad minus**. Use object navigation to reach the updated heading, alert or correction. Press **NVDA + numpad 5** once to report each object. Compare the output with the table. Repeat for each language. Record whether the same feedback is announced automatically before requesting it.
 
-The initial Edge process could not start in the private station. The first Brave attempt produced **no confirmed automatic focus announcements** there. The subsequent object navigation test is a separate result. The [Linux Orca workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/screen-reader.yml) checks automatic speech independently. The [first run](https://github.com/DattaDhebe/reldoc/actions/runs/52365782450) timed out fetching packages before the reader started. Only a run that finishes the announcement step can establish a result.
+The initial Edge process could not start in the private station. The first Brave attempt produced **no confirmed automatic focus announcements** there. The later NVDA object navigation and Linux Orca results leave automatic announcements on Windows unverified.
 
 ### CLI summary lines
 
@@ -107,6 +120,8 @@ Use a screen reader you already know. Record the reader and version, browser and
 
 La traducción está pendiente de revisión humana. Sigue también la [guía de revisión en español](reviews/es.md).
 
+En Linux, [Orca anunció las cuatro frases previstas en español](#linux-automatic-announcements) al usar el teclado. En Windows, NVDA leyó los cinco elementos del navegador y las cuatro líneas de la CLI seleccionados en español. Aún falta comprobar los anuncios automáticos de Windows y escuchar la pronunciación.
+
 1. Elige **Español** con el teclado. Comprueba que se anuncian el idioma, el dispositivo seleccionado y el resultado de cada comprobación.
 2. Activa **Verificar**. Debes oír que se restauró la biblioteca y que el código de salida es 0. Escucha la ruta de ARMv7.
 3. En **Límite**, escribe `70000` y luego `100001`. Pulsa Tab. Comprueba que se anuncia el intervalo permitido, se retira el resultado anterior y se desactiva la descarga de JSON. Recupera el último límite válido. Prueba `66395` y `66396` sin separadores.
@@ -120,6 +135,8 @@ La traducción está pendiente de revisión humana. Sigue también la [guía de 
 ## الاختبار باستخدام قارئ الشاشة
 
 لا تزال الترجمة بانتظار المراجعة البشرية. راجع أيضًا [دليل مراجعة الترجمة العربية](reviews/ar.md).
+
+على نظام Linux، [أعلن Orca العبارات العربية الأربع المتوقّعة](#linux-automatic-announcements) عند استخدام لوحة المفاتيح. على نظام Windows، قرأ NVDA عناصر المتصفّح الخمسة والأسطر الأربعة المختارة من مخرجات سطر الأوامر بالعربية. ما زال التحقّق من الإعلانات التلقائية في Windows وتقييم النطق بالاستماع مطلوبين.
 
 1. اختر العربية باستخدام لوحة المفاتيح. تأكّد من أن قارئ الشاشة يعلن اللغة والجهاز المحدّد ونتيجة الفحص.
 2. اختر **تحقّق**. استمع إلى نتيجة استعادة المكتبة ورمز الخروج ٠. تأكّد من وضوح مسار الملف الخاص بجهاز ARMv7.

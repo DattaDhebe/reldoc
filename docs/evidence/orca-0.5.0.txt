@@ -1,0 +1,24 @@
+RelDoc 0.5.0 | English, Spanish and Arabic | 12/12 phrases matched
+Commit 378f4556c73ef8ee8eea3c9fcc75e50b4df2110d on main after publication
+Run https://github.com/DattaDhebe/reldoc/actions/runs/52368208434/job/161977269243
+Ubuntu 24.04 x64, GNOME Orca 46.1, Chromium 158.0.8127.88
+> bash scripts/browser/orca.sh
+Only the following matching lines from the test step are reproduced.
+
+en demo focus Orca announced Verify fix
+en demo result Orca announced Library restored
+en challenge focus Orca announced Flag this profile
+en challenge correction Orca announced Both builds deliver
+es demo focus Orca announced Verificar
+es demo result Orca announced Biblioteca restaurada
+es challenge focus Orca announced Marcar este perfil
+es challenge correction Orca announced Ambas versiones entregan
+ar demo focus Orca announced تحقّق
+ar demo result Orca announced استُعيدت المكتبة
+ar challenge focus Orca announced حدّد هذا الجهاز
+ar challenge correction Orca announced يتلقّى هذا الجهاز الملف
+
+The script checks the running reader's speech records after keyboard input,
+using fixed phrases with normalized punctuation and diacritics. The log shows
+only the matched phrases. Audio was silent.
+Pronunciation, human usability and translation approval remain unverified.

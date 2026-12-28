@@ -87,7 +87,7 @@ The [performance protocol](performance.md) compares the v0.4.0 executable with t
 
 The [Spanish review](reviews/es.md) and [Arabic review](reviews/ar.md) include the same incomplete, blocked and repaired exercise. `scripts/first-use.mjs` runs those exact commands, compares the policy and checks the three exits. Fluent human review remains pending. See the [screen-reader tests](screen-reader.md) for speech and keyboard coverage.
 
-Live [NVDA checks](evidence/nvda-0.5.0.txt) matched 15 browser objects and 12 CLI lines in a read-only viewer. The revised binary reproduced the same 12 lines. The private desktop confirmed none of the 15 automatic announcements. Terminal interaction and human listening remain open. The separate [Linux screen-reader workflow](https://github.com/DattaDhebe/reldoc/actions/workflows/screen-reader.yml) checks automatic speech with Orca.
+Live [NVDA checks](evidence/nvda-0.5.0.txt) matched 15 browser objects and 12 CLI lines in a read-only viewer. The revised binary reproduced the same 12 lines. The private Windows desktop confirmed none of the 15 automatic announcements. On Linux, the [Orca run at `378f455`](https://github.com/DattaDhebe/reldoc/actions/runs/52368208434/job/161977269243) matched [all 12 expected phrases](evidence/orca-0.5.0.txt) after keyboard actions. Terminal interaction and human listening remain open.
 
 ## Release 0.4.0
 
