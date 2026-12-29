@@ -139,6 +139,8 @@ Una biblioteca opcional que antes estaba presente y ahora falta genera una adver
 
 La presencia del archivo en el paquete no garantiza que la aplicación pueda cargarlo. Instala tu aplicación real en un dispositivo representativo y prueba el arranque y las funciones afectadas. Para una biblioteca de audio, inicia la reproducción, ponla en pausa y reanúdala.
 
+**¿Por qué importa un solo byte?** En [otra prueba](evidence/windows-2026-12-27.txt), al comparar `good.aab` con `growth.aab`, la descarga estimada pasó de 5729 a 72 125 bytes en cada uno de los dos perfiles ARM64. En ARMv7 y x86-64 el tamaño no cambió. RelDoc aplica el límite a cada perfil por separado. Con un límite de **66 396 bytes**, los cuatro cumplen porque se admite la igualdad. Si lo bajas a **66 395 bytes**, solo los dos perfiles ARM64 superan el límite por un byte.
+
 ## Comprobar la entrega de un AAB
 
 Sigue la [guía de Android](android.md) para configurar el JDK 17, verificar `bundletool-all-1.18.3.jar` y generar los AAB de ejemplo. Desde la raíz del repositorio, ejecuta cada línea por separado. Si `doctor` devuelve 0, continúa con la comparación, que debe devolver 1, y con la verificación, que debe devolver 0.
